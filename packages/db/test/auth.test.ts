@@ -143,6 +143,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('accounts and sessions', () => {
 			expect(renamed).toEqual([]);
 		});
 
+		// A can change the own profile, but not the e-mail address or extend a session.
+		await withContext(app.db, { userId: a }, (tx) =>
+			tx.update(users).set({ displayName: 'Anna' }).where(eq(users.id, a))
+		);
+		await expect(
+			withContext(app.db, { userId: a }, (tx) =>
+				tx.update(users).set({ email: 'victim@example.eu' }).where(eq(users.id, a))
+			)
+		).rejects.toThrow();
+		await expect(
+			withContext(app.db, { userId: a }, (tx) =>
+				tx.update(sessions).set({ expiresAt: new Date(Date.now() + 1e12) })
+			)
+		).rejects.toThrow();
+
 		// A cannot start a session for B or create users directly.
 		await expect(
 			withContext(app.db, { userId: a }, (tx) =>

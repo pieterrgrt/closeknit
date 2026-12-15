@@ -76,3 +76,13 @@ GRANT EXECUTE ON FUNCTION app.create_login_token(text, text) TO closeknit_app;
 GRANT EXECUTE ON FUNCTION app.consume_login_token(text) TO closeknit_app;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION app.session_user(text) TO closeknit_app;
+--> statement-breakpoint
+-- The app may change a user's profile, never the id or e-mail address: changing
+-- the address to someone else's would hand that person's next login to this
+-- account. Changing the address needs its own confirmed flow.
+REVOKE UPDATE ON public.users FROM closeknit_app;
+--> statement-breakpoint
+GRANT UPDATE (display_name, real_name, locale, time_zone) ON public.users TO closeknit_app;
+--> statement-breakpoint
+-- Sessions are created, listed and ended by the app, never extended.
+REVOKE UPDATE ON public.sessions FROM closeknit_app;
