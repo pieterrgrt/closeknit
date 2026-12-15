@@ -29,7 +29,13 @@ export function hashToken(token: string): string {
 /** Trims and lower-cases an e-mail address; returns null if it is clearly not one. */
 export function normalizeEmail(input: string): string | null {
 	const email = input.trim().toLowerCase();
-	if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+	// One plain address: no lists (`,` `;`), display names (`<` `>` `"`) or comments,
+	// which a mail library would otherwise read as more recipients.
+	if (
+		email.length > 254 ||
+		!/^[^\s@,;<>"()[\]\\]+@[^\s@,;<>"()[\]\\]+\.[^\s@,;<>"()[\]\\]+$/.test(email)
+	)
+		return null;
 	return email;
 }
 

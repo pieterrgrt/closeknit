@@ -13,9 +13,19 @@ export const init: ServerInit = async () => {
 	if (!building) await checkDatabase();
 };
 
+/** The user behind a session cookie; a database error counts as signed out. */
+async function sessionUser(token: string | undefined): Promise<string | null> {
+	if (!token) return null;
+	try {
+		return await getSessionUser(getDb(), token);
+	} catch (error) {
+		console.error('[session] lookup failed:', error);
+		return null;
+	}
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
-	const token = event.cookies.get(SESSION_COOKIE);
-	event.locals.userId = token ? await getSessionUser(getDb(), token) : null;
+	event.locals.userId = await sessionUser(event.cookies.get(SESSION_COOKIE));
 
 	// Until i18n lands in M1, the demo is Dutch, signing in Dutch or English, and the rest English.
 	const path = event.url.pathname;

@@ -7,7 +7,12 @@ import { eq } from 'drizzle-orm';
 import { ORIGIN } from '$app/env/private';
 import { getDb } from '#lib/server/db.js';
 import { MailNotConfiguredError, sendLoginLink } from '#lib/server/mail.js';
-import { linksPerEmail, linksPerIp } from '#lib/server/rate-limit.js';
+import {
+	isPrivateAddress,
+	linksOverall,
+	linksPerEmail,
+	linksPerIp
+} from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -29,10 +34,16 @@ export const actions: Actions = {
 		const email = normalizeEmail(input);
 		if (!email) return fail(400, { email: input, error: 'invalidEmail' as const });
 
-		// Both counters move on every attempt, so one IP cannot try many addresses.
-		const ipAllowed = linksPerIp.take(getClientAddress());
+		// All counters move on every attempt, so one IP cannot try many addresses.
+		// Known trade-off: three requests for someone else's address block that
+		// address for a quarter of an hour.
+		const ip = getClientAddress();
+		const ipAllowed = isPrivateAddress(ip) || linksPerIp.take(ip);
 		const emailAllowed = linksPerEmail.take(email);
-		if (!ipAllowed || !emailAllowed) return fail(429, { email, error: 'tooMany' as const });
+		const overallAllowed = linksOverall.take('all');
+		if (!ipAllowed || !emailAllowed || !overallAllowed) {
+			return fail(429, { email, error: 'tooMany' as const });
+		}
 
 		const { token } = await createLoginToken(getDb(), email);
 		const link = new URL('/inloggen/link', ORIGIN ?? url.origin);

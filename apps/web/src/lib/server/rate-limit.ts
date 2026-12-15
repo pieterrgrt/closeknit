@@ -33,9 +33,27 @@ export class RateLimiter {
 	}
 }
 
+/**
+ * Whether an address is loopback or private. Behind the proxy on the server the
+ * app may only see the proxy's address; counting that per IP would let eleven
+ * requests from anyone block signing in for everybody.
+ */
+export function isPrivateAddress(address: string): boolean {
+	const ip = address.toLowerCase().replace(/^::ffff:/, '');
+	return (
+		ip === '::1' ||
+		/^(127|10)\./.test(ip) ||
+		/^192\.168\./.test(ip) ||
+		/^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+		/^f[cd][0-9a-f]{2}:/.test(ip)
+	);
+}
+
 const QUARTER_HOUR = 15 * 60 * 1000;
 
 /** Sign-in links per e-mail address: three per quarter of an hour. */
 export const linksPerEmail = new RateLimiter(3, QUARTER_HOUR);
-/** Sign-in links per IP address: ten per quarter of an hour (a shared house has one IP). */
+/** Sign-in links per public IP address: ten per quarter of an hour (a shared house has one IP). */
 export const linksPerIp = new RateLimiter(10, QUARTER_HOUR);
+/** All sign-in links together: a ceiling on the mail the server sends. */
+export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
