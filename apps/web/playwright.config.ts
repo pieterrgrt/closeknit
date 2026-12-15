@@ -10,11 +10,20 @@ export default defineConfig({
 	webServer: {
 		command: 'pnpm build && node --env-file-if-exists=.env build',
 		port,
-		env: { PORT: String(port), ORIGIN: `http://localhost:${port}` },
+		env: {
+			PORT: String(port),
+			ORIGIN: `http://localhost:${port}`,
+			// No mail server in tests: sign-in links go to the log.
+			MAIL_LOG_LINKS: 'true',
+			// The test server runs on plain http; without this the app assumes https
+			// and SvelteKit refuses form posts as cross-site.
+			PROTOCOL_HEADER: 'x-forwarded-proto'
+		},
 		reuseExistingServer: !process.env.CI
 	},
 	use: {
 		baseURL: `http://localhost:${port}`,
+		extraHTTPHeaders: { 'x-forwarded-proto': 'http' },
 		launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined }
 	}
 });
