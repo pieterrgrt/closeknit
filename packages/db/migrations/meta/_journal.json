@@ -22,6 +22,20 @@
       "when": 1792866820927,
       "tag": "0002_group_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797323810913,
+      "tag": "0003_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797323815582,
+      "tag": "0004_login_functions",
+      "breakpoints": true
     }
   ]
 }

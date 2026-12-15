@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Accounts and sessions in the database (M1, first step): `users`, `login_tokens` and `sessions`. Only SHA-256 hashes of tokens are stored; magic-link tokens are single use and last 15 minutes. The app role sees only the signed-in user's own account and sessions; signing in goes through three `SECURITY DEFINER` functions. No sign-in page or e-mail yet.
 - Clickable demo at `/demo` with sample data for one building: overview, notice board, chat per floor with threads, calendar with sign-ups, lending corner, poll and the sign-in screen. Light and dark theme, five group accents, Instrument Sans (self-hosted) and the Closeknit logo. Nothing is stored; the home page opens the demo for now.
 - Monorepo with the SvelteKit app (`apps/web`) and the database package (`packages/db`).
 - PostgreSQL schema with Drizzle migrations and a `groups` table.

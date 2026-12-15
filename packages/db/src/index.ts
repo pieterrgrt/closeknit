@@ -4,3 +4,14 @@
 export { createDb, assertRlsEnforced, type Database, type Db, type Tx } from './client.ts';
 export { withContext, resolveGroupSlug, type RequestContext } from './context.ts';
 export * as schema from './schema.ts';
+export {
+	SESSION_DAYS,
+	consumeLoginToken,
+	createLoginToken,
+	createSession,
+	deleteSession,
+	generateToken,
+	getSessionUser,
+	hashToken,
+	normalizeEmail
+} from './auth.ts';
