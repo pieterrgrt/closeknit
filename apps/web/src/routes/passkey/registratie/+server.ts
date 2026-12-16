@@ -46,9 +46,17 @@ export const POST: RequestHandler = async ({ locals, url, cookies, request }) =>
 			transports: credential.transports ?? [],
 			name: passkeyName(request.headers.get('user-agent'))
 		});
-	} catch {
-		// Most likely the credential is already registered.
-		error(409, 'exists');
+	} catch (cause) {
+		if (isUniqueViolation(cause)) error(409, 'exists');
+		throw cause;
 	}
 	return json({ ok: true });
 };
+
+/** Whether a database error (possibly wrapped by Drizzle) is a unique-key violation. */
+function isUniqueViolation(cause: unknown): boolean {
+	for (let e = cause; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+		if ((e as { code?: unknown }).code === '23505') return true;
+	}
+	return false;
+}
