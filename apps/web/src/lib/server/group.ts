@@ -35,7 +35,8 @@ export async function enterGroup(event: RequestEvent): Promise<void> {
 	};
 
 	if (!route.id.startsWith('/(groep)')) return leave(`${url.pathname}${url.search}`, 404);
-	if (!locals.userId) return leave(`/inloggen?next=/groepen`, 401);
+	if (!locals.userId)
+		return leave(`/inloggen?next=/groepen${langQuery(url).replace('?', '&')}`, 401);
 	const groupId = await resolveGroupSlug(getDb(), label);
 	const group = groupId && (await groupForMember(getDb(), groupId, locals.userId));
 	if (!group || group.status !== 'active') return leave(`/groepen${langQuery(url)}`, 403);

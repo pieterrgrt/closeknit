@@ -9,7 +9,8 @@ import {
 	resolveGroupSlug,
 	schema,
 	withContext,
-	type Database
+	type Database,
+	type Tx
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
@@ -66,35 +67,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('row level security', () => {
 		expect(await app.db.select().from(groups)).toEqual([]);
 	});
 
-	it('cannot change rows of another group', async () => {
-		const updated = await withContext(app.db, { groupId: groupA }, (tx) =>
-			tx.update(groups).set({ name: 'Taken over' }).where(eq(groups.id, groupB)).returning()
-		);
-		expect(updated).toEqual([]);
-
-		const deleted = await withContext(app.db, { groupId: groupA }, (tx) =>
-			tx.delete(groups).where(eq(groups.id, groupB)).returning()
-		);
-		expect(deleted).toEqual([]);
-
-		const [b] = await owner.db.select().from(groups).where(eq(groups.id, groupB));
-		expect(b?.name).toBe('Oranjehof');
-	});
-
-	it('cannot write rows for another group', async () => {
-		await expect(
-			withContext(app.db, { groupId: groupA }, (tx) =>
-				tx.insert(groups).values({ slug: 'intruder', name: 'Intruder' })
-			)
-		).rejects.toThrow();
-	});
-
-	it('creates a group when the context matches its id', async () => {
-		const id = crypto.randomUUID();
-		const rows = await withContext(app.db, { groupId: id }, (tx) =>
-			tx.insert(groups).values({ id, slug: 'nieuwbouw', name: 'Nieuwbouw' }).returning()
-		);
-		expect(rows[0]?.id).toBe(id);
+	it('cannot create, change or delete groups directly, not even the current one', async () => {
+		const tries = [
+			(tx: Tx) => tx.insert(groups).values({ id: groupA, slug: 'intruder', name: 'Intruder' }),
+			(tx: Tx) => tx.update(groups).set({ name: 'Taken over' }).where(eq(groups.id, groupA)),
+			(tx: Tx) => tx.delete(groups).where(eq(groups.id, groupB))
+		];
+		for (const attempt of tries) {
+			await expect(withContext(app.db, { groupId: groupA }, attempt)).rejects.toThrow();
+		}
+		const rows = await owner.db.select().from(groups);
+		expect(rows.map((r) => r.name).sort()).toEqual(['Marchlewski 63', 'Oranjehof']);
 	});
 
 	it('resolves a slug without exposing the row', async () => {

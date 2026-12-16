@@ -208,6 +208,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('groups, members and invitations
 
 		// Waiting: sees no members, cannot let themselves in, invite or pick a floor.
 		expect(await listMembers(app.db, asMember)).toEqual([]);
+		// The tables themselves say the same: only their own row.
+		await withContext(app.db, asMember, async (tx) => {
+			expect((await tx.select().from(memberships)).map((m) => m.userId)).toEqual([member]);
+			expect(await tx.select().from(subgroups)).toEqual([]);
+			expect(await tx.select().from(subgroupMembers)).toEqual([]);
+		});
 		expect(await approveMember(app.db, asMember, member)).toBe(false);
 		await expect(createInvite(app.db, asMember, { days: 7, maxUses: null })).rejects.toThrow();
 		const [floor] = await listSubgroups(app.db, scope);
@@ -215,11 +221,32 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('groups, members and invitations
 
 		expect(await approveMember(app.db, scope, member)).toBe(true);
 		expect(await listMembers(app.db, asMember)).toHaveLength(2);
+		// Letting in does not go backwards.
+		await expect(
+			withContext(app.db, scope, (tx) =>
+				tx.update(memberships).set({ status: 'pending' }).where(eq(memberships.userId, member))
+			)
+		).rejects.toThrow();
 
 		// An ordinary member does not see who is waiting.
 		const next = await join(scope, 'Volgende');
 		expect((await listMembers(app.db, asMember)).map((m) => m.userId)).not.toContain(next);
 		expect((await listMembers(app.db, scope)).map((m) => m.userId)).toContain(next);
+		// Nor in the tables themselves, where an owner does see them.
+		await owner.db
+			.insert(subgroupMembers)
+			.values({ groupId: scope.groupId, subgroupId: floor!.id, userId: next });
+		for (const [viewer, seen] of [
+			[asMember, false],
+			[scope, true]
+		] as const) {
+			await withContext(app.db, viewer, async (tx) => {
+				for (const table of [memberships, subgroupMembers]) {
+					const ids = (await tx.select().from(table)).map((r) => r.userId);
+					expect(ids.includes(next)).toBe(seen);
+				}
+			});
+		}
 		expect(await removeMember(app.db, scope, next)).toBe(true);
 	});
 

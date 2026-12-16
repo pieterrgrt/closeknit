@@ -199,14 +199,16 @@ export const memberships = pgTable(
 		index('memberships_user_id_idx').on(t.userId),
 		check('memberships_role', sql`${t.role} in ('owner', 'admin', 'member')`),
 		check('memberships_status', sql`${t.status} in ('pending', 'active')`),
+		// Your own row also while you wait; the others once you are in; who is
+		// waiting only for owners and admins.
 		pgPolicy('memberships_select', {
 			for: 'select',
-			using: sql`${t.groupId} = app.current_group_id()`
+			using: sql`${t.groupId} = app.current_group_id() and (${t.userId} = app.current_user_id() or app.member_role() in ('owner', 'admin') or (app.member_role() = 'member' and ${t.status} = 'active'))`
 		}),
 		pgPolicy('memberships_approve', {
 			for: 'update',
 			using: sql`${t.groupId} = app.current_group_id() and ${t.role} = 'member' and app.member_role() in ('owner', 'admin')`,
-			withCheck: sql`${t.groupId} = app.current_group_id()`
+			withCheck: sql`${t.groupId} = app.current_group_id() and ${t.status} = 'active'`
 		}),
 		// Leaving (not for an owner: the group would be left without one), and
 		// removing: an admin removes members, an owner also admins.
@@ -239,7 +241,7 @@ export const subgroups = pgTable(
 		check('subgroups_kind', sql`${t.kind} in ('floor', 'stairwell', 'working_group', 'other')`),
 		pgPolicy('subgroups_select', {
 			for: 'select',
-			using: sql`${t.groupId} = app.current_group_id()`
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
 		}),
 		pgPolicy('subgroups_insert', {
 			for: 'insert',
@@ -273,9 +275,10 @@ export const subgroupMembers = pgTable(
 			columns: [t.groupId, t.userId],
 			foreignColumns: [memberships.groupId, memberships.userId]
 		}).onDelete('cascade'),
+		// Follows what the policy on `memberships` lets you see of that person.
 		pgPolicy('subgroup_members_select', {
 			for: 'select',
-			using: sql`${t.groupId} = app.current_group_id()`
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and exists (select 1 from memberships m where m.group_id = ${t.groupId} and m.user_id = ${t.userId})`
 		}),
 		pgPolicy('subgroup_members_insert_own', {
 			for: 'insert',

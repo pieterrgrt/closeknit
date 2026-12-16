@@ -83,13 +83,13 @@ GRANT EXECUTE ON FUNCTION app.member_role() TO closeknit_app;
 CREATE POLICY "invites_admin_select" ON "invites" AS PERMISSIVE FOR SELECT TO public USING ("invites"."group_id" = app.current_group_id() and app.member_role() in ('owner', 'admin'));--> statement-breakpoint
 CREATE POLICY "invites_admin_insert" ON "invites" AS PERMISSIVE FOR INSERT TO public WITH CHECK ("invites"."group_id" = app.current_group_id() and app.member_role() in ('owner', 'admin') and "invites"."created_by" = app.current_user_id());--> statement-breakpoint
 CREATE POLICY "invites_admin_revoke" ON "invites" AS PERMISSIVE FOR UPDATE TO public USING ("invites"."group_id" = app.current_group_id() and app.member_role() in ('owner', 'admin')) WITH CHECK ("invites"."group_id" = app.current_group_id());--> statement-breakpoint
-CREATE POLICY "memberships_select" ON "memberships" AS PERMISSIVE FOR SELECT TO public USING ("memberships"."group_id" = app.current_group_id());--> statement-breakpoint
-CREATE POLICY "memberships_approve" ON "memberships" AS PERMISSIVE FOR UPDATE TO public USING ("memberships"."group_id" = app.current_group_id() and "memberships"."role" = 'member' and app.member_role() in ('owner', 'admin')) WITH CHECK ("memberships"."group_id" = app.current_group_id());--> statement-breakpoint
+CREATE POLICY "memberships_select" ON "memberships" AS PERMISSIVE FOR SELECT TO public USING ("memberships"."group_id" = app.current_group_id() and ("memberships"."user_id" = app.current_user_id() or app.member_role() in ('owner', 'admin') or (app.member_role() = 'member' and "memberships"."status" = 'active')));--> statement-breakpoint
+CREATE POLICY "memberships_approve" ON "memberships" AS PERMISSIVE FOR UPDATE TO public USING ("memberships"."group_id" = app.current_group_id() and "memberships"."role" = 'member' and app.member_role() in ('owner', 'admin')) WITH CHECK ("memberships"."group_id" = app.current_group_id() and "memberships"."status" = 'active');--> statement-breakpoint
 CREATE POLICY "memberships_delete" ON "memberships" AS PERMISSIVE FOR DELETE TO public USING ("memberships"."group_id" = app.current_group_id() and "memberships"."role" <> 'owner' and ("memberships"."user_id" = app.current_user_id() or app.member_role() = 'owner' or (app.member_role() = 'admin' and "memberships"."role" = 'member')));--> statement-breakpoint
-CREATE POLICY "subgroup_members_select" ON "subgroup_members" AS PERMISSIVE FOR SELECT TO public USING ("subgroup_members"."group_id" = app.current_group_id());--> statement-breakpoint
+CREATE POLICY "subgroup_members_select" ON "subgroup_members" AS PERMISSIVE FOR SELECT TO public USING ("subgroup_members"."group_id" = app.current_group_id() and app.member_role() is not null and exists (select 1 from memberships m where m.group_id = "subgroup_members"."group_id" and m.user_id = "subgroup_members"."user_id"));--> statement-breakpoint
 CREATE POLICY "subgroup_members_insert_own" ON "subgroup_members" AS PERMISSIVE FOR INSERT TO public WITH CHECK ("subgroup_members"."group_id" = app.current_group_id() and "subgroup_members"."user_id" = app.current_user_id() and app.member_role() is not null);--> statement-breakpoint
 CREATE POLICY "subgroup_members_delete_own" ON "subgroup_members" AS PERMISSIVE FOR DELETE TO public USING ("subgroup_members"."group_id" = app.current_group_id() and "subgroup_members"."user_id" = app.current_user_id());--> statement-breakpoint
-CREATE POLICY "subgroups_select" ON "subgroups" AS PERMISSIVE FOR SELECT TO public USING ("subgroups"."group_id" = app.current_group_id());--> statement-breakpoint
+CREATE POLICY "subgroups_select" ON "subgroups" AS PERMISSIVE FOR SELECT TO public USING ("subgroups"."group_id" = app.current_group_id() and app.member_role() is not null);--> statement-breakpoint
 CREATE POLICY "subgroups_insert" ON "subgroups" AS PERMISSIVE FOR INSERT TO public WITH CHECK ("subgroups"."group_id" = app.current_group_id() and app.member_role() in ('owner', 'admin'));--> statement-breakpoint
 CREATE POLICY "subgroups_delete" ON "subgroups" AS PERMISSIVE FOR DELETE TO public USING ("subgroups"."group_id" = app.current_group_id() and app.member_role() in ('owner', 'admin'));
 --> statement-breakpoint
@@ -243,6 +243,10 @@ GRANT EXECUTE ON FUNCTION app.invite_for_token(text) TO closeknit_app;
 GRANT EXECUTE ON FUNCTION app.redeem_invite(text, text, uuid) TO closeknit_app;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION app.group_members() TO closeknit_app;
+--> statement-breakpoint
+-- Groups come from app.create_group(); nothing in the app changes or deletes one
+-- yet. Whatever does so later brings its own check of the role.
+REVOKE INSERT, UPDATE, DELETE ON public.groups FROM closeknit_app;
 --> statement-breakpoint
 -- Joining goes through an invitation and nobody changes their own role: the app
 -- can only let a waiting member in, or end a membership.

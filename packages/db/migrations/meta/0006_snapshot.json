@@ -406,7 +406,7 @@
           "to": [
             "public"
           ],
-          "using": "\"memberships\".\"group_id\" = app.current_group_id()"
+          "using": "\"memberships\".\"group_id\" = app.current_group_id() and (\"memberships\".\"user_id\" = app.current_user_id() or app.member_role() in ('owner', 'admin') or (app.member_role() = 'member' and \"memberships\".\"status\" = 'active'))"
         },
         "memberships_approve": {
           "name": "memberships_approve",
@@ -416,7 +416,7 @@
             "public"
           ],
           "using": "\"memberships\".\"group_id\" = app.current_group_id() and \"memberships\".\"role\" = 'member' and app.member_role() in ('owner', 'admin')",
-          "withCheck": "\"memberships\".\"group_id\" = app.current_group_id()"
+          "withCheck": "\"memberships\".\"group_id\" = app.current_group_id() and \"memberships\".\"status\" = 'active'"
         },
         "memberships_delete": {
           "name": "memberships_delete",
@@ -742,7 +742,7 @@
           "to": [
             "public"
           ],
-          "using": "\"subgroup_members\".\"group_id\" = app.current_group_id()"
+          "using": "\"subgroup_members\".\"group_id\" = app.current_group_id() and app.member_role() is not null and exists (select 1 from memberships m where m.group_id = \"subgroup_members\".\"group_id\" and m.user_id = \"subgroup_members\".\"user_id\")"
         },
         "subgroup_members_insert_own": {
           "name": "subgroup_members_insert_own",
@@ -854,7 +854,7 @@
           "to": [
             "public"
           ],
-          "using": "\"subgroups\".\"group_id\" = app.current_group_id()"
+          "using": "\"subgroups\".\"group_id\" = app.current_group_id() and app.member_role() is not null"
         },
         "subgroups_insert": {
           "name": "subgroups_insert",
