@@ -2,10 +2,9 @@
 SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<!-- The frame around the sign-in pages: logo, language switch, one column. -->
+<!-- The frame around the sign-in and group pages: logo, language switch, one column. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import Logo from '#lib/components/Logo.svelte';
@@ -13,11 +12,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	let {
 		lang,
-		path,
 		title,
+		name = 'Closeknit',
+		nav,
+		top = false,
 		children
-	}: { lang: Lang; path: '/inloggen' | '/inloggen/link'; title: string; children: Snippet } =
-		$props();
+	}: {
+		lang: Lang;
+		title: string;
+		/** What stands next to the logo: the group, on a group's own pages. */
+		name?: string;
+		nav?: Snippet;
+		/** Start at the top instead of centring, for longer pages. */
+		top?: boolean;
+		children: Snippet;
+	} = $props();
 
 	/** The same page in another language, keeping the rest of the query (such as the token). */
 	function inLang(target: Lang): `?${string}` {
@@ -28,26 +37,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <svelte:head>
-	<title>{title} · Closeknit</title>
+	<title>{title} · {name}</title>
 </svelte:head>
 
 <div class="screen">
 	<header class="top">
-		<span class="brand"><Logo size={28} /><span>Closeknit</span></span>
+		<span class="brand"><Logo size={28} /><span>{name}</span></span>
+		<!-- Only the query changes; the page stays the same. -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<nav class="lang" aria-label={lang === 'nl' ? 'Taal' : 'Language'}>
-			<a
-				href={resolve(`${path}${inLang('nl')}`)}
-				hreflang="nl"
-				aria-current={lang === 'nl' ? 'true' : undefined}>NL</a
-			>
-			<a
-				href={resolve(`${path}${inLang('en')}`)}
-				hreflang="en"
-				aria-current={lang === 'en' ? 'true' : undefined}>EN</a
-			>
+			<a href={inLang('nl')} hreflang="nl" aria-current={lang === 'nl' ? 'true' : undefined}>NL</a>
+			<a href={inLang('en')} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
 		</nav>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</header>
-	<main class="content">
+	{#if nav}{@render nav()}{/if}
+	<main class="content" class:top-aligned={top}>
 		{@render children()}
 	</main>
 </div>
@@ -106,12 +111,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		background: var(--surface);
 	}
 
+	@media print {
+		.lang {
+			display: none;
+		}
+	}
+
 	.content {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		gap: 24px;
+	}
+
+	.top-aligned {
+		justify-content: flex-start;
 	}
 
 	.content :global(h1) {
@@ -139,6 +154,81 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	.content :global(.big) {
 		min-height: 52px;
 		font-size: 1.0625rem;
+	}
+
+	.content :global(h1),
+	.content :global(li),
+	.brand span {
+		overflow-wrap: anywhere;
+	}
+
+	.content :global(h2) {
+		font-size: 1.25rem;
+		font-weight: 650;
+	}
+
+	.content :global(.hint) {
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+
+	.content :global(.part) {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.content :global(.input) {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.content :global(.check) {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 44px;
+	}
+
+	.content :global(.check input) {
+		width: 22px;
+		height: 22px;
+		flex: none;
+		accent-color: var(--accent);
+	}
+
+	.content :global(.rows) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.content :global(.rows > li) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 12px;
+		padding: 12px 14px;
+		border-radius: 12px;
+		background: var(--surface);
+	}
+
+	.content :global(.rows .btn-small) {
+		min-height: 44px;
+	}
+
+	.content :global(summary) {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.content :global(.error) {

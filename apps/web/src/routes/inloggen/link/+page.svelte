@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const t = $derived(loginText[data.lang]);
 </script>
 
-<AuthScreen lang={data.lang} path="/inloggen/link" title={t.confirmHeading}>
+<AuthScreen lang={data.lang} title={t.confirmHeading}>
 	{#if form?.badLink || !data.token}
 		<h1>{t.confirmHeading}</h1>
 		<p class="error" role="alert">{t.badLink}</p>

@@ -10,19 +10,25 @@
  * `withContext()`; see `context.ts` and `docs/architecture.md`.
  *
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
- * tables (`users`, `login_tokens`, `sessions`, `passkeys`). The full data model is proposed
- * in `docs/data-model.md` and lands in later milestones.
+ * tables (`users`, `login_tokens`, `sessions`, `passkeys`). M2 adds who is in a
+ * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). The full data
+ * model is proposed in `docs/data-model.md` and lands in later milestones.
  */
 
 import { sql } from 'drizzle-orm';
 import {
 	bigint,
+	boolean,
 	check,
+	foreignKey,
 	index,
+	integer,
 	pgPolicy,
 	pgTable,
+	primaryKey,
 	text,
 	timestamp,
+	unique,
 	uuid
 } from 'drizzle-orm/pg-core';
 
@@ -32,9 +38,16 @@ export const groups = pgTable(
 		id: uuid('id').primaryKey().defaultRandom(),
 		slug: text('slug').notNull().unique(),
 		name: text('name').notNull(),
+		type: text('type', { enum: ['building', 'association', 'other'] })
+			.notNull()
+			.default('building'),
+		/** New members wait until an owner or admin lets them in. */
+		requireApproval: boolean('require_approval').notNull().default(false),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [
+		check('groups_slug_format', sql`${t.slug} ~ '^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$'`),
+		check('groups_type', sql`${t.type} in ('building', 'association', 'other')`),
 		pgPolicy('groups_isolation', {
 			for: 'all',
 			using: sql`${t.id} = app.current_group_id()`,
@@ -153,6 +166,167 @@ export const passkeys = pgTable(
 			for: 'all',
 			using: sql`${t.userId} = app.current_user_id()`,
 			withCheck: sql`${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * Who is in a group. Rows are created only by `app.create_group()` and
+ * `app.redeem_invite()`, so the app role cannot add anyone without an invite.
+ *
+ * Writing also depends on who is asking: `app.member_role()` is the role of the
+ * signed-in user in the current group, or null without an active membership.
+ */
+export const memberships = pgTable(
+	'memberships',
+	{
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		role: text('role', { enum: ['owner', 'admin', 'member'] })
+			.notNull()
+			.default('member'),
+		status: text('status', { enum: ['pending', 'active'] }).notNull(),
+		/** House number, as the member wrote it. */
+		unit: text('unit'),
+		joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.groupId, t.userId] }),
+		index('memberships_user_id_idx').on(t.userId),
+		check('memberships_role', sql`${t.role} in ('owner', 'admin', 'member')`),
+		check('memberships_status', sql`${t.status} in ('pending', 'active')`),
+		pgPolicy('memberships_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id()`
+		}),
+		pgPolicy('memberships_approve', {
+			for: 'update',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.role} = 'member' and app.member_role() in ('owner', 'admin')`,
+			withCheck: sql`${t.groupId} = app.current_group_id()`
+		}),
+		// Leaving (not for an owner: the group would be left without one), and
+		// removing: an admin removes members, an owner also admins.
+		pgPolicy('memberships_delete', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.role} <> 'owner' and (${t.userId} = app.current_user_id() or app.member_role() = 'owner' or (app.member_role() = 'admin' and ${t.role} = 'member'))`
+		})
+	]
+).enableRLS();
+
+/** A floor, stairwell or working group within a group. */
+export const subgroups = pgTable(
+	'subgroups',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		kind: text('kind', { enum: ['floor', 'stairwell', 'working_group', 'other'] })
+			.notNull()
+			.default('floor'),
+		position: integer('position').notNull().default(0),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		// Also the target of the composite key in `subgroup_members`.
+		unique('subgroups_group_id_id_unique').on(t.groupId, t.id),
+		unique('subgroups_group_id_name_unique').on(t.groupId, t.name),
+		check('subgroups_kind', sql`${t.kind} in ('floor', 'stairwell', 'working_group', 'other')`),
+		pgPolicy('subgroups_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id()`
+		}),
+		pgPolicy('subgroups_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`
+		}),
+		pgPolicy('subgroups_delete', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`
+		})
+	]
+).enableRLS();
+
+/** The composite keys keep a member, a subgroup and their group together. */
+export const subgroupMembers = pgTable(
+	'subgroup_members',
+	{
+		groupId: uuid('group_id').notNull(),
+		subgroupId: uuid('subgroup_id').notNull(),
+		userId: uuid('user_id').notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.subgroupId, t.userId] }),
+		index('subgroup_members_member_idx').on(t.groupId, t.userId),
+		foreignKey({
+			name: 'subgroup_members_subgroup_fk',
+			columns: [t.groupId, t.subgroupId],
+			foreignColumns: [subgroups.groupId, subgroups.id]
+		}).onDelete('cascade'),
+		foreignKey({
+			name: 'subgroup_members_member_fk',
+			columns: [t.groupId, t.userId],
+			foreignColumns: [memberships.groupId, memberships.userId]
+		}).onDelete('cascade'),
+		pgPolicy('subgroup_members_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id()`
+		}),
+		pgPolicy('subgroup_members_insert_own', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id() and app.member_role() is not null`
+		}),
+		pgPolicy('subgroup_members_delete_own', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * Invitations: one link, also shown as a QR code. Only the SHA-256 of the token
+ * is stored, so a link can be shown once and never again.
+ *
+ * Only owners and admins of the group see and make them. Using one, before the
+ * person is a member, goes through `app.invite_for_token()` and
+ * `app.redeem_invite()`.
+ */
+export const invites = pgTable(
+	'invites',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		tokenHash: text('token_hash').notNull().unique(),
+		createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+		/** Null: no limit. */
+		maxUses: integer('max_uses'),
+		uses: integer('uses').notNull().default(0),
+		revokedAt: timestamp('revoked_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('invites_group_id_idx').on(t.groupId),
+		check('invites_max_uses', sql`${t.maxUses} is null or ${t.maxUses} > 0`),
+		pgPolicy('invites_admin_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`
+		}),
+		pgPolicy('invites_admin_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin') and ${t.createdBy} = app.current_user_id()`
+		}),
+		pgPolicy('invites_admin_revoke', {
+			for: 'update',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`,
+			withCheck: sql`${t.groupId} = app.current_group_id()`
 		})
 	]
 ).enableRLS();

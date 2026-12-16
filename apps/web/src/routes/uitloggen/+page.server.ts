@@ -13,10 +13,10 @@ export const load: PageServerLoad = () => {
 };
 
 export const actions: Actions = {
-	default: async ({ cookies }) => {
+	default: async ({ cookies, url }) => {
 		const token = cookies.get(SESSION_COOKIE);
 		if (token) await deleteSession(getDb(), token);
-		clearSessionCookie(cookies);
+		clearSessionCookie(cookies, url);
 		redirect(303, '/inloggen');
 	}
 };

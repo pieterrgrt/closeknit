@@ -53,6 +53,6 @@ export const POST: RequestHandler = async ({ url, cookies, request }) => {
 	if (!userId) error(400, 'invalid');
 
 	const session = await createSession(db, userId);
-	setSessionCookie(cookies, session.token, session.expiresAt);
+	setSessionCookie(cookies, url, session.token, session.expiresAt);
 	return json({ ok: true });
 };

@@ -1,0 +1,239 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** Texts for groups, members and invitations, in Dutch and English; see login.ts. */
+
+import type { Role } from '@closeknit/db';
+import type { Lang } from './login.js';
+
+const nl = {
+	account: 'Account',
+	save: 'Opslaan',
+	remove: 'Verwijderen',
+	optional: 'mag leeg blijven',
+
+	groupsTitle: 'Je groepen',
+	noGroups:
+		'Je zit nog niet in een groep. Heb je een uitnodiging? Open dan de link of scan de QR-code.',
+	waiting: 'Wacht op goedkeuring',
+	newGroup: 'Nieuwe groep',
+
+	groupName: 'Naam van de groep',
+	address: 'Adres',
+	addressHint: 'Kleine letters, cijfers en streepjes. Het adres kun je later niet wijzigen.',
+	type: 'Soort groep',
+	types: { building: 'Gebouw', association: 'Vereniging', other: 'Anders' },
+	floors: 'Verdiepingen',
+	floorsHint: 'Eén per regel. Je kunt ze later ook toevoegen.',
+	requireApproval: 'Nieuwe leden eerst goedkeuren',
+	yourName: 'Je naam',
+	yourNameHint: 'Zo zien de andere leden je.',
+	create: 'Groep maken',
+	errors: {
+		name: 'Vul een naam in van hooguit 80 tekens.',
+		displayName: 'Vul je naam in, hooguit 60 tekens.',
+		floors: 'Hooguit 60 verdiepingen, met namen van hooguit 60 tekens.',
+		unit: 'Het huisnummer mag hooguit 20 tekens zijn.',
+		slugFormat:
+			'Het adres heeft 3 tot 40 tekens: kleine letters, cijfers en losse streepjes ertussen.',
+		slugReserved: 'Dit adres is niet beschikbaar. Kies een ander.',
+		slugTaken: 'Dit adres is al in gebruik. Kies een ander.',
+		tooManyGroups: 'Je beheert al tien groepen. Meer kan niet.',
+		floor: 'Vul een naam in van hooguit 60 tekens.',
+		floorExists: 'Deze verdieping staat er al.',
+		invite: 'Kies een geldigheid en een aantal tussen 1 en 1000.',
+		notAllowed: 'Dat kan niet (meer).'
+	},
+
+	navHome: 'Groep',
+	navMembers: 'Leden',
+	navInvite: 'Uitnodigen',
+	allGroups: 'Al je groepen',
+	memberCount: (n: number) => (n === 1 ? '1 lid' : `${n} leden`),
+	pendingCount: (n: number) =>
+		n === 1 ? '1 persoon wacht op goedkeuring' : `${n} mensen wachten op goedkeuring`,
+	yourFloor: 'Jouw verdieping',
+	noFloor: 'Geen',
+	manageFloors: 'Verdiepingen beheren',
+	addFloor: 'Verdieping toevoegen',
+	add: 'Toevoegen',
+	removeFloor: (name: string) => `Verdieping ${name} verwijderen`,
+
+	members: 'Leden',
+	pending: 'Wacht op goedkeuring',
+	approve: 'Toelaten',
+	approveLabel: (name: string) => `${name} toelaten`,
+	decline: 'Weigeren',
+	declineLabel: (name: string) => `${name} weigeren`,
+	you: 'jij',
+	noName: 'Zonder naam',
+	unit: 'Huisnummer',
+	unitShort: (unit: string) => `nr. ${unit}`,
+	roles: { owner: 'Eigenaar', admin: 'Beheerder', member: 'Lid' } as Record<Role, string>,
+	removeMemberLabel: (name: string) => `${name} verwijderen`,
+	removeWarning:
+		'Deze persoon kan niet meer bij de groep. Een uitnodigingslink die nog geldig is, blijft werken; trek die zo nodig in.',
+	leave: 'Groep verlaten',
+	leaveWarning: 'Je kunt daarna niet meer bij de groep. Terugkomen kan met een nieuwe uitnodiging.',
+	left: (name: string) => `Je zit niet meer in ${name}.`,
+
+	invite: 'Uitnodigen',
+	inviteLead: 'Wie de link of QR-code heeft, kan lid worden.',
+	inviteLeadApproval: 'Wie de link of QR-code heeft, kan vragen om lid te worden.',
+	validFor: 'Geldig',
+	days: (n: number) => `${n} dagen`,
+	maxUses: 'Hoeveel mensen',
+	makeInvite: 'Link en QR-code maken',
+	inviteReady: 'Uitnodiging',
+	inviteOnce: 'Deze link zie je alleen nu. Kopieer of print hem voordat je verdergaat.',
+	inviteLink: 'Link',
+	copy: 'Link kopiëren',
+	copied: 'Gekopieerd.',
+	copyFailed: 'Kopiëren lukte niet. Selecteer de link en kopieer hem zelf.',
+	share: 'Delen',
+	print: 'Printen',
+	posterLead: 'Scan de code om lid te worden.',
+	qrLabel: 'QR-code met de uitnodigingslink',
+	validUntil: (date: string) => `Geldig tot en met ${date}`,
+	activeInvites: 'Lopende uitnodigingen',
+	noInvites: 'Er zijn geen lopende uitnodigingen.',
+	madeOn: (date: string) => `Gemaakt ${date}`,
+	used: (uses: number, max: number | null) =>
+		max === null ? `${uses} keer gebruikt` : `${uses} van ${max} keer gebruikt`,
+	revoke: 'Intrekken',
+	revokeLabel: (date: string) => `Uitnodiging van ${date} intrekken`,
+
+	joinTitle: 'Uitnodiging',
+	join: 'Lid worden',
+	askToJoin: 'Vragen om lid te worden',
+	joinApproval: 'Een beheerder laat je daarna toe.',
+	joinSignIn: 'Log eerst in met je e-mailadres. Daarna kom je hier terug.',
+	signIn: 'Inloggen',
+	badInvite: 'Deze uitnodiging werkt niet (meer). Vraag de beheerder om een nieuwe.',
+	joined: (name: string) => `Je zit in ${name}`,
+	joinPending: 'Je aanvraag is verstuurd',
+	joinPendingLead: (name: string) =>
+		`Een beheerder van ${name} moet je nog toelaten. Daarna staat de groep bij je groepen.`,
+	openGroup: 'Groep openen'
+};
+
+const en: typeof nl = {
+	account: 'Account',
+	save: 'Save',
+	remove: 'Remove',
+	optional: 'may be left empty',
+
+	groupsTitle: 'Your groups',
+	noGroups:
+		'You are not in a group yet. Do you have an invitation? Open the link or scan the QR code.',
+	waiting: 'Waiting for approval',
+	newGroup: 'New group',
+
+	groupName: 'Name of the group',
+	address: 'Address',
+	addressHint: 'Lower-case letters, digits and hyphens. The address cannot be changed afterwards.',
+	type: 'Kind of group',
+	types: { building: 'Building', association: 'Association', other: 'Other' },
+	floors: 'Floors',
+	floorsHint: 'One per line. You can also add them later.',
+	requireApproval: 'Approve new members first',
+	yourName: 'Your name',
+	yourNameHint: 'This is how other members see you.',
+	create: 'Create group',
+	errors: {
+		name: 'Enter a name of at most 80 characters.',
+		displayName: 'Enter your name, at most 60 characters.',
+		floors: 'At most 60 floors, with names of at most 60 characters.',
+		unit: 'The house number can be at most 20 characters.',
+		slugFormat:
+			'The address has 3 to 40 characters: lower-case letters, digits and single hyphens in between.',
+		slugReserved: 'This address is not available. Choose another one.',
+		slugTaken: 'This address is already in use. Choose another one.',
+		tooManyGroups: 'You already run ten groups, which is the maximum.',
+		floor: 'Enter a name of at most 60 characters.',
+		floorExists: 'This floor is already there.',
+		invite: 'Choose how long it is valid and a number between 1 and 1000.',
+		notAllowed: 'That is not possible (any more).'
+	},
+
+	navHome: 'Group',
+	navMembers: 'Members',
+	navInvite: 'Invite',
+	allGroups: 'All your groups',
+	memberCount: (n) => (n === 1 ? '1 member' : `${n} members`),
+	pendingCount: (n) =>
+		n === 1 ? '1 person is waiting for approval' : `${n} people are waiting for approval`,
+	yourFloor: 'Your floor',
+	noFloor: 'None',
+	manageFloors: 'Manage floors',
+	addFloor: 'Add a floor',
+	add: 'Add',
+	removeFloor: (name) => `Remove floor ${name}`,
+
+	members: 'Members',
+	pending: 'Waiting for approval',
+	approve: 'Let in',
+	approveLabel: (name) => `Let ${name} in`,
+	decline: 'Decline',
+	declineLabel: (name) => `Decline ${name}`,
+	you: 'you',
+	noName: 'No name',
+	unit: 'House number',
+	unitShort: (unit) => `no. ${unit}`,
+	roles: { owner: 'Owner', admin: 'Admin', member: 'Member' },
+	removeMemberLabel: (name) => `Remove ${name}`,
+	removeWarning:
+		'This person can no longer open the group. An invitation link that is still valid keeps working; withdraw it if needed.',
+	leave: 'Leave group',
+	leaveWarning: 'You can no longer open the group after this. A new invitation lets you back in.',
+	left: (name) => `You are no longer in ${name}.`,
+
+	invite: 'Invite',
+	inviteLead: 'Anyone with the link or QR code can join.',
+	inviteLeadApproval: 'Anyone with the link or QR code can ask to join.',
+	validFor: 'Valid for',
+	days: (n) => `${n} days`,
+	maxUses: 'How many people',
+	makeInvite: 'Make a link and QR code',
+	inviteReady: 'Invitation',
+	inviteOnce: 'You only see this link now. Copy or print it before you go on.',
+	inviteLink: 'Link',
+	copy: 'Copy link',
+	copied: 'Copied.',
+	copyFailed: 'Copying did not work. Select the link and copy it yourself.',
+	share: 'Share',
+	print: 'Print',
+	posterLead: 'Scan the code to join.',
+	qrLabel: 'QR code with the invitation link',
+	validUntil: (date) => `Valid until ${date}`,
+	activeInvites: 'Active invitations',
+	noInvites: 'There are no active invitations.',
+	madeOn: (date) => `Made ${date}`,
+	used: (uses, max) => (max === null ? `Used ${uses} times` : `Used ${uses} of ${max} times`),
+	revoke: 'Withdraw',
+	revokeLabel: (date) => `Withdraw the invitation of ${date}`,
+
+	joinTitle: 'Invitation',
+	join: 'Join',
+	askToJoin: 'Ask to join',
+	joinApproval: 'An admin lets you in after that.',
+	joinSignIn: 'Sign in with your e-mail address first. You come back here afterwards.',
+	signIn: 'Sign in',
+	badInvite: 'This invitation does not work (any more). Ask the admin for a new one.',
+	joined: (name) => `You are in ${name}`,
+	joinPending: 'Your request has been sent',
+	joinPendingLead: (name) =>
+		`An admin of ${name} still has to let you in. After that the group is in your list.`,
+	openGroup: 'Open group'
+};
+
+export const groupText: Record<Lang, typeof nl> = { nl, en };
+export type GroupError = keyof typeof nl.errors;
+
+/** A date such as 16 dec 2026, the same on the server and in the browser. */
+export function formatDay(date: Date, lang: Lang): string {
+	return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+		dateStyle: 'medium',
+		timeZone: 'Europe/Amsterdam'
+	}).format(date);
+}

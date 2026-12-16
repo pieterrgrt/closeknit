@@ -5,6 +5,7 @@ import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { getSessionUser } from '@closeknit/db';
 import { building } from '$app/env';
 import { checkDatabase, getDb } from '#lib/server/db.js';
+import { enterGroup } from '#lib/server/group.js';
 import { applySecurityHeaders } from '#lib/server/headers.js';
 import { SESSION_COOKIE } from '#lib/server/session.js';
 import { pickLang } from '#lib/i18n/login.js';
@@ -32,6 +33,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.lang = path.startsWith('/demo')
 		? 'nl'
 		: pickLang(event.url.searchParams.get('lang'), event.request.headers.get('accept-language'));
+	await enterGroup(event);
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%lang%', event.locals.lang)
 	});
