@@ -10,12 +10,21 @@
  * `withContext()`; see `context.ts` and `docs/architecture.md`.
  *
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
- * tables (`users`, `login_tokens`, `sessions`). The full data model is proposed
+ * tables (`users`, `login_tokens`, `sessions`, `passkeys`). The full data model is proposed
  * in `docs/data-model.md` and lands in later milestones.
  */
 
 import { sql } from 'drizzle-orm';
-import { check, index, pgPolicy, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+	bigint,
+	check,
+	index,
+	pgPolicy,
+	pgTable,
+	text,
+	timestamp,
+	uuid
+} from 'drizzle-orm/pg-core';
 
 export const groups = pgTable(
 	'groups',
@@ -105,6 +114,42 @@ export const sessions = pgTable(
 	(t) => [
 		index('sessions_user_id_idx').on(t.userId),
 		pgPolicy('sessions_own', {
+			for: 'all',
+			using: sql`${t.userId} = app.current_user_id()`,
+			withCheck: sql`${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * Passkeys (WebAuthn credentials). `credential_id` and `public_key` are
+ * base64url. A passkey holds no secret: the private key stays on the device.
+ *
+ * The app role may list, add and remove the signed-in user's own passkeys.
+ * Signing in with one, before any user context exists, goes through
+ * `app.passkey_for_login()` and `app.passkey_used()`.
+ */
+export const passkeys = pgTable(
+	'passkeys',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		credentialId: text('credential_id').notNull().unique(),
+		publicKey: text('public_key').notNull(),
+		counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+		transports: text('transports')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		name: text('name').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		lastUsedAt: timestamp('last_used_at', { withTimezone: true })
+	},
+	(t) => [
+		index('passkeys_user_id_idx').on(t.userId),
+		pgPolicy('passkeys_own', {
 			for: 'all',
 			using: sql`${t.userId} = app.current_user_id()`,
 			withCheck: sql`${t.userId} = app.current_user_id()`

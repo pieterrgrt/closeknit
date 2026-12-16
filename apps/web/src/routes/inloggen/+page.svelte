@@ -3,7 +3,10 @@ SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { invalidateAll } from '$app/navigation';
+	import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import { loginText } from '#lib/i18n/login.js';
 	import type { PageProps } from './$types';
@@ -11,12 +14,108 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let { data, form }: PageProps = $props();
 	const t = $derived(loginText[data.lang]);
 	const langQuery = $derived(data.lang === 'nl' ? '?lang=nl' : '');
+
+	// Passkey buttons only where the browser supports them (and only after JavaScript runs).
+	let canPasskey = $state(false);
+	let busy = $state(false);
+	let message = $state<{ text: string; error: boolean } | null>(null);
+	onMount(() => {
+		canPasskey = typeof window.PublicKeyCredential === 'function';
+	});
+
+	const dateFormat = $derived(
+		new Intl.DateTimeFormat(data.lang === 'nl' ? 'nl-NL' : 'en-GB', { dateStyle: 'medium' })
+	);
+	const day = (date: Date | null) => (date ? dateFormat.format(new Date(date)) : null);
+
+	async function post(path: string, body?: unknown): Promise<Response> {
+		return fetch(path, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: body === undefined ? undefined : JSON.stringify(body)
+		});
+	}
+
+	async function signInWithPasskey() {
+		busy = true;
+		message = null;
+		try {
+			const options = await post('/passkey/inloggen/opties');
+			if (!options.ok) throw new Error();
+			const response = await startAuthentication({ optionsJSON: await options.json() });
+			const result = await post('/passkey/inloggen', response);
+			if (!result.ok) throw new Error();
+			await invalidateAll();
+		} catch {
+			message = { text: t.passkeyFailed, error: true };
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function addPasskey() {
+		busy = true;
+		message = null;
+		try {
+			const options = await post('/passkey/registratie/opties');
+			if (!options.ok) throw new Error();
+			const response = await startRegistration({ optionsJSON: await options.json() });
+			const result = await post('/passkey/registratie', response);
+			if (!result.ok) throw new Error();
+			await invalidateAll();
+			message = { text: t.passkeyAdded, error: false };
+		} catch {
+			message = { text: t.passkeyAddFailed, error: true };
+		} finally {
+			busy = false;
+		}
+	}
 </script>
 
 <AuthScreen lang={data.lang} path="/inloggen" title={t.title}>
 	{#if data.email}
 		<h1>{t.signedInHeading}</h1>
 		<p class="lead">{t.signedInAs} <strong>{data.email}</strong></p>
+
+		<section class="passkeys" aria-labelledby="passkeys-heading">
+			<h2 id="passkeys-heading">{t.passkeysHeading}</h2>
+			<p>{t.passkeysLead}</p>
+			{#if data.passkeys.length}
+				<ul>
+					{#each data.passkeys as passkey (passkey.id)}
+						<li>
+							<div>
+								<strong>{passkey.name}</strong>
+								<span class="meta"
+									>{t.passkeyMeta(day(passkey.createdAt)!, day(passkey.lastUsedAt))}</span
+								>
+							</div>
+							<form method="POST" action="/passkey/verwijderen{langQuery}">
+								<input type="hidden" name="id" value={passkey.id} />
+								<button
+									type="submit"
+									class="btn btn-small"
+									aria-label={t.passkeyDeleteLabel(passkey.name)}>{t.passkeyDelete}</button
+								>
+							</form>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="meta">{t.passkeysNone}</p>
+			{/if}
+			{#if canPasskey}
+				<button type="button" class="btn big" disabled={busy} onclick={addPasskey}
+					>{t.passkeyAdd}</button
+				>
+			{/if}
+			{#if message}
+				<p class={message.error ? 'error' : 'meta'} role={message.error ? 'alert' : 'status'}>
+					{message.text}
+				</p>
+			{/if}
+		</section>
+
 		<form method="POST" action="/uitloggen{langQuery}">
 			<button type="submit" class="btn big">{t.signOut}</button>
 		</form>
@@ -47,5 +146,67 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/if}
 			<button type="submit" class="btn btn-primary big">{t.send}</button>
 		</form>
+		{#if canPasskey}
+			<p class="or">{t.passkeyOr}</p>
+			<button type="button" class="btn big" disabled={busy} onclick={signInWithPasskey}
+				>{t.passkeySignIn}</button
+			>
+			{#if message}
+				<p class="error" role="alert">{message.text}</p>
+			{/if}
+		{/if}
 	{/if}
 </AuthScreen>
+
+<style>
+	.passkeys {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	h2 {
+		font-size: 1.25rem;
+		font-weight: 650;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px 14px;
+		border-radius: 12px;
+		background: var(--surface);
+	}
+
+	li div {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.meta {
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+
+	li .btn-small {
+		min-height: 44px;
+	}
+
+	.or {
+		text-align: center;
+		color: var(--muted);
+	}
+</style>

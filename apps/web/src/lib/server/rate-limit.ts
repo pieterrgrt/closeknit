@@ -57,3 +57,5 @@ export const linksPerEmail = new RateLimiter(3, QUARTER_HOUR);
 export const linksPerIp = new RateLimiter(10, QUARTER_HOUR);
 /** All sign-in links together: a ceiling on the mail the server sends. */
 export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
+/** Passkey sign-in attempts per public IP address: thirty per quarter of an hour. */
+export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
