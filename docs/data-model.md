@@ -1,6 +1,6 @@
 # Data model
 
-This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 has `groups`; M1 adds `users`, `login_tokens`, `sessions` and `passkeys`; M2 adds `memberships`, `subgroups`, `subgroup_members` and `invites`. The decisions below were approved on 2026-10-24.
+This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 has `groups`; M1 adds `users`, `login_tokens`, `sessions` and `passkeys`; M2 adds `memberships`, `subgroups`, `subgroup_members` and `invites`; M3 starts with `actors`, `posts` and `comments`. The decisions below were approved on 2026-10-24.
 
 ## Conventions
 
@@ -13,13 +13,13 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 
 ### Accounts (global, not group-bound)
 
-| Table          | Columns                                                                                                                        | Notes                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `users`        | id, email (unique), display_name, real_name?, locale, time_zone, created_at                                                    | A person with a login on this server.                                 |
-| `passkeys`     | id, user_id, credential_id, public_key, counter, transports, name, created_at, last_used_at                                    | SimpleWebAuthn credentials.                                           |
-| `sessions`     | id (hash of the token), user_id, expires_at, created_at, last_seen_at                                                          | Only the SHA-256 of the cookie token is stored.                       |
-| `login_tokens` | token_hash, email, expires_at, used_at                                                                                         | Magic links: single use, 15 minutes.                                  |
-| `actors`       | id, kind (`local` / `remote`), user_id?, group_id?, ap_id, inbox, shared_inbox, public_key, private_key?, handle, display_name | ActivityPub identity for local users, local groups and remote actors. |
+| Table          | Columns                                                                                                                        | Notes                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`        | id, email (unique), display_name, real_name?, locale, time_zone, created_at                                                    | A person with a login on this server.                                                                                                   |
+| `passkeys`     | id, user_id, credential_id, public_key, counter, transports, name, created_at, last_used_at                                    | SimpleWebAuthn credentials.                                                                                                             |
+| `sessions`     | id (hash of the token), user_id, expires_at, created_at, last_seen_at                                                          | Only the SHA-256 of the cookie token is stored.                                                                                         |
+| `login_tokens` | token_hash, email, expires_at, used_at                                                                                         | Magic links: single use, 15 minutes.                                                                                                    |
+| `actors`       | id, kind (`local` / `remote`), user_id?, group_id?, ap_id, inbox, shared_inbox, public_key, private_key?, handle, display_name | ActivityPub identity for local users, local groups and remote actors. Exists with id, kind and user_id; the rest comes with federation. |
 
 ### Groups
 
@@ -33,17 +33,17 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 
 ### Content
 
-| Table                                 | Columns                                                                                                                           | Notes                                                                             |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `posts`                               | id, group_id, subgroup_id?, author_actor_id, body, pinned, urgent, ap_id, origin_server, created_at, edited_at                    | Notice board. `urgent` is the only thing that triggers an immediate notification. |
-| `comments`                            | id, group_id, post_id, author_actor_id, body, ap_id, origin_server                                                                |                                                                                   |
-| `reactions`                           | id, group_id, target_type, target_id, actor_id, emoji                                                                             | No counters shown in the UI.                                                      |
-| `attachments`                         | id, group_id, owner_type, owner_id, storage_key, mime_type, size, width, height, alt_text                                         | Files in S3-compatible storage.                                                   |
-| `channels`                            | id, group_id, subgroup_id?, name, ap_id                                                                                           | One per group and one per subgroup.                                               |
-| `messages`                            | id, group_id, channel_id, author_actor_id, thread_parent_id?, body, ap_id, created_at, edited_at                                  | Chat. Federates in a later version.                                               |
-| `events`, `event_attendees`           | event: id, group_id, subgroup_id?, title, description, starts_at, ends_at, location, ap_id … attendee: event_id, actor_id, status |                                                                                   |
-| `items`                               | id, group_id, owner_actor_id, kind (`lend`, `give`), title, description, status (`available`, `reserved`, `lent`, `gone`), ap_id  | Lending and give-away corner.                                                     |
-| `polls`, `poll_options`, `poll_votes` | poll: id, group_id, question, closes_at, multiple, ap_id … vote: poll_option_id, actor_id                                         |                                                                                   |
+| Table                                 | Columns                                                                                                                           | Notes                                                                                                                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `posts`                               | id, group_id, subgroup_id?, author_actor_id, title, body, pinned, urgent, ap_id, origin_server, created_at, edited_at             | Notice board. Exists without `urgent` (the only thing that will trigger an immediate notification) and `edited_at`. `subgroup_id` says who it is for; everyone in the group can read it. |
+| `comments`                            | id, group_id, post_id, author_actor_id, body, ap_id, origin_server                                                                |                                                                                                                                                                                          |
+| `reactions`                           | id, group_id, target_type, target_id, actor_id, emoji                                                                             | No counters shown in the UI.                                                                                                                                                             |
+| `attachments`                         | id, group_id, owner_type, owner_id, storage_key, mime_type, size, width, height, alt_text                                         | Files in S3-compatible storage.                                                                                                                                                          |
+| `channels`                            | id, group_id, subgroup_id?, name, ap_id                                                                                           | One per group and one per subgroup.                                                                                                                                                      |
+| `messages`                            | id, group_id, channel_id, author_actor_id, thread_parent_id?, body, ap_id, created_at, edited_at                                  | Chat. Federates in a later version.                                                                                                                                                      |
+| `events`, `event_attendees`           | event: id, group_id, subgroup_id?, title, description, starts_at, ends_at, location, ap_id … attendee: event_id, actor_id, status |                                                                                                                                                                                          |
+| `items`                               | id, group_id, owner_actor_id, kind (`lend`, `give`), title, description, status (`available`, `reserved`, `lent`, `gone`), ap_id  | Lending and give-away corner.                                                                                                                                                            |
+| `polls`, `poll_options`, `poll_votes` | poll: id, group_id, question, closes_at, multiple, ap_id … vote: poll_option_id, actor_id                                         |                                                                                                                                                                                          |
 
 ### Notifications and federation
 

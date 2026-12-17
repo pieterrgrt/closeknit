@@ -2,10 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { checkSlug, cleanLine, parseFloors, slugify } from './group-input.ts';
+import { checkSlug, cleanLine, cleanText, parseFloors, slugify } from './group-input.ts';
 import { safeNext } from './server/next.ts';
 
 describe('group input', () => {
+	it('keeps lines apart in a message, and drops what does not belong in it', () => {
+		expect(cleanText(' Hoi\r\n\r\n\r\n\r\nburen  \n- één\u0000\u202e ', 100)).toBe(
+			'Hoi\n\nburen\n- één'
+		);
+		// A browser counts a line break as one character and sends two.
+		expect(cleanText('a\r\nb', 3)).toBe('a\nb');
+		expect(cleanText('abcd', 3)).toBeNull();
+		expect(cleanText(' \n ', 3)).toBe('');
+		expect(cleanText(null, 3)).toBe('');
+	});
+
 	it('turns a name into an address that passes the check', () => {
 		expect(slugify('Café Oost 12')).toBe('cafe-oost-12');
 		expect(slugify('  Marchlewskistraße 63! ')).toBe('marchlewskistrasse-63');

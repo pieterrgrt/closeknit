@@ -1,56 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { createDb, createLoginToken, type Database } from '@closeknit/db';
-
-const run = Date.now();
-const site = 'http://closeknit.localhost:4173';
-let database: Database;
-
-test.beforeAll(() => {
-	const url = process.env.DATABASE_URL;
-	if (!url) throw new Error('DATABASE_URL is not set');
-	database = createDb(url);
-});
-
-test.afterAll(async () => {
-	await database.close();
-});
-
-/** A browser of their own for one person, signed in through a link. */
-async function signIn(browser: Browser, who: string, next = ''): Promise<Page> {
-	const context = await browser.newContext();
-	const page = await context.newPage();
-	await openLink(page, who, next);
-	return page;
-}
-
-async function openLink(page: Page, who: string, next = ''): Promise<void> {
-	const { token } = await createLoginToken(database.db, `${who}-${run}@example.eu`);
-	const query = next ? `&next=${encodeURIComponent(next)}` : '';
-	await page.goto(`${site}/inloggen/link?token=${token}&lang=en${query}`);
-	await page.getByRole('button', { name: 'Sign in' }).click();
-	await page.waitForURL((url) => url.pathname !== '/inloggen/link');
-}
-
-async function createGroup(page: Page, name: string, approve: boolean): Promise<void> {
-	await page.goto(`${site}/groepen/nieuw?lang=en`);
-	await page.getByLabel('Name of the group').fill(name);
-	await page.getByLabel('Floors').fill('Ground floor\nFirst floor');
-	await page.getByLabel('Approve new members first').setChecked(approve);
-	await page.getByLabel('Your name').fill('Olga');
-	await page.getByRole('button', { name: 'Create group' }).click();
-	await page.getByRole('link', { name }).click();
-	await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-}
-
-async function makeInvite(page: Page): Promise<string> {
-	await page.getByRole('link', { name: 'Invite', exact: true }).click();
-	await page.getByRole('button', { name: 'Make a link and QR code' }).click();
-	await expect(page.getByRole('img', { name: 'QR code with the invitation link' })).toBeVisible();
-	return page.getByLabel('Link', { exact: true }).inputValue();
-}
+import { expect, test } from '@playwright/test';
+import { createGroup, makeInvite, openLink, run, signIn, site } from './people.ts';
 
 test('from a new group to a member who is let in, on the subdomain of the group', async ({
 	browser

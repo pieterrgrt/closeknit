@@ -22,12 +22,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	} = $props();
 	const t = $derived(groupText[data.lang]);
 	const here = (path: string) => (page.url.pathname === path ? 'page' : undefined);
+	// Also marked on the page of one message.
+	const onBoard = $derived(page.url.pathname.startsWith('/prikbord'));
 </script>
 
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
 	{#snippet nav()}
 		<nav aria-label={data.groupName}>
 			<a href={resolve(`/(groep)${data.query}`)} aria-current={here('/')}>{t.navHome}</a>
+			<a
+				href={resolve(`/(groep)/prikbord${data.query}`)}
+				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}>{t.navBoard}</a
+			>
 			<a href={resolve(`/(groep)/leden${data.query}`)} aria-current={here('/leden')}
 				>{t.navMembers}</a
 			>

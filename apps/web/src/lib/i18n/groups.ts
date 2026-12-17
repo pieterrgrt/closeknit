@@ -46,6 +46,7 @@ const nl = {
 	},
 
 	navHome: 'Groep',
+	navBoard: 'Prikbord',
 	navMembers: 'Leden',
 	navInvite: 'Uitnodigen',
 	allGroups: 'Al je groepen',
@@ -157,6 +158,7 @@ const en: typeof nl = {
 	},
 
 	navHome: 'Group',
+	navBoard: 'Board',
 	navMembers: 'Members',
 	navInvite: 'Invite',
 	allGroups: 'All your groups',
@@ -234,6 +236,15 @@ export type GroupError = keyof typeof nl.errors;
 export function formatDay(date: Date, lang: Lang): string {
 	return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
 		dateStyle: 'medium',
+		timeZone: 'Europe/Amsterdam'
+	}).format(date);
+}
+
+/** A moment such as 16 dec 2026, 14:05. */
+export function formatMoment(date: Date, lang: Lang): string {
+	return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+		dateStyle: 'medium',
+		timeStyle: 'short',
 		timeZone: 'Europe/Amsterdam'
 	}).format(date);
 }

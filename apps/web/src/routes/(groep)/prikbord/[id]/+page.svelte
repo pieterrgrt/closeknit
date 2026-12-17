@@ -1,0 +1,170 @@
+<!--
+SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import Byline from '#lib/components/Byline.svelte';
+	import GroupScreen from '#lib/components/GroupScreen.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { LIMITS } from '#lib/group-input.js';
+	import { boardText } from '#lib/i18n/board.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const t = $derived(boardText[data.lang]);
+	const typed = $derived(form && 'typed' in form ? form.typed : '');
+</script>
+
+<GroupScreen {data} title={data.post.title}>
+	<a class="back" href={resolve(`/(groep)/prikbord${data.query}`)}>{t.back}</a>
+
+	<article>
+		{#if data.post.pinned}
+			<p class="pin"><Icon name="pin" size={14} /> {t.pinned}</p>
+		{/if}
+		<h1>{data.post.title}</h1>
+		<Byline
+			lang={data.lang}
+			author={data.post.author}
+			when={data.post.when}
+			at={data.post.createdAt}
+			floor={data.post.subgroup}
+		/>
+		{#if data.post.body}<p class="text">{data.post.body}</p>{/if}
+	</article>
+
+	{#if form?.error === 'notAllowed'}
+		<p class="error" role="alert">{t.errors.notAllowed}</p>
+	{/if}
+
+	{#if data.isAdmin || data.post.removable}
+		<div class="manage">
+			{#if data.isAdmin}
+				<form method="POST" action="{data.actionQuery}/pin">
+					<input type="hidden" name="pinned" value={data.post.pinned ? 'false' : 'true'} />
+					<button type="submit" class="btn">{data.post.pinned ? t.unpin : t.pin}</button>
+				</form>
+			{/if}
+			{#if data.post.removable}
+				<details>
+					<summary>{t.removePost}</summary>
+					<form method="POST" action="{data.actionQuery}/remove">
+						<p>{t.removePostWarning}</p>
+						<button type="submit" class="btn">{t.remove}</button>
+					</form>
+				</details>
+			{/if}
+		</div>
+	{/if}
+
+	<section class="part" aria-labelledby="comments-heading">
+		<h2 id="comments-heading">{t.comments}</h2>
+		{#if data.comments.length}
+			<ul class="comments">
+				{#each data.comments as comment (comment.id)}
+					<li>
+						<Byline
+							lang={data.lang}
+							author={comment.author}
+							when={comment.when}
+							at={comment.createdAt}
+						/>
+						<p class="text">{comment.body}</p>
+						{#if comment.removable}
+							<form method="POST" action="{data.actionQuery}/removeComment">
+								<input type="hidden" name="id" value={comment.id} />
+								<button
+									type="submit"
+									class="link"
+									aria-label={t.removeComment(comment.author.name ?? t.noName)}>{t.remove}</button
+								>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="hint">{t.noComments}</p>
+		{/if}
+
+		<form method="POST" action="{data.actionQuery}/comment">
+			{#if form?.error && form.error !== 'notAllowed'}
+				<p class="error" role="alert">{t.errors[form.error]}</p>
+			{/if}
+			<label for="reply">{t.reply}</label>
+			<textarea
+				id="reply"
+				name="body"
+				class="field"
+				rows="3"
+				required
+				maxlength={LIMITS.comment}
+				value={typed}></textarea>
+			<button type="submit" class="btn btn-primary">{t.publish}</button>
+		</form>
+	</section>
+</GroupScreen>
+
+<style>
+	.back {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+	}
+
+	article {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.pin {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.875rem;
+		color: var(--body);
+	}
+
+	.text {
+		color: var(--body);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.manage {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 8px 16px;
+	}
+
+	.comments {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 14px;
+		border-left: 2px solid var(--rule);
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.link {
+		align-self: flex-start;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font-size: 0.875rem;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	textarea.field {
+		resize: vertical;
+	}
+</style>
