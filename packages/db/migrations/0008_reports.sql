@@ -106,11 +106,21 @@ BEGIN
 	IF p_decision NOT IN ('removed', 'kept') THEN
 		RAISE EXCEPTION 'unknown decision' USING ERRCODE = '22023';
 	END IF;
+	IF char_length(coalesce(p_reason, '')) NOT BETWEEN 1 AND 2000 THEN
+		RAISE EXCEPTION 'reasons required' USING ERRCODE = '22023';
+	END IF;
 	IF coalesce(app.member_role(), '') NOT IN ('owner', 'admin') THEN
 		RETURN false;
 	END IF;
 	SELECT * INTO v_report FROM public.reports
-		WHERE id = p_report AND group_id = v_group AND status = 'open'
+		WHERE id = p_report AND group_id = v_group AND status = 'open';
+	IF NOT FOUND THEN
+		RETURN false;
+	END IF;
+	-- One decision per message at a time, so two admins cannot lock each other out.
+	PERFORM pg_advisory_xact_lock(hashtext('report:' || coalesce(v_report.post_id, v_report.id)::text));
+	SELECT * INTO v_report FROM public.reports
+		WHERE id = p_report AND status = 'open'
 		FOR UPDATE;
 	IF NOT FOUND THEN
 		RETURN false;
@@ -152,6 +162,19 @@ CREATE FUNCTION app.my_removals()
 		ORDER BY r.decided_at DESC
 $$;
 --> statement-breakpoint
+-- Whether the signed-in user made this report; the app role cannot read who did.
+CREATE FUNCTION app.reported_by_me(p_report uuid) RETURNS boolean
+	LANGUAGE sql STABLE SECURITY DEFINER
+	SET search_path = pg_catalog, pg_temp
+	AS $$
+	SELECT EXISTS (SELECT 1 FROM public.reports r JOIN public.actors a ON a.id = r.reporter_actor_id
+		WHERE r.id = p_report AND a.user_id = app.current_user_id())
+$$;
+--> statement-breakpoint
+REVOKE ALL ON FUNCTION app.reported_by_me(uuid) FROM PUBLIC;
+--> statement-breakpoint
+GRANT EXECUTE ON FUNCTION app.reported_by_me(uuid) TO closeknit_app;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION app.report(uuid, uuid, text, text) FROM PUBLIC;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION app.decide_report(uuid, text, text) FROM PUBLIC;
@@ -166,3 +189,10 @@ GRANT EXECUTE ON FUNCTION app.my_removals() TO closeknit_app;
 --> statement-breakpoint
 -- Reports are written only through the functions above.
 REVOKE INSERT, UPDATE, DELETE ON public.reports FROM closeknit_app;
+--> statement-breakpoint
+-- Nobody sees who reported, admins included: every column but that one.
+REVOKE SELECT ON public.reports FROM closeknit_app;
+--> statement-breakpoint
+GRANT SELECT (id, group_id, subject_kind, post_id, comment_id, subject_author_actor_id,
+	subject_created_at, reason, explanation, status, decision_reason, decided_by_actor_id,
+	decided_at, created_at) ON public.reports TO closeknit_app;

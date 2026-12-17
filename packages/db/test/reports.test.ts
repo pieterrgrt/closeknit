@@ -211,6 +211,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('reports', () => {
 		await expect(
 			withContext(app.db, one, (tx) => tx.delete(reports).where(eq(reports.id, id)))
 		).rejects.toThrow();
+		// Not even the owner can read who reported.
+		await expect(
+			withContext(app.db, one, (tx) => tx.select({ who: reports.reporterActorId }).from(reports))
+		).rejects.toThrow();
 
 		// A message the author deleted keeps its open report, without text.
 		expect(await deletePost(app.db, noor, post)).toBe(true);

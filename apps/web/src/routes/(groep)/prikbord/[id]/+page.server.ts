@@ -82,7 +82,7 @@ export const actions: Actions = {
 		if (raw && !commentId) error(404);
 		const target = commentId ?? 'post';
 		const reason = String(form.get('reason') ?? '');
-		if (!(reason in reportText.nl.reasons)) {
+		if (!Object.hasOwn(reportText.nl.reasons, reason)) {
 			return fail(400, { reportError: 'reason' as const, target });
 		}
 		const explanation = cleanText(form.get('explanation'), LIMITS.reportExplanation);

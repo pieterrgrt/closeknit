@@ -10,7 +10,7 @@
  */
 
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Db } from './client.ts';
 import { withContext } from './context.ts';
 import type { GroupScope } from './groups.ts';
 import { comments, posts, reports } from './schema.ts';
@@ -61,11 +61,6 @@ export interface Removal {
 	reason: ReportReason;
 	decisionReason: string;
 	decidedAt: Date;
-}
-
-async function myActorIds(tx: Tx): Promise<string[]> {
-	// The policy on `actors` shows only the signed-in user's own.
-	return (await tx.execute<{ id: string }>(sql`select id from actors`)).map((a) => a.id);
 }
 
 /**
@@ -131,8 +126,6 @@ export async function listOpenReports(db: Db, scope: GroupScope): Promise<OpenRe
 /** The signed-in member's own reports in this group, newest first. */
 export async function listMyReports(db: Db, scope: GroupScope): Promise<MyReport[]> {
 	return withContext(db, scope, async (tx) => {
-		const mine = await myActorIds(tx);
-		if (!mine.length) return [];
 		const rows = await tx
 			.select({
 				id: reports.id,
@@ -147,7 +140,7 @@ export async function listMyReports(db: Db, scope: GroupScope): Promise<MyReport
 			})
 			.from(reports)
 			.leftJoin(posts, and(eq(posts.groupId, reports.groupId), eq(posts.id, reports.postId)))
-			.where(and(eq(reports.groupId, scope.groupId), eq(reports.reporterActorId, mine[0]!)))
+			.where(and(eq(reports.groupId, scope.groupId), sql`app.reported_by_me(${reports.id})`))
 			.orderBy(desc(reports.createdAt), desc(reports.id))
 			.limit(50);
 		return rows.map((r) => ({
