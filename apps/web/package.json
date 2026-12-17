@@ -30,6 +30,8 @@
 	"license": "AGPL-3.0-or-later",
 	"dependencies": {
 		"@closeknit/db": "workspace:*",
+		"@simplewebauthn/browser": "^14.2.0",
+		"@simplewebauthn/server": "^14.2.1",
 		"drizzle-orm": "^0.45.2",
 		"nodemailer": "^10.6.7",
 		"postgres": "^3.4.9"

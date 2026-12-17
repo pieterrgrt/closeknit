@@ -15,3 +15,14 @@ export {
 	hashToken,
 	normalizeEmail
 } from './auth.ts';
+export {
+	addPasskey,
+	deletePasskey,
+	listCredentialIds,
+	listPasskeys,
+	passkeyForLogin,
+	passkeyUsed,
+	type LoginPasskey,
+	type NewPasskey,
+	type PasskeySummary
+} from './passkeys.ts';

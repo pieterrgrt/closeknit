@@ -41,6 +41,23 @@ export const loginText = {
 		signedInHeading: 'Je bent ingelogd',
 		signedInAs: 'Ingelogd als',
 		signOut: 'Uitloggen',
+		passkeyOr: 'of',
+		passkeySignIn: 'Inloggen met een passkey',
+		passkeyFailed:
+			'Inloggen met een passkey lukte niet. Probeer het opnieuw of vraag een link aan.',
+		passkeysHeading: 'Passkeys',
+		passkeysLead:
+			'Met een passkey log je voortaan in met je gezicht, vingerafdruk of pincode, zonder mail.',
+		passkeysNone: 'Je hebt nog geen passkey.',
+		passkeyAdd: 'Passkey toevoegen',
+		passkeyAdded: 'Passkey toegevoegd.',
+		passkeyAddFailed: 'De passkey is niet toegevoegd.',
+		passkeyDelete: 'Verwijderen',
+		passkeyDeleteLabel: (name: string) => `Passkey ${name} verwijderen`,
+		passkeyMeta: (created: string, used: string | null) =>
+			used
+				? `Toegevoegd ${created}, laatst gebruikt ${used}`
+				: `Toegevoegd ${created}, nog niet gebruikt`,
 		mailSubject: 'Je inloglink voor Closeknit',
 		mailBody: (link: string) =>
 			`Hallo,\n\nMet deze link log je in bij Closeknit:\n\n${link}\n\nDe link is 15 minuten geldig en werkt één keer. Heb je niet om een link gevraagd? Dan kun je deze mail negeren.\n`
@@ -66,6 +83,20 @@ export const loginText = {
 		signedInHeading: 'You are signed in',
 		signedInAs: 'Signed in as',
 		signOut: 'Sign out',
+		passkeyOr: 'or',
+		passkeySignIn: 'Sign in with a passkey',
+		passkeyFailed: 'Signing in with a passkey did not work. Try again or request a link.',
+		passkeysHeading: 'Passkeys',
+		passkeysLead:
+			'With a passkey you sign in with your face, fingerprint or PIN from now on, without e-mail.',
+		passkeysNone: 'You have no passkey yet.',
+		passkeyAdd: 'Add a passkey',
+		passkeyAdded: 'Passkey added.',
+		passkeyAddFailed: 'The passkey was not added.',
+		passkeyDelete: 'Remove',
+		passkeyDeleteLabel: (name: string) => `Remove passkey ${name}`,
+		passkeyMeta: (created: string, used: string | null) =>
+			used ? `Added ${created}, last used ${used}` : `Added ${created}, not used yet`,
 		mailSubject: 'Your sign-in link for Closeknit',
 		mailBody: (link: string) =>
 			`Hello,\n\nUse this link to sign in to Closeknit:\n\n${link}\n\nThe link is valid for 15 minutes and works once. Did you not ask for a link? Then you can ignore this e-mail.\n`

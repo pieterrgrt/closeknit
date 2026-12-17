@@ -36,6 +36,13 @@
       "when": 1797323815582,
       "tag": "0004_login_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797381336875,
+      "tag": "0005_passkeys",
+      "breakpoints": true
     }
   ]
 }

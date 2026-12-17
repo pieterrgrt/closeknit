@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { fail } from '@sveltejs/kit';
-import { createLoginToken, normalizeEmail, schema, withContext } from '@closeknit/db';
+import {
+	createLoginToken,
+	listPasskeys,
+	normalizeEmail,
+	schema,
+	withContext,
+	type PasskeySummary
+} from '@closeknit/db';
 import { eq } from 'drizzle-orm';
 import { ORIGIN } from '$app/env/private';
 import { getDb } from '#lib/server/db.js';
@@ -17,14 +24,16 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	let email: string | null = null;
+	let passkeys: PasskeySummary[] = [];
 	if (locals.userId) {
 		const userId = locals.userId;
 		const rows = await withContext(getDb(), { userId }, (tx) =>
 			tx.select({ email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId))
 		);
 		email = rows[0]?.email ?? null;
+		passkeys = await listPasskeys(getDb(), userId);
 	}
-	return { lang: locals.lang, email };
+	return { lang: locals.lang, email, passkeys };
 };
 
 export const actions: Actions = {
