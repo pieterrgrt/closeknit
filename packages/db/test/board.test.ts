@@ -1,0 +1,238 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+	BOARD_PAGE,
+	consumeLoginToken,
+	createComment,
+	createDb,
+	createGroup,
+	createInvite,
+	createLoginToken,
+	createPost,
+	deleteComment,
+	deletePost,
+	deleteSubgroup,
+	getPost,
+	listPosts,
+	listSubgroups,
+	redeemInvite,
+	removeMember,
+	schema,
+	setPinned,
+	withContext,
+	type Database,
+	type GroupScope
+} from '../src/index.ts';
+import { setupTestDatabase, type TestDatabase } from './setup.ts';
+
+const { actors, comments, posts } = schema;
+
+describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
+	let testDb: TestDatabase;
+	let owner: Database;
+	let app: Database;
+	let count = 0;
+
+	beforeAll(async () => {
+		testDb = await setupTestDatabase();
+		owner = createDb(testDb.ownerUrl, { max: 1 });
+		app = createDb(testDb.appUrl, { max: 4 });
+	});
+
+	afterAll(async () => {
+		await app?.close();
+		await owner?.close();
+		await testDb?.drop();
+	});
+
+	async function newUser(): Promise<string> {
+		const { token } = await createLoginToken(app.db, `board-${++count}@example.eu`);
+		return (await consumeLoginToken(app.db, token))!;
+	}
+
+	async function newGroup(requireApproval = false): Promise<GroupScope> {
+		const userId = await newUser();
+		const groupId = await createGroup(app.db, userId, {
+			slug: `bord-${++count}`,
+			name: `Bord ${count}`,
+			type: 'building',
+			requireApproval,
+			floors: ['Begane grond', '1e verdieping']
+		});
+		return { groupId, userId };
+	}
+
+	/** Someone who used an invitation of this group. */
+	async function join({ groupId, userId }: GroupScope, displayName: string): Promise<GroupScope> {
+		const { token } = await createInvite(app.db, { groupId, userId }, { days: 7, maxUses: null });
+		const member = await newUser();
+		await redeemInvite(app.db, member, token, { displayName, unit: '12b', subgroupId: null });
+		return { groupId, userId: member };
+	}
+
+	const note = (title: string, subgroupId: string | null = null) => ({
+		title,
+		body: 'Regel 1\nRegel 2',
+		subgroupId
+	});
+	const titles = (list: { title: string }[]) => list.map((p) => p.title);
+
+	it('shows what members write, newest first, with name and house number', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		await createPost(app.db, scope, note('Eerste'));
+		const id = await createPost(app.db, noor, note('Tweede'));
+		await createComment(app.db, scope, id, 'Dank je');
+
+		const board = await listPosts(app.db, noor);
+		expect(titles(board.posts)).toEqual(['Tweede', 'Eerste']);
+		expect(board.next).toBeNull();
+		expect(board.posts[0]).toMatchObject({
+			author: { name: 'Noor', unit: '12b' },
+			mine: true,
+			body: 'Regel 1\nRegel 2',
+			commentCount: 1
+		});
+		expect(board.posts[1]).toMatchObject({ mine: false, commentCount: 0 });
+
+		const open = await getPost(app.db, scope, id);
+		expect(open!.post.mine).toBe(false);
+		expect(open!.comments).toMatchObject([{ body: 'Dank je', mine: true }]);
+	});
+
+	it('gives a user one actor, also when two messages come in at once', async () => {
+		const scope = await newGroup();
+		await Promise.all([1, 2, 3].map((n) => createPost(app.db, scope, note(`Tegelijk ${n}`))));
+		const rows = await owner.db.select().from(actors).where(eq(actors.userId, scope.userId));
+		expect(rows).toHaveLength(1);
+	});
+
+	it('filters by floor and keeps pinned messages on top', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await listSubgroups(app.db, scope);
+		await createPost(app.db, scope, note('Beneden', ground!.id));
+		await createPost(app.db, scope, note('Boven', first!.id));
+		const pinned = await createPost(app.db, scope, note('Huisregels'));
+		expect(await setPinned(app.db, scope, pinned, true)).toBe(true);
+
+		const board = await listPosts(app.db, scope, { subgroupId: ground!.id });
+		expect(titles(board.pinned)).toEqual(['Huisregels']);
+		expect(titles(board.posts)).toEqual(['Beneden']);
+		expect(board.posts[0]!.subgroup).toBe('Begane grond');
+
+		// Removing a floor keeps the message, for the whole group.
+		await deleteSubgroup(app.db, scope, ground!.id);
+		const all = await listPosts(app.db, scope);
+		expect(all.posts.map((p) => [p.title, p.subgroup])).toEqual([
+			['Boven', '1e verdieping'],
+			['Beneden', null]
+		]);
+	});
+
+	it('pages through the board without doubles or gaps', async () => {
+		const scope = await newGroup();
+		await createPost(app.db, scope, note('eerst'));
+		// All at the same moment: the id breaks the tie.
+		await owner.db.execute(sql`insert into posts (group_id, author_actor_id, title, created_at)
+			select ${scope.groupId}, a.id, 'p' || n, now() - interval '1 day'
+			from actors a, generate_series(1, ${BOARD_PAGE * 2}::int) n where a.user_id = ${scope.userId}`);
+		const seen: string[] = [];
+		let before: string | null = null;
+		let pages = 0;
+		do {
+			const page = await listPosts(app.db, scope, { before });
+			seen.push(...titles(page.posts));
+			before = page.next;
+			pages++;
+		} while (before);
+		expect(pages).toBe(3);
+		expect(seen).toHaveLength(BOARD_PAGE * 2 + 1);
+		expect(new Set(seen).size).toBe(seen.length);
+	});
+
+	it('lets authors delete their own, owners and admins everything, and others nothing', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const post = await createPost(app.db, noor, note('Van Noor'));
+		const reply = await createComment(app.db, noor, post, 'Nog iets');
+
+		expect(await deletePost(app.db, sam, post)).toBe(false);
+		expect(await deleteComment(app.db, sam, post, reply)).toBe(false);
+		expect(await setPinned(app.db, noor, post, true)).toBe(false);
+		expect(await deleteComment(app.db, noor, post, reply)).toBe(true);
+
+		await createComment(app.db, sam, post, 'Reactie');
+		expect(await deletePost(app.db, scope, post)).toBe(true);
+		const left = await owner.db.select().from(comments).where(eq(comments.postId, post));
+		expect(left).toHaveLength(0);
+	});
+
+	it('is closed to people outside the group and people who wait', async () => {
+		const scope = await newGroup(true);
+		const post = await createPost(app.db, scope, note('Binnen'));
+		const waiting = await join(scope, 'Wacht');
+		const outsider = { groupId: scope.groupId, userId: await newUser() };
+		for (const other of [waiting, outsider]) {
+			expect((await listPosts(app.db, other)).posts).toEqual([]);
+			expect(await getPost(app.db, other, post)).toBeNull();
+			await expect(createPost(app.db, other, note('Buiten'))).rejects.toThrow();
+			await expect(createComment(app.db, other, post, 'Buiten')).rejects.toThrow();
+			expect(await deletePost(app.db, other, post)).toBe(false);
+		}
+	});
+
+	it('keeps groups apart', async () => {
+		const one = await newGroup();
+		const two = await newGroup();
+		const post = await createPost(app.db, one, note('Van één'));
+		const [floor] = await listSubgroups(app.db, one);
+		expect(await getPost(app.db, two, post)).toBeNull();
+		expect((await listPosts(app.db, two)).posts).toEqual([]);
+		await expect(createComment(app.db, two, post, 'Van twee')).rejects.toThrow();
+		await expect(createPost(app.db, two, note('Verkeerd', floor!.id))).rejects.toThrow();
+		expect(await deletePost(app.db, two, post)).toBe(false);
+	});
+
+	it('does not let anyone write as somebody else, pin while posting, or rewrite', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const post = await createPost(app.db, scope, note('Van de eigenaar'));
+		const [row] = await owner.db.select().from(posts).where(eq(posts.id, post));
+		const values = { groupId: scope.groupId, authorActorId: row!.authorActorId, title: 'Vals' };
+		await expect(
+			withContext(app.db, noor, (tx) => tx.insert(posts).values(values))
+		).rejects.toThrow();
+		await expect(
+			withContext(app.db, scope, (tx) => tx.insert(posts).values({ ...values, pinned: true }))
+		).rejects.toThrow();
+		await expect(
+			withContext(app.db, scope, (tx) => tx.update(posts).set({ title: 'Anders' }))
+		).rejects.toThrow();
+		await expect(
+			withContext(app.db, noor, (tx) => tx.insert(actors).values({ userId: scope.userId }))
+		).rejects.toThrow();
+	});
+
+	it('gives names only of people who wrote in this group', async () => {
+		const scope = await newGroup();
+		const other = await newGroup();
+		const noor = await join(scope, 'Noor');
+		await createPost(app.db, noor, note('Van Noor'));
+		const [actor] = await owner.db.select().from(actors).where(eq(actors.userId, noor.userId));
+		const names = (who: GroupScope) =>
+			withContext(app.db, who, (tx) =>
+				tx.execute(sql`select * from app.author_names(array[${actor!.id}]::uuid[])`)
+			);
+		expect(await names(scope)).toHaveLength(1);
+		expect(await names(other)).toHaveLength(0);
+
+		// After leaving, the name stays with the message and the house number goes.
+		await removeMember(app.db, noor, noor.userId);
+		expect(await names(noor)).toHaveLength(0);
+		expect((await listPosts(app.db, scope)).posts[0]!.author).toEqual({ name: 'Noor', unit: null });
+	});
+});

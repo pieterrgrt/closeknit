@@ -11,8 +11,9 @@
  *
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
  * tables (`users`, `login_tokens`, `sessions`, `passkeys`). M2 adds who is in a
- * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). The full data
- * model is proposed in `docs/data-model.md` and lands in later milestones.
+ * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). M3 starts with
+ * the notice board (`actors`, `posts`, `comments`). The full data model is proposed
+ * in `docs/data-model.md` and lands in later milestones.
  */
 
 import { sql } from 'drizzle-orm';
@@ -330,6 +331,135 @@ export const invites = pgTable(
 			for: 'update',
 			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`,
 			withCheck: sql`${t.groupId} = app.current_group_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * Who writes: content points to an actor, not to a user, so that a message from
+ * a member on another server can look the same later on. For now every actor is
+ * a user of this server.
+ *
+ * The app role sees only the signed-in user's own actor. `app.my_actor()` makes
+ * it when it is first needed; names of other authors come from
+ * `app.author_names()`.
+ */
+export const actors = pgTable(
+	'actors',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		kind: text('kind', { enum: ['local', 'remote'] })
+			.notNull()
+			.default('local'),
+		userId: uuid('user_id')
+			.unique()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		check('actors_kind', sql`${t.kind} in ('local', 'remote')`),
+		pgPolicy('actors_own', {
+			for: 'select',
+			using: sql`${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * The notice board. `subgroup_id` says which floor a message is for; everyone in
+ * the group can read it. Deleting is for real: there is no hidden copy.
+ */
+export const posts = pgTable(
+	'posts',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		/** Null: for the whole group. */
+		subgroupId: uuid('subgroup_id'),
+		authorActorId: uuid('author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		body: text('body').notNull().default(''),
+		pinned: boolean('pinned').notNull().default(false),
+		/** The global ActivityPub URI and the server it came from; both null for now. */
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		// The target of the composite key in `comments`.
+		unique('posts_group_id_id_unique').on(t.groupId, t.id),
+		index('posts_board_idx').on(t.groupId, t.createdAt, t.id),
+		index('posts_author_idx').on(t.authorActorId),
+		index('posts_subgroup_idx').on(t.groupId, t.subgroupId),
+		// In the migration: ON DELETE SET NULL (subgroup_id), so `group_id` stays.
+		foreignKey({
+			name: 'posts_subgroup_fk',
+			columns: [t.groupId, t.subgroupId],
+			foreignColumns: [subgroups.groupId, subgroups.id]
+		}).onDelete('set null'),
+		check('posts_title_length', sql`char_length(${t.title}) between 1 and 120`),
+		check('posts_body_length', sql`char_length(${t.body}) <= 5000`),
+		pgPolicy('posts_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
+		}),
+		// Pinning is a second step, for owners and admins.
+		pgPolicy('posts_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and not ${t.pinned} and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())`
+		}),
+		// The app role may only update `pinned`.
+		pgPolicy('posts_pin', {
+			for: 'update',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`,
+			withCheck: sql`${t.groupId} = app.current_group_id()`
+		}),
+		pgPolicy('posts_delete', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and (app.member_role() in ('owner', 'admin') or (app.member_role() is not null and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())))`
+		})
+	]
+).enableRLS();
+
+/** Replies to a message on the notice board, in one flat list. */
+export const comments = pgTable(
+	'comments',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		postId: uuid('post_id').notNull(),
+		authorActorId: uuid('author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		body: text('body').notNull(),
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('comments_post_idx').on(t.groupId, t.postId, t.createdAt),
+		index('comments_author_idx').on(t.authorActorId),
+		foreignKey({
+			name: 'comments_post_fk',
+			columns: [t.groupId, t.postId],
+			foreignColumns: [posts.groupId, posts.id]
+		}).onDelete('cascade'),
+		check('comments_body_length', sql`char_length(${t.body}) between 1 and 2000`),
+		pgPolicy('comments_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
+		}),
+		pgPolicy('comments_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())`
+		}),
+		pgPolicy('comments_delete', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and (app.member_role() in ('owner', 'admin') or (app.member_role() is not null and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())))`
 		})
 	]
 ).enableRLS();

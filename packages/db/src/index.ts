@@ -57,3 +57,17 @@ export {
 	type Role,
 	type Subgroup
 } from './groups.ts';
+export {
+	BOARD_PAGE,
+	createComment,
+	createPost,
+	deleteComment,
+	deletePost,
+	getPost,
+	listPosts,
+	setPinned,
+	type Author,
+	type Comment,
+	type NewPost,
+	type Post
+} from './board.ts';

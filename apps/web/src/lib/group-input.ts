@@ -1,9 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Checks on what people type when they make or join a group. */
+/** Checks on what people type when they make or join a group, or write in one. */
 
-export const LIMITS = { name: 80, displayName: 60, unit: 20, floor: 60, floors: 60 } as const;
+export const LIMITS = {
+	name: 80,
+	displayName: 60,
+	unit: 20,
+	floor: 60,
+	floors: 60,
+	postTitle: 120,
+	postBody: 5000,
+	comment: 2000
+} as const;
 
 /** Addresses that are ours, or that people would take for ours. */
 const RESERVED = new Set(
@@ -25,6 +34,22 @@ export function cleanLine(value: unknown, max: number): string | null {
 		.replace(/\s+/g, ' ')
 		.trim();
 	return text === '' || text.length > max ? null : text;
+}
+
+/**
+ * Text of several lines, without control characters and with at most one empty
+ * line in a row. Empty text stays an empty string; null if it is too long.
+ */
+export function cleanText(value: unknown, max: number): string | null {
+	if (typeof value !== 'string') return '';
+	const text = value
+		.normalize('NFC')
+		.replace(/\r\n?|[\p{Zl}\p{Zp}]/gu, '\n')
+		.replace(/[^\P{Cc}\n\t]|[\u202a-\u202e\u2066-\u2069]/gu, '')
+		.replace(/[^\S\n]+\n/g, '\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+	return text.length > max ? null : text;
 }
 
 /** Letters that do not come apart into a plain letter and an accent. */

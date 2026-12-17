@@ -59,3 +59,5 @@ export const linksPerIp = new RateLimiter(10, QUARTER_HOUR);
 export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
 /** Passkey sign-in attempts per public IP address: thirty per quarter of an hour. */
 export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
+/** Messages and replies per user, over all groups: thirty per quarter of an hour. */
+export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
