@@ -52,13 +52,13 @@ export interface NewPost {
 /** Messages per page of the board. */
 export const BOARD_PAGE = 20;
 
-async function myActor(tx: Tx): Promise<string> {
+export async function myActor(tx: Tx): Promise<string> {
 	const rows = await tx.execute<{ id: string }>(sql`select app.my_actor() as id`);
 	return rows[0]!.id;
 }
 
 /** Puts names to the actors of a list of rows, and marks the signed-in user's own. */
-async function withAuthors<T extends { actorId: string }>(
+export async function withAuthors<T extends { actorId: string }>(
 	tx: Tx,
 	rows: T[]
 ): Promise<(Omit<T, 'actorId'> & { author: Author; mine: boolean })[]> {

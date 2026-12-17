@@ -24,6 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const here = (path: string) => (page.url.pathname === path ? 'page' : undefined);
 	// Also marked on the page of one message.
 	const onBoard = $derived(page.url.pathname.startsWith('/prikbord'));
+	const inChat = $derived(page.url.pathname.startsWith('/chat'));
 </script>
 
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
@@ -33,6 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<a
 				href={resolve(`/(groep)/prikbord${data.query}`)}
 				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}>{t.navBoard}</a
+			>
+			<a
+				href={resolve(`/(groep)/chat${data.query}`)}
+				aria-current={here('/chat') ?? (inChat ? 'true' : undefined)}>{t.navChat}</a
 			>
 			<a href={resolve(`/(groep)/leden${data.query}`)} aria-current={here('/leden')}
 				>{t.navMembers}</a
