@@ -8,6 +8,7 @@ import {
 	createDb,
 	createLoginToken,
 	createSession,
+	deleteOtherSessions,
 	deleteSession,
 	getSessionUser,
 	hashToken,
@@ -113,6 +114,22 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('accounts and sessions', () => {
 
 		await deleteSession(app.db, session.token);
 		expect(await getSessionUser(app.db, session.token)).toBeNull();
+	});
+
+	it('ends other sessions without touching the current one or another user', async () => {
+		const first = await createLoginToken(app.db, 'devices-a@example.eu');
+		const userId = (await consumeLoginToken(app.db, first.token))!;
+		const second = await createLoginToken(app.db, 'devices-b@example.eu');
+		const otherUserId = (await consumeLoginToken(app.db, second.token))!;
+		const current = await createSession(app.db, userId);
+		const otherDevice = await createSession(app.db, userId);
+		const otherUser = await createSession(app.db, otherUserId);
+
+		await deleteOtherSessions(app.db, userId, current.token);
+
+		expect(await getSessionUser(app.db, current.token)).toBe(userId);
+		expect(await getSessionUser(app.db, otherDevice.token)).toBeNull();
+		expect(await getSessionUser(app.db, otherUser.token)).toBe(otherUserId);
 	});
 
 	it('ignores expired sessions', async () => {
