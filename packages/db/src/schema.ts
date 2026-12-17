@@ -12,7 +12,7 @@
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
  * tables (`users`, `login_tokens`, `sessions`, `passkeys`). M2 adds who is in a
  * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). M3 starts with
- * the notice board (`actors`, `posts`, `comments`). The full data model is proposed
+ * the notice board (`actors`, `posts`, `comments`) and `reports`. The full data model is proposed
  * in `docs/data-model.md` and lands in later milestones.
  */
 
@@ -460,6 +460,72 @@ export const comments = pgTable(
 		pgPolicy('comments_delete', {
 			for: 'delete',
 			using: sql`${t.groupId} = app.current_group_id() and (app.member_role() in ('owner', 'admin') or (app.member_role() is not null and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())))`
+		})
+	]
+).enableRLS();
+
+/**
+ * Reports of a message or reply, and how an owner or admin of the group decided
+ * (DSA art. 16 and 17). Members report and admins decide through `app.report()` and
+ * `app.decide_report()`; the app role only reads. A report keeps no copy of the
+ * text: once the message or reply is deleted, its id becomes null and the report
+ * keeps only whose it was, of when, and why it went.
+ */
+export const reports = pgTable(
+	'reports',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		subjectKind: text('subject_kind').notNull(),
+		/** The message, or for a reply the message it belongs to. */
+		postId: uuid('post_id'),
+		commentId: uuid('comment_id').references(() => comments.id, { onDelete: 'set null' }),
+		subjectAuthorActorId: uuid('subject_author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		subjectCreatedAt: timestamp('subject_created_at', { withTimezone: true }).notNull(),
+		reporterActorId: uuid('reporter_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		reason: text('reason').notNull(),
+		explanation: text('explanation').notNull().default(''),
+		status: text('status').notNull().default('open'),
+		decisionReason: text('decision_reason'),
+		decidedByActorId: uuid('decided_by_actor_id').references(() => actors.id, {
+			onDelete: 'set null'
+		}),
+		decidedAt: timestamp('decided_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('reports_group_idx').on(t.groupId, t.status, t.createdAt),
+		index('reports_post_idx').on(t.postId),
+		index('reports_comment_idx').on(t.commentId),
+		index('reports_reporter_idx').on(t.reporterActorId),
+		index('reports_subject_author_idx').on(t.subjectAuthorActorId),
+		// In the migration: ON DELETE SET NULL (post_id), so `group_id` stays.
+		foreignKey({
+			name: 'reports_post_fk',
+			columns: [t.groupId, t.postId],
+			foreignColumns: [posts.groupId, posts.id]
+		}).onDelete('set null'),
+		check('reports_subject_kind', sql`${t.subjectKind} in ('post', 'comment')`),
+		check(
+			'reports_reason',
+			sql`${t.reason} in ('illegal', 'harassment', 'privacy', 'spam', 'other')`
+		),
+		check('reports_explanation_length', sql`char_length(${t.explanation}) <= 2000`),
+		check('reports_status', sql`${t.status} in ('open', 'removed', 'kept')`),
+		check(
+			'reports_decision',
+			sql`(${t.status} = 'open' and ${t.decidedAt} is null and ${t.decisionReason} is null) or (${t.status} <> 'open' and ${t.decidedAt} is not null and char_length(${t.decisionReason}) between 1 and 2000)`
+		),
+		// Owners and admins see every report in the group; a member only their own.
+		pgPolicy('reports_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and (app.member_role() in ('owner', 'admin') or (app.member_role() is not null and ${t.reporterActorId} in (select a.id from actors a where a.user_id = app.current_user_id())))`
 		})
 	]
 ).enableRLS();

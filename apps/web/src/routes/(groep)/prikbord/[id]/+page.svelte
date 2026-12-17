@@ -7,13 +7,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
+	import { reportText } from '#lib/i18n/reports.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(boardText[data.lang]);
 	const typed = $derived(form && 'typed' in form ? form.typed : '');
+	const r = $derived(reportText[data.lang]);
+	const reportAction = $derived(`${data.actionQuery}/report`);
+	const reported = $derived(form && 'reported' in form ? form.reported : null);
+	const reportError = (target: string) =>
+		form && 'reportError' in form && form.target === target ? form.reportError : null;
 </script>
 
 <GroupScreen {data} title={data.post.title}>
@@ -32,6 +39,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			floor={data.post.subgroup}
 		/>
 		{#if data.post.body}<p class="text">{data.post.body}</p>{/if}
+		{#if !data.post.mine}
+			<ReportForm
+				lang={data.lang}
+				action={reportAction}
+				label={r.reportPost}
+				error={reportError('post')}
+				sent={reported === 'post'}
+			/>
+		{/if}
 	</article>
 
 	{#if form?.error === 'notAllowed'}
@@ -71,6 +87,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							at={comment.createdAt}
 						/>
 						<p class="text">{comment.body}</p>
+						{#if !comment.mine}
+							<ReportForm
+								lang={data.lang}
+								action={reportAction}
+								label={r.reportComment(comment.author.name ?? t.noName)}
+								commentId={comment.id}
+								error={reportError(comment.id)}
+								sent={reported === comment.id}
+							/>
+						{/if}
 						{#if comment.removable}
 							<form method="POST" action="{data.actionQuery}/removeComment">
 								<input type="hidden" name="id" value={comment.id} />

@@ -71,3 +71,18 @@ export {
 	type NewPost,
 	type Post
 } from './board.ts';
+export {
+	REPORT_REASONS,
+	createReport,
+	decideReport,
+	listMyRemovals,
+	listMyReports,
+	listOpenReports,
+	type Decision,
+	type MyReport,
+	type OpenReport,
+	type Removal,
+	type ReportReason,
+	type ReportStatus,
+	type ReportSubject
+} from './reports.ts';

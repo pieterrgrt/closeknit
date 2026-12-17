@@ -4,16 +4,19 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	createComment,
+	createReport,
 	deleteComment,
 	deletePost,
 	getPost,
 	hasSqlState,
-	setPinned
+	setPinned,
+	type ReportReason
 } from '@closeknit/db';
 import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
+import { reportText } from '#lib/i18n/reports.js';
 import { writesPerUser } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -69,6 +72,39 @@ export const actions: Actions = {
 			return fail(400, { error: 'notAllowed' as const });
 		}
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
+	},
+	report: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals, url);
+		const id = postId(params);
+		const form = await request.formData();
+		const raw = form.get('comment');
+		const commentId = raw ? parseId(raw) : null;
+		if (raw && !commentId) error(404);
+		const target = commentId ?? 'post';
+		const reason = String(form.get('reason') ?? '');
+		if (!Object.hasOwn(reportText.nl.reasons, reason)) {
+			return fail(400, { reportError: 'reason' as const, target });
+		}
+		const explanation = cleanText(form.get('explanation'), LIMITS.reportExplanation);
+		if (explanation === null) return fail(400, { reportError: 'explanation' as const, target });
+		if (!writesPerUser.take(scope.userId)) {
+			return fail(429, { reportError: 'tooFast' as const, target });
+		}
+		try {
+			await createReport(
+				getDb(),
+				scope,
+				{ postId: id, commentId },
+				reason as ReportReason,
+				explanation
+			);
+		} catch (cause) {
+			// Deleted in the meantime, or one's own.
+			if (hasSqlState(cause, 'P0002')) error(404);
+			if (hasSqlState(cause, '22023')) return fail(400, { reportError: 'own' as const, target });
+			throw cause;
+		}
+		return { reported: target };
 	},
 	remove: async ({ params, locals, url }) => {
 		const { scope } = requireGroup(locals, url);
