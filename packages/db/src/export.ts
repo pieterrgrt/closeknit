@@ -152,10 +152,6 @@ async function selectComments(tx: Tx, groupId: string, actorId?: string): Promis
 		.orderBy(asc(comments.createdAt), asc(comments.id));
 }
 
-function withoutActor<T extends { actorId: string }>(rows: T[]): Omit<T, 'actorId'>[] {
-	return rows.map(({ actorId: _, ...row }) => row);
-}
-
 async function authorNames(tx: Tx, actorIds: string[]): Promise<Map<string, string | null>> {
 	if (!actorIds.length) return new Map();
 	const ids = JSON.stringify([...new Set(actorIds)]);
@@ -203,8 +199,20 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 			...base,
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
-			posts: withoutActor(postRows),
-			comments: withoutActor(commentRows)
+			posts: postRows.map(({ id, title, body, pinned, floor, createdAt }) => ({
+				id,
+				title,
+				body,
+				pinned,
+				floor,
+				createdAt
+			})),
+			comments: commentRows.map(({ id, postId, body, createdAt }) => ({
+				id,
+				postId,
+				body,
+				createdAt
+			}))
 		};
 	});
 }
