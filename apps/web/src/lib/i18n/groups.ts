@@ -49,6 +49,7 @@ const nl = {
 	navBoard: 'Prikbord',
 	navMembers: 'Leden',
 	navInvite: 'Uitnodigen',
+	navReports: 'Meldingen',
 	allGroups: 'Al je groepen',
 	memberCount: (n: number) => (n === 1 ? '1 lid' : `${n} leden`),
 	pendingCount: (n: number) =>
@@ -161,6 +162,7 @@ const en: typeof nl = {
 	navBoard: 'Board',
 	navMembers: 'Members',
 	navInvite: 'Invite',
+	navReports: 'Reports',
 	allGroups: 'All your groups',
 	memberCount: (n) => (n === 1 ? '1 member' : `${n} members`),
 	pendingCount: (n) =>

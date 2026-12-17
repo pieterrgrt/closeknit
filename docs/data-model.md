@@ -45,6 +45,12 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 | `items`                               | id, group_id, owner_actor_id, kind (`lend`, `give`), title, description, status (`available`, `reserved`, `lent`, `gone`), ap_id  | Lending and give-away corner.                                                                                                                                                            |
 | `polls`, `poll_options`, `poll_votes` | poll: id, group_id, question, closes_at, multiple, ap_id … vote: poll_option_id, actor_id                                         |                                                                                                                                                                                          |
 
+### Moderation
+
+| Table     | Columns                                                                                                                                                                                                                                  | Notes                                                                                                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reports` | id, group_id, subject_kind, post_id?, comment_id?, subject_author_actor_id, subject_created_at, reporter_actor_id, reason, explanation, status (`open`, `removed`, `kept`), decision_reason, decided_by_actor_id, decided_at, created_at | DSA art. 16 and 17. Written through `app.report()` and `app.decide_report()`. No copy of the text: once the subject is deleted, its id becomes null. Who reported is not shown to anyone. |
+
 ### Notifications and federation
 
 | Table                   | Columns                                                          | Notes                                                                           |
