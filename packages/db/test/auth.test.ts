@@ -30,6 +30,19 @@ describe('normalizeEmail', () => {
 		expect(normalizeEmail('anna@example')).toBeNull();
 		expect(normalizeEmail('an na@example.eu')).toBeNull();
 	});
+
+	it('refuses more than one recipient or a display name', () => {
+		for (const input of [
+			'a@b.nl,c@d.nl',
+			'a@b.nl;c@d.nl',
+			'Anna <a@b.nl>',
+			'"a"@b.nl',
+			'a(x)@b.nl',
+			'a@[127.0.0.1]'
+		])
+			expect(normalizeEmail(input), input).toBeNull();
+		expect(normalizeEmail("O'Brien+closeknit@example.ie")).toBe("o'brien+closeknit@example.ie");
+	});
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('accounts and sessions', () => {

@@ -31,6 +31,7 @@
 	"dependencies": {
 		"@closeknit/db": "workspace:*",
 		"drizzle-orm": "^0.45.2",
+		"nodemailer": "^10.6.7",
 		"postgres": "^3.4.9"
 	},
 	"imports": {

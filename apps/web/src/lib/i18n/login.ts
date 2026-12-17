@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * Texts for signing in, in Dutch and English. The full i18n setup (eight
+ * languages) comes later in M1; these move there.
+ */
+
+export type Lang = 'nl' | 'en';
+
+/** `?lang=` wins; otherwise the first of nl/en in Accept-Language; otherwise English. */
+export function pickLang(query: string | null, acceptLanguage: string | null): Lang {
+	if (query === 'nl' || query === 'en') return query;
+	for (const part of (acceptLanguage ?? '').split(',')) {
+		const tag = part.split(';')[0]!.trim().toLowerCase();
+		if (tag === 'nl' || tag.startsWith('nl-')) return 'nl';
+		if (tag === 'en' || tag.startsWith('en-')) return 'en';
+	}
+	return 'en';
+}
+
+export const loginText = {
+	nl: {
+		title: 'Inloggen',
+		heading: 'Inloggen',
+		lead: 'Je krijgt een link per e-mail. Geen wachtwoord nodig.',
+		emailLabel: 'E-mailadres',
+		send: 'Stuur me een inloglink',
+		sentHeading: 'Kijk in je mail',
+		sent: (email: string) =>
+			`Als ${email} een geldig adres is, staat er nu een link in je mail. Hij is 15 minuten geldig en werkt één keer.`,
+		otherAddress: 'Ander adres',
+		invalidEmail: 'Dit is geen geldig e-mailadres.',
+		tooMany: 'Te veel aanvragen. Probeer het over een kwartier opnieuw.',
+		mailDown: 'De mail kan nu niet verstuurd worden. Probeer het later opnieuw.',
+		confirmHeading: 'Inloggen bevestigen',
+		confirmLead: 'Druk op de knop om in te loggen op dit apparaat.',
+		confirm: 'Inloggen',
+		badLink: 'Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.',
+		newLink: 'Nieuwe link aanvragen',
+		signedInHeading: 'Je bent ingelogd',
+		signedInAs: 'Ingelogd als',
+		signOut: 'Uitloggen',
+		mailSubject: 'Je inloglink voor Closeknit',
+		mailBody: (link: string) =>
+			`Hallo,\n\nMet deze link log je in bij Closeknit:\n\n${link}\n\nDe link is 15 minuten geldig en werkt één keer. Heb je niet om een link gevraagd? Dan kun je deze mail negeren.\n`
+	},
+	en: {
+		title: 'Sign in',
+		heading: 'Sign in',
+		lead: 'You get a link by e-mail. No password needed.',
+		emailLabel: 'E-mail address',
+		send: 'Send me a sign-in link',
+		sentHeading: 'Check your e-mail',
+		sent: (email: string) =>
+			`If ${email} is a valid address, a link is now in your inbox. It is valid for 15 minutes and works once.`,
+		otherAddress: 'Different address',
+		invalidEmail: 'This is not a valid e-mail address.',
+		tooMany: 'Too many requests. Try again in a quarter of an hour.',
+		mailDown: 'The e-mail cannot be sent right now. Try again later.',
+		confirmHeading: 'Confirm sign-in',
+		confirmLead: 'Press the button to sign in on this device.',
+		confirm: 'Sign in',
+		badLink: 'This link has expired or was already used. Request a new one.',
+		newLink: 'Request a new link',
+		signedInHeading: 'You are signed in',
+		signedInAs: 'Signed in as',
+		signOut: 'Sign out',
+		mailSubject: 'Your sign-in link for Closeknit',
+		mailBody: (link: string) =>
+			`Hello,\n\nUse this link to sign in to Closeknit:\n\n${link}\n\nThe link is valid for 15 minutes and works once. Did you not ask for a link? Then you can ignore this e-mail.\n`
+	}
+} satisfies Record<Lang, Record<string, unknown>>;

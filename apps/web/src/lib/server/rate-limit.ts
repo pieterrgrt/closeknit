@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * A fixed-window counter kept in memory. Enough for one app process; the
+ * counts reset when the app restarts.
+ */
+export class RateLimiter {
+	readonly #hits = new Map<string, { count: number; resetAt: number }>();
+
+	constructor(
+		readonly limit: number,
+		readonly windowMs: number,
+		readonly now: () => number = Date.now
+	) {}
+
+	/** Counts one attempt for `key`; returns false once the limit is reached. */
+	take(key: string): boolean {
+		const now = this.now();
+		if (this.#hits.size > 10_000) this.#prune(now);
+		const entry = this.#hits.get(key);
+		if (!entry || entry.resetAt <= now) {
+			this.#hits.set(key, { count: 1, resetAt: now + this.windowMs });
+			return true;
+		}
+		if (entry.count >= this.limit) return false;
+		entry.count++;
+		return true;
+	}
+
+	#prune(now: number): void {
+		for (const [key, entry] of this.#hits) if (entry.resetAt <= now) this.#hits.delete(key);
+	}
+}
+
+/**
+ * Whether an address is loopback or private. Behind the proxy on the server the
+ * app may only see the proxy's address; counting that per IP would let eleven
+ * requests from anyone block signing in for everybody.
+ */
+export function isPrivateAddress(address: string): boolean {
+	const ip = address.toLowerCase().replace(/^::ffff:/, '');
+	return (
+		ip === '::1' ||
+		/^(127|10)\./.test(ip) ||
+		/^192\.168\./.test(ip) ||
+		/^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+		/^f[cd][0-9a-f]{2}:/.test(ip)
+	);
+}
+
+const QUARTER_HOUR = 15 * 60 * 1000;
+
+/** Sign-in links per e-mail address: three per quarter of an hour. */
+export const linksPerEmail = new RateLimiter(3, QUARTER_HOUR);
+/** Sign-in links per public IP address: ten per quarter of an hour (a shared house has one IP). */
+export const linksPerIp = new RateLimiter(10, QUARTER_HOUR);
+/** All sign-in links together: a ceiling on the mail the server sends. */
+export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
