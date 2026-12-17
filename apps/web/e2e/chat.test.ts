@@ -49,4 +49,8 @@ test('members chat with the whole group and on their own floor', async ({ browse
 	await member.getByRole('button', { name: 'Delete my message' }).click();
 	await expect(member.getByText('Fietsen in de gang?')).toHaveCount(0);
 	await expect(member.getByText('No messages yet.')).toBeVisible();
+
+	// The way back to the group keeps the language.
+	await member.getByRole('link', { name: 'Group', exact: true }).click();
+	await expect(member).toHaveURL(new URL('/?lang=en', chat).href);
 });

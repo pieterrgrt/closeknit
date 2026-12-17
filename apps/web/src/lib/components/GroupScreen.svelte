@@ -30,7 +30,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
 	{#snippet nav()}
 		<nav aria-label={data.groupName}>
-			<a href={resolve(`/(groep)${data.query}`)} aria-current={here('/')}>{t.navHome}</a>
+			<!-- resolve() does not know `/(groep)?lang=…`, so the language comes after it. -->
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={resolve('/(groep)') + data.query} aria-current={here('/')}>{t.navHome}</a>
 			<a
 				href={resolve(`/(groep)/prikbord${data.query}`)}
 				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}>{t.navBoard}</a
