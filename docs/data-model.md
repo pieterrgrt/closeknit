@@ -1,6 +1,6 @@
 # Data model
 
-This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 only has `groups`. The decisions below were approved on 2026-10-24.
+This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 has `groups`; M1 adds `users`, `login_tokens` and `sessions`. The decisions below were approved on 2026-10-24.
 
 ## Conventions
 
