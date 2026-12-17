@@ -4,18 +4,22 @@
 import { fail, redirect } from '@sveltejs/kit';
 import {
 	createLoginToken,
+	deleteOtherSessions,
 	listPasskeys,
 	normalizeEmail,
 	schema,
+	setDisplayName,
 	withContext,
 	type PasskeySummary
 } from '@closeknit/db';
 import { eq } from 'drizzle-orm';
 import { ORIGIN } from '$app/env/private';
+import { LIMITS, cleanLine } from '#lib/group-input.js';
 import { getDb } from '#lib/server/db.js';
-import { langQuery } from '#lib/server/group.js';
+import { langQuery, requireUser } from '#lib/server/group.js';
 import { MailNotConfiguredError, sendLoginLink } from '#lib/server/mail.js';
 import { safeNext } from '#lib/server/next.js';
+import { SESSION_COOKIE } from '#lib/server/session.js';
 import {
 	isPrivateAddress,
 	linksOverall,
@@ -29,16 +33,21 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const next = safeNext(url.searchParams.get('next'));
 	if (locals.userId && next) redirect(303, `${next}${langQuery(url)}`);
 	let email: string | null = null;
+	let displayName: string | null = null;
 	let passkeys: PasskeySummary[] = [];
 	if (locals.userId) {
 		const userId = locals.userId;
 		const rows = await withContext(getDb(), { userId }, (tx) =>
-			tx.select({ email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId))
+			tx
+				.select({ email: schema.users.email, displayName: schema.users.displayName })
+				.from(schema.users)
+				.where(eq(schema.users.id, userId))
 		);
 		email = rows[0]?.email ?? null;
+		displayName = rows[0]?.displayName ?? null;
 		passkeys = await listPasskeys(getDb(), userId);
 	}
-	return { lang: locals.lang, email, passkeys };
+	return { lang: locals.lang, email, displayName, passkeys };
 };
 
 export const actions: Actions = {
@@ -75,5 +84,25 @@ export const actions: Actions = {
 			return fail(502, { email, error: 'mailDown' as const });
 		}
 		return { sent: email };
+	},
+	changeName: async ({ request, locals, url }) => {
+		const userId = requireUser(locals, url);
+		const input = (await request.formData()).get('displayName');
+		const displayName = cleanLine(input, LIMITS.displayName);
+		if (!displayName) {
+			return fail(400, {
+				displayName: typeof input === 'string' ? input : '',
+				nameError: 'invalidDisplayName' as const
+			});
+		}
+		await setDisplayName(getDb(), userId, displayName);
+		return { nameSaved: true as const };
+	},
+	signOutElsewhere: async ({ cookies, locals, url }) => {
+		const userId = requireUser(locals, url);
+		const token = cookies.get(SESSION_COOKIE);
+		if (!token) redirect(303, `/inloggen${langQuery(url)}`);
+		await deleteOtherSessions(getDb(), userId, token);
+		return { signedOutElsewhere: true as const };
 	}
 };
