@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it } from 'vitest';
+import { checkSlug, cleanLine, parseFloors, slugify } from './group-input.ts';
+import { safeNext } from './server/next.ts';
+
+describe('group input', () => {
+	it('turns a name into an address that passes the check', () => {
+		expect(slugify('Café Oost 12')).toBe('cafe-oost-12');
+		expect(slugify('  Marchlewskistraße 63! ')).toBe('marchlewskistrasse-63');
+		const long = slugify('a'.repeat(39) + ' bcd');
+		expect(long).toBe('a'.repeat(39));
+		expect(checkSlug(long)).toBeNull();
+	});
+
+	it('refuses malformed and reserved addresses', () => {
+		expect(checkSlug('marchlewski63')).toBeNull();
+		for (const bad of ['', 'ab', 'Hof', '-hof', 'hof-', 'h.of', 'xn--hof', 'a'.repeat(41)]) {
+			expect(checkSlug(bad), bad).toBe('slugFormat');
+		}
+		expect(checkSlug('mail')).toBe('slugReserved');
+	});
+
+	it('cleans names to one visible line', () => {
+		expect(cleanLine('  Noor \n de\tVries ', 60)).toBe('Noor de Vries');
+		expect(cleanLine('a‮b', 60)).toBe('a b');
+		expect(cleanLine('   ', 60)).toBeNull();
+		expect(cleanLine('x'.repeat(61), 60)).toBeNull();
+		expect(cleanLine(null, 60)).toBeNull();
+	});
+
+	it('reads floors one per line', () => {
+		expect(parseFloors('Begane grond\r\n\r\n1e verdieping\n1e verdieping\n')).toEqual([
+			'Begane grond',
+			'1e verdieping'
+		]);
+		expect(parseFloors('x'.repeat(61))).toBeNull();
+		expect(parseFloors(null)).toEqual([]);
+	});
+});
+
+describe('safeNext', () => {
+	it('only allows our own pages', () => {
+		const invite = `/uitnodiging/${'a'.repeat(43)}`;
+		for (const ok of ['/groepen', '/groepen/nieuw', invite]) expect(safeNext(ok)).toBe(ok);
+		for (const bad of [
+			null,
+			'',
+			'//evil.example',
+			'https://evil.example',
+			'/groepen/..//evil',
+			'/demo',
+			`${invite}?x`
+		]) {
+			expect(safeNext(bad), String(bad)).toBeNull();
+		}
+	});
+});

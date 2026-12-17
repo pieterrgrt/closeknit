@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import {
 	createLoginToken,
 	listPasskeys,
@@ -13,7 +13,9 @@ import {
 import { eq } from 'drizzle-orm';
 import { ORIGIN } from '$app/env/private';
 import { getDb } from '#lib/server/db.js';
+import { langQuery } from '#lib/server/group.js';
 import { MailNotConfiguredError, sendLoginLink } from '#lib/server/mail.js';
+import { safeNext } from '#lib/server/next.js';
 import {
 	isPrivateAddress,
 	linksOverall,
@@ -22,7 +24,10 @@ import {
 } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
+	// Also the way back after signing in with a passkey, which reloads this page.
+	const next = safeNext(url.searchParams.get('next'));
+	if (locals.userId && next) redirect(303, `${next}${langQuery(url)}`);
 	let email: string | null = null;
 	let passkeys: PasskeySummary[] = [];
 	if (locals.userId) {
@@ -57,6 +62,8 @@ export const actions: Actions = {
 		const { token } = await createLoginToken(getDb(), email);
 		const link = new URL('/inloggen/link', ORIGIN ?? url.origin);
 		link.searchParams.set('token', token);
+		const next = safeNext(url.searchParams.get('next'));
+		if (next) link.searchParams.set('next', next);
 		if (locals.lang === 'nl') link.searchParams.set('lang', 'nl');
 		try {
 			await sendLoginLink(email, link.toString(), locals.lang);

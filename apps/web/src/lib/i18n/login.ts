@@ -7,6 +7,8 @@
  */
 
 export type Lang = 'nl' | 'en';
+/** The language in an address, if it was picked by hand. */
+export type LangQuery = '' | `?lang=${Lang}`;
 
 /** `?lang=` wins; otherwise the first of nl/en in Accept-Language; otherwise English. */
 export function pickLang(query: string | null, acceptLanguage: string | null): Lang {
@@ -40,6 +42,7 @@ export const loginText = {
 		newLink: 'Nieuwe link aanvragen',
 		signedInHeading: 'Je bent ingelogd',
 		signedInAs: 'Ingelogd als',
+		yourGroups: 'Je groepen',
 		signOut: 'Uitloggen',
 		passkeyOr: 'of',
 		passkeySignIn: 'Inloggen met een passkey',
@@ -82,6 +85,7 @@ export const loginText = {
 		newLink: 'Request a new link',
 		signedInHeading: 'You are signed in',
 		signedInAs: 'Signed in as',
+		yourGroups: 'Your groups',
 		signOut: 'Sign out',
 		passkeyOr: 'or',
 		passkeySignIn: 'Sign in with a passkey',

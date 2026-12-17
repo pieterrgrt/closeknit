@@ -72,10 +72,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 </script>
 
-<AuthScreen lang={data.lang} path="/inloggen" title={t.title}>
+<AuthScreen lang={data.lang} title={t.title}>
 	{#if data.email}
 		<h1>{t.signedInHeading}</h1>
 		<p class="lead">{t.signedInAs} <strong>{data.email}</strong></p>
+
+		<a class="btn btn-primary big" href={resolve(`/groepen${langQuery}`)}>{t.yourGroups}</a>
 
 		<section class="passkeys" aria-labelledby="passkeys-heading">
 			<h2 id="passkeys-heading">{t.passkeysHeading}</h2>

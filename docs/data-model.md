@@ -1,6 +1,6 @@
 # Data model
 
-This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 has `groups`; M1 adds `users`, `login_tokens` and `sessions`. The decisions below were approved on 2026-10-24.
+This is the proposed data model for milestones M1 to M4. It follows the first draft in the build brief and adds what federation and privacy need from the start. Tables land milestone by milestone; M0 has `groups`; M1 adds `users`, `login_tokens`, `sessions` and `passkeys`; M2 adds `memberships`, `subgroups`, `subgroup_members` and `invites`. The decisions below were approved on 2026-10-24.
 
 ## Conventions
 
@@ -23,13 +23,13 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 
 ### Groups
 
-| Table              | Columns                                                                                                                                       | Notes                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `groups`           | id, slug, name, type (`building`, `association`, `other`), accent_color, cover_image, require_real_names, require_approval, ap_id, created_at | Exists already with id, slug, name.          |
-| `memberships`      | group_id, user_id, role (`owner`, `admin`, `member`), status (`pending`, `active`), unit?, joined_at                                          | `unit` is a house number or floor, optional. |
-| `subgroups`        | id, group_id, name, kind (`floor`, `stairwell`, `working_group`, `other`)                                                                     |                                              |
-| `subgroup_members` | group_id, subgroup_id, user_id                                                                                                                |                                              |
-| `invites`          | id, group_id, token_hash, created_by, expires_at, max_uses, uses, revoked_at                                                                  | For link, QR code and e-mail.                |
+| Table              | Columns                                                                                                                                       | Notes                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `groups`           | id, slug, name, type (`building`, `association`, `other`), accent_color, cover_image, require_real_names, require_approval, ap_id, created_at | Exists with id, slug, name, type, require_approval; the rest follows. |
+| `memberships`      | group_id, user_id, role (`owner`, `admin`, `member`), status (`pending`, `active`), unit?, joined_at                                          | `unit` is a house number or floor, optional.                          |
+| `subgroups`        | id, group_id, name, kind (`floor`, `stairwell`, `working_group`, `other`)                                                                     |                                                                       |
+| `subgroup_members` | group_id, subgroup_id, user_id                                                                                                                |                                                                       |
+| `invites`          | id, group_id, token_hash, created_by, expires_at, max_uses, uses, revoked_at                                                                  | For link, QR code and e-mail.                                         |
 
 ### Content
 
@@ -61,7 +61,7 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 
 2. **IDs: UUIDv7, generated in the app.** Time-ordered IDs keep indexes compact and make cursors simple. PostgreSQL 17 cannot generate them, so the app does; v4 stays possible for rows created in SQL. **Chosen.**
 
-3. **What RLS enforces.** Option A (built in M0): RLS isolates groups; the app checks membership and role, then sets the group context. Option B: RLS also checks that `app.current_user_id()` is an active member of the group, which doubles the protection but makes every query join on `memberships` and complicates joining and invite flows. **Chosen: A**; B can still be added for the most sensitive tables (messages, members).
+3. **What RLS enforces.** Option A (built in M0): RLS isolates groups; the app checks membership and role, then sets the group context. Option B: RLS also checks that `app.current_user_id()` is an active member of the group, which doubles the protection but makes every query join on `memberships` and complicates joining and invite flows. **Chosen: A**; B can still be added for the most sensitive tables (messages, members). _M2:_ writes to `memberships`, `subgroups` and `invites`, and reading `invites`, check the role of the signed-in user with `app.member_role()`; members join only through `app.redeem_invite()`.
 
 4. **Deleting.** Content is deleted for real (hard delete), plus a small `tombstones` row with only the `ap_id` for federation. No hidden "soft delete" that keeps the text. **Chosen.**
 

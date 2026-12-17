@@ -40,6 +40,14 @@ await withContext(db, { groupId, userId }, async (tx) => {
 
 A request for `marchlewski63.closeknit.eu` first has to find the group. `app.resolve_group_slug(slug)` is a `SECURITY DEFINER` function that returns only the id, never the row.
 
+**The site and the groups**
+
+Signing in, creating a group and opening an invitation happen on the site itself (the host in `ORIGIN`). Everything inside a group happens on its subdomain, in the routes under `(groep)`. `enterGroup()` in `apps/web/src/lib/server/group.ts` runs on every request: on a subdomain only active members get through, with their group in `locals.group`. Everyone else goes to the site, with the same answer whether or not the group exists.
+
+The session cookie has the site as its `Domain`, so one sign-in covers every group. That means every subdomain receives it: never point a subdomain of the site at a server that is not this app. Forms never redirect to another host, because the `form-action` policy blocks that.
+
+In development, use `http://closeknit.localhost:5173`. Browsers do not share cookies of plain `localhost` with its subdomains.
+
 **What RLS protects against**
 
 RLS is a safety net against bugs: a forgotten `where group_id = …` cannot leak another group's data. It does not replace authorisation in the app: the app decides which group a request may act on (membership, role) and then sets the context. A compromised app process can still set any context.
