@@ -12,7 +12,7 @@
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
  * tables (`users`, `login_tokens`, `sessions`, `passkeys`). M2 adds who is in a
  * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). M3 starts with
- * the notice board (`actors`, `posts`, `comments`) and `reports`. The full data model is proposed
+ * the notice board (`actors`, `posts`, `comments`), `reports` and the chat (`messages`). The full data model is proposed
  * in `docs/data-model.md` and lands in later milestones.
  */
 
@@ -526,6 +526,55 @@ export const reports = pgTable(
 		pgPolicy('reports_select', {
 			for: 'select',
 			using: sql`${t.groupId} = app.current_group_id() and (app.member_role() in ('owner', 'admin') or (app.member_role() is not null and ${t.reporterActorId} in (select a.id from actors a where a.user_id = app.current_user_id())))`
+		})
+	]
+).enableRLS();
+
+/**
+ * The chat: one conversation for the whole group (`subgroup_id` null) and one per
+ * floor. A floor's chat is only for the members of that floor; it goes with the
+ * floor when that is removed. Nothing is edited: a message is sent or deleted.
+ */
+export const messages = pgTable(
+	'messages',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		/** Null: the chat of the whole group. */
+		subgroupId: uuid('subgroup_id'),
+		authorActorId: uuid('author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		body: text('body').notNull(),
+		/** The global ActivityPub URI and the server it came from; both null for now. */
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('messages_chat_idx').on(t.groupId, t.subgroupId, t.createdAt, t.id),
+		index('messages_author_idx').on(t.authorActorId),
+		foreignKey({
+			name: 'messages_subgroup_fk',
+			columns: [t.groupId, t.subgroupId],
+			foreignColumns: [subgroups.groupId, subgroups.id]
+		}).onDelete('cascade'),
+		check('messages_body_length', sql`char_length(${t.body}) between 1 and 2000`),
+		// The group's chat for every member; a floor's chat for who is on that floor.
+		pgPolicy('messages_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.subgroupId} is null or exists (select 1 from subgroup_members sm where sm.subgroup_id = ${t.subgroupId} and sm.user_id = app.current_user_id()))`
+		}),
+		pgPolicy('messages_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.subgroupId} is null or exists (select 1 from subgroup_members sm where sm.subgroup_id = ${t.subgroupId} and sm.user_id = app.current_user_id())) and ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id())`
+		}),
+		// Your own, or as owner or admin any message in a chat you can read.
+		pgPolicy('messages_delete', {
+			for: 'delete',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.subgroupId} is null or exists (select 1 from subgroup_members sm where sm.subgroup_id = ${t.subgroupId} and sm.user_id = app.current_user_id())) and (app.member_role() in ('owner', 'admin') or ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id()))`
 		})
 	]
 ).enableRLS();

@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * The chat: one for the whole group and one per floor, for who is on that floor.
+ *
+ * Every call runs in the context of the group and the signed-in user. Row Level
+ * Security decides who reads, writes and deletes; see `messages` in schema.ts.
+ */
+
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import type { Db } from './client.ts';
+import { withContext } from './context.ts';
+import { myActor, withAuthors, type Author } from './board.ts';
+import type { GroupScope } from './groups.ts';
+import { messages } from './schema.ts';
+
+export interface ChatMessage {
+	id: string;
+	author: Author;
+	/** Sent by the signed-in user. */
+	mine: boolean;
+	body: string;
+	createdAt: Date;
+}
+
+/** Messages per page of the chat. */
+export const CHAT_PAGE = 50;
+
+const inChat = (scope: GroupScope, subgroupId: string | null) =>
+	and(
+		eq(messages.groupId, scope.groupId),
+		subgroupId ? eq(messages.subgroupId, subgroupId) : isNull(messages.subgroupId)
+	);
+
+/**
+ * The newest page of a chat, oldest first so it reads down. `before` is the
+ * oldest message of the page after; `next` is the `before` of the older page,
+ * or null at the start. A floor chat of a floor you are not on is empty.
+ */
+export async function listMessages(
+	db: Db,
+	scope: GroupScope,
+	subgroupId: string | null,
+	before: string | null = null
+): Promise<{ messages: ChatMessage[]; next: string | null }> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx
+			.select({
+				id: messages.id,
+				actorId: messages.authorActorId,
+				body: messages.body,
+				createdAt: messages.createdAt
+			})
+			.from(messages)
+			.where(
+				and(
+					inChat(scope, subgroupId),
+					before
+						? sql`(${messages.createdAt}, ${messages.id}) < (select b.created_at, b.id from messages b where b.id = ${before})`
+						: undefined
+				)
+			)
+			.orderBy(desc(messages.createdAt), desc(messages.id))
+			.limit(CHAT_PAGE + 1);
+		const more = rows.length > CHAT_PAGE;
+		const shown = (await withAuthors(tx, rows.slice(0, CHAT_PAGE))).reverse();
+		return { messages: shown, next: more ? shown[0]!.id : null };
+	});
+}
+
+/**
+ * Sends a message. Throws 42501 if you may not write in that chat (not on the
+ * floor), 23503 if the floor is not in this group.
+ */
+export async function sendMessage(
+	db: Db,
+	scope: GroupScope,
+	subgroupId: string | null,
+	body: string
+): Promise<string> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx
+			.insert(messages)
+			.values({ groupId: scope.groupId, subgroupId, body, authorActorId: await myActor(tx) })
+			.returning({ id: messages.id });
+		return rows[0]!.id;
+	});
+}
+
+/** Deletes a message, for good; false if there is none, or no right to. */
+export async function deleteMessage(
+	db: Db,
+	scope: GroupScope,
+	subgroupId: string | null,
+	messageId: string
+): Promise<boolean> {
+	const rows = await withContext(db, scope, (tx) =>
+		tx
+			.delete(messages)
+			.where(and(inChat(scope, subgroupId), eq(messages.id, messageId)))
+			.returning({ id: messages.id })
+	);
+	return rows.length > 0;
+}

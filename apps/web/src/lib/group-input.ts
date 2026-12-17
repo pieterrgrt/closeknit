@@ -12,6 +12,7 @@ export const LIMITS = {
 	postTitle: 120,
 	postBody: 5000,
 	comment: 2000,
+	chatMessage: 2000,
 	reportExplanation: 2000,
 	decisionReason: 2000
 } as const;

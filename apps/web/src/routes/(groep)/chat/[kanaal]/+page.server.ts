@@ -1,0 +1,82 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { error, fail, redirect } from '@sveltejs/kit';
+import {
+	deleteMessage,
+	hasSqlState,
+	listMessages,
+	listSubgroups,
+	sendMessage,
+	type GroupScope
+} from '@closeknit/db';
+import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
+import { formatMoment } from '#lib/i18n/groups.js';
+import { getDb } from '#lib/server/db.js';
+import { langQuery, requireGroup } from '#lib/server/group.js';
+import { chatPerUser } from '#lib/server/rate-limit.js';
+import type { Actions, PageServerLoad } from './$types';
+
+/**
+ * The chat this address is for: `groep` for the whole group, or a floor you are
+ * on. Any other floor is a 404, like one that does not exist.
+ */
+async function channel(
+	scope: GroupScope,
+	kanaal: string
+): Promise<{ subgroupId: string | null; name: string | null }> {
+	if (kanaal === 'groep') return { subgroupId: null, name: null };
+	const id = parseId(kanaal) ?? error(404);
+	const floor = (await listSubgroups(getDb(), scope)).find((f) => f.id === id && f.mine);
+	return floor ? { subgroupId: floor.id, name: floor.name } : error(404);
+}
+
+export const load: PageServerLoad = async ({ params, locals, url }) => {
+	const { scope, isAdmin } = requireGroup(locals, url);
+	const { subgroupId, name } = await channel(scope, params.kanaal);
+	const before = parseId(url.searchParams.get('before'));
+	const chat = await listMessages(getDb(), scope, subgroupId, before);
+	return {
+		kanaal: params.kanaal,
+		floorName: name,
+		firstPage: before === null,
+		next: chat.next,
+		messages: chat.messages.map((m) => ({
+			...m,
+			when: formatMoment(m.createdAt, locals.lang),
+			// What the policy allows, so no button leads nowhere.
+			removable: m.mine || isAdmin
+		}))
+	};
+};
+
+// Who may write and delete is checked in the database: the policies on `messages`.
+export const actions: Actions = {
+	send: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals, url);
+		const { subgroupId } = await channel(scope, params.kanaal);
+		const typed = String((await request.formData()).get('body') ?? '');
+		const body = cleanText(typed, LIMITS.chatMessage);
+		if (!body) return fail(400, { error: 'message' as const, typed });
+		if (!chatPerUser.take(scope.userId)) return fail(429, { error: 'tooFast' as const, typed });
+		try {
+			await sendMessage(getDb(), scope, subgroupId, body);
+		} catch (cause) {
+			// Moved off the floor, or the floor was removed, in the meantime.
+			if (hasSqlState(cause, '42501') || hasSqlState(cause, '23503')) {
+				return fail(403, { error: 'notAllowed' as const, typed });
+			}
+			throw cause;
+		}
+		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
+	},
+	remove: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals, url);
+		const { subgroupId } = await channel(scope, params.kanaal);
+		const id = parseId((await request.formData()).get('id'));
+		if (!id || !(await deleteMessage(getDb(), scope, subgroupId, id))) {
+			return fail(400, { error: 'notAllowed' as const, typed: '' });
+		}
+		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
+	}
+};

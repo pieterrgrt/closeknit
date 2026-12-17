@@ -1,0 +1,209 @@
+<!--
+SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<script lang="ts">
+	import { onMount, tick } from 'svelte';
+	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import GroupScreen from '#lib/components/GroupScreen.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { LIMITS } from '#lib/group-input.js';
+	import { boardText } from '#lib/i18n/board.js';
+	import { chatText } from '#lib/i18n/chat.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const t = $derived(chatText[data.lang]);
+	const b = $derived(boardText[data.lang]);
+	const name = $derived(data.floorName ?? t.wholeGroup);
+	const here = $derived(resolve('/(groep)/chat/[kanaal]', { kanaal: data.kanaal }));
+	const query = (extra: string) => {
+		const q = [data.query.slice(1), extra].filter(Boolean).join('&');
+		return q ? `?${q}` : '';
+	};
+
+	let end: HTMLElement | undefined = $state();
+	const toEnd = async () => {
+		await tick();
+		end?.scrollIntoView({ block: 'end' });
+	};
+
+	onMount(() => {
+		if (!data.firstPage) return;
+		toEnd();
+		// New messages from the neighbours, while the page is in view.
+		const timer = setInterval(() => {
+			if (document.visibilityState === 'visible') invalidateAll();
+		}, 15_000);
+		return () => clearInterval(timer);
+	});
+</script>
+
+<!-- resolve() takes no query with a route that has a parameter, so it comes after it. -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -->
+<GroupScreen {data} title="{name} · {t.title}">
+	<a class="back" href={resolve(`/(groep)/chat${data.query}`)}>{t.back}</a>
+	<h1>{name}</h1>
+	<p class="hint">{data.floorName ? t.floorNote : t.wholeGroupNote}</p>
+
+	{#if data.next}
+		<a class="older" href={here + query(`before=${data.next}`)}>{t.older}</a>
+	{/if}
+
+	{#if data.messages.length}
+		<ol class="messages" aria-label={name}>
+			{#each data.messages as message (message.id)}
+				<li class="message" class:mine={message.mine}>
+					<p class="meta">
+						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
+						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
+						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
+					</p>
+					<p class="bubble">{message.body}</p>
+					{#if message.removable}
+						<form method="POST" action="{data.actionQuery}/remove">
+							<input type="hidden" name="id" value={message.id} />
+							<button
+								type="submit"
+								class="link"
+								aria-label={message.mine ? t.removeOwn : t.remove(message.author.name ?? b.noName)}
+								>{b.remove}</button
+							>
+						</form>
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	{:else}
+		<p class="hint">{t.empty}</p>
+	{/if}
+
+	{#if !data.firstPage}
+		<a href={here + data.query}>{t.newest}</a>
+	{:else}
+		<form
+			class="composer"
+			method="POST"
+			action="{data.actionQuery}/send"
+			use:enhance={({ formElement }) =>
+				async ({ result, update }) => {
+					await update();
+					// Sent: the action redirects, and a redirect leaves the form as it was.
+					if (result.type === 'redirect') formElement.reset();
+					await toEnd();
+				}}
+		>
+			{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
+			<label for="chat-body" class="visually-hidden">{t.message(name)}</label>
+			<textarea
+				id="chat-body"
+				name="body"
+				class="field"
+				rows="2"
+				required
+				maxlength={LIMITS.chatMessage}
+				placeholder={t.message(name)}
+				value={form?.typed ?? ''}></textarea>
+			<button type="submit" class="btn btn-primary send">
+				<Icon name="send" size={20} />
+				{t.send}
+			</button>
+		</form>
+	{/if}
+	<span bind:this={end}></span>
+</GroupScreen>
+
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+<style>
+	.back,
+	.older {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+	}
+
+	.messages {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.message {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		max-width: 88%;
+	}
+
+	.message.mine {
+		align-self: flex-end;
+		align-items: flex-end;
+	}
+
+	.meta {
+		font-size: 0.875rem;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+
+	.name {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.bubble {
+		padding: 10px 14px;
+		border-radius: var(--radius);
+		background: var(--soft);
+		color: var(--ink);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.mine .bubble {
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	.link {
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font-size: 0.875rem;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	.composer {
+		position: sticky;
+		bottom: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 12px 0;
+		background: var(--paper);
+		border-top: 1px solid var(--rule);
+	}
+
+	.composer textarea {
+		resize: vertical;
+	}
+
+	.send {
+		align-self: flex-end;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+</style>

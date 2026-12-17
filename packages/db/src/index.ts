@@ -71,6 +71,7 @@ export {
 	type NewPost,
 	type Post
 } from './board.ts';
+export { CHAT_PAGE, deleteMessage, listMessages, sendMessage, type ChatMessage } from './chat.ts';
 export {
 	REPORT_REASONS,
 	createReport,
