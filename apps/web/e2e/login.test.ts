@@ -64,7 +64,7 @@ test('a link signs in once, with an HttpOnly cookie, and signing out ends the se
 	expect(cookie?.sameSite).toBe('Lax');
 	expect(cookie?.value).not.toBe(token);
 
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 	expect(await context.cookies()).toEqual([]);
 
