@@ -177,7 +177,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{:else}
 		<h1>{t.heading}</h1>
 		<p class="lead">{t.lead}</p>
-		<form method="POST">
+		<form method="POST" action="{actionQuery}/requestLink">
 			<label for="email">{t.emailLabel}</label>
 			<input
 				id="email"

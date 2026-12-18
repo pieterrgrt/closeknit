@@ -51,7 +51,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, url, locals, getClientAddress }) => {
+	requestLink: async ({ request, url, locals, getClientAddress }) => {
 		const form = await request.formData();
 		const input = String(form.get('email') ?? '');
 		const email = normalizeEmail(input);
