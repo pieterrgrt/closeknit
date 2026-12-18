@@ -10,7 +10,7 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { withContext } from './context.ts';
 import { sessions } from './schema.ts';
@@ -91,5 +91,18 @@ export async function deleteSession(db: Db, token: string): Promise<void> {
 	if (!userId) return;
 	await withContext(db, { userId }, (tx) =>
 		tx.delete(sessions).where(and(eq(sessions.id, hashToken(token)), eq(sessions.userId, userId)))
+	);
+}
+
+/** Ends every session of this user except the browser making the request. */
+export async function deleteOtherSessions(
+	db: Db,
+	userId: string,
+	currentToken: string
+): Promise<void> {
+	await withContext(db, { userId }, (tx) =>
+		tx
+			.delete(sessions)
+			.where(and(eq(sessions.userId, userId), ne(sessions.id, hashToken(currentToken))))
 	);
 }

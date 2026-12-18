@@ -64,7 +64,7 @@ test('a link signs in once, with an HttpOnly cookie, and signing out ends the se
 	expect(cookie?.sameSite).toBe('Lax');
 	expect(cookie?.value).not.toBe(token);
 
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 	expect(await context.cookies()).toEqual([]);
 
@@ -78,4 +78,9 @@ test('signing out is not possible with a plain link', async ({ request }) => {
 	const response = await request.get('/uitloggen', { maxRedirects: 0 });
 	expect(response.status()).toBe(303);
 	expect(response.headers()['location']).toBe('/inloggen');
+});
+
+test('asking for a link keeps the page to return to', async ({ page }) => {
+	await page.goto('/inloggen?next=/groepen&lang=en');
+	await expect(page.locator('form[method="POST" i]')).toHaveAttribute('action', /next=%2Fgroepen/);
 });

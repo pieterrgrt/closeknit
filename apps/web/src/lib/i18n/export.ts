@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { Lang } from './login.js';
+
+export const exportText = {
+	nl: {
+		downloadGroup: 'Groepsgegevens downloaden'
+	},
+	en: {
+		downloadGroup: 'Download group data'
+	}
+} satisfies Record<Lang, Record<string, string>>;
