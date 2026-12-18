@@ -79,3 +79,8 @@ test('signing out is not possible with a plain link', async ({ request }) => {
 	expect(response.status()).toBe(303);
 	expect(response.headers()['location']).toBe('/inloggen');
 });
+
+test('asking for a link keeps the page to return to', async ({ page }) => {
+	await page.goto('/inloggen?next=/groepen&lang=en');
+	await expect(page.locator('form[method="POST" i]')).toHaveAttribute('action', /next=%2Fgroepen/);
+});

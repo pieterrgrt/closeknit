@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		displayName = rows[0]?.displayName ?? null;
 		passkeys = await listPasskeys(getDb(), userId);
 	}
-	return { lang: locals.lang, email, displayName, passkeys };
+	return { lang: locals.lang, email, displayName, passkeys, next };
 };
 
 export const actions: Actions = {
