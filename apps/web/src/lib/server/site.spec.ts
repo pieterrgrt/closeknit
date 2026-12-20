@@ -19,7 +19,7 @@ describe('site addresses', () => {
 	});
 
 	it('reads the group from the host name', () => {
-		expect(groupLabel('marchlewski63.closeknit.eu', root)).toBe('marchlewski63');
+		expect(groupLabel('ahorn12.closeknit.eu', root)).toBe('ahorn12');
 		for (const host of ['closeknit.eu', 'www.closeknit.eu', 'web', 'notcloseknit.eu']) {
 			expect(groupLabel(host, root), host).toBeNull();
 		}

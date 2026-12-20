@@ -5,7 +5,7 @@
 	email {$ACME_EMAIL}
 }
 
-# The app: the apex and one subdomain per group (marchlewski63.closeknit.eu).
+# The app: the apex and one subdomain per group (ahorn12.closeknit.eu).
 # The wildcard certificate is issued through a DNS challenge at the DNS host
 # named by DNS_PROVIDER (infomaniak or hetzner), with the token DNS_API_TOKEN.
 closeknit.eu, *.closeknit.eu {

@@ -1,6 +1,6 @@
 # Deploying Closeknit
 
-This guide puts Closeknit on a single server with HTTPS on `closeknit.eu` and one subdomain per group (`marchlewski63.closeknit.eu`). `closeknit.nl` and the `www` names forward to `closeknit.eu`. It is written for a Hetzner Cloud server but works on any Linux server with Docker.
+This guide puts Closeknit on a single server with HTTPS on `closeknit.eu` and one subdomain per group (`ahorn12.closeknit.eu`). `closeknit.nl` and the `www` names forward to `closeknit.eu`. It is written for a Hetzner Cloud server but works on any Linux server with Docker.
 
 > **Status:** until milestone M2 the app is a placeholder page plus `/healthz`. Deploying now proves the whole chain (DNS, certificates, Docker, database) before there is anything to lose.
 

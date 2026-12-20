@@ -19,14 +19,14 @@ describe('group input', () => {
 
 	it('turns a name into an address that passes the check', () => {
 		expect(slugify('Café Oost 12')).toBe('cafe-oost-12');
-		expect(slugify('  Marchlewskistraße 63! ')).toBe('marchlewskistrasse-63');
+		expect(slugify('  Ahornstraße 12! ')).toBe('ahornstrasse-12');
 		const long = slugify('a'.repeat(39) + ' bcd');
 		expect(long).toBe('a'.repeat(39));
 		expect(checkSlug(long)).toBeNull();
 	});
 
 	it('refuses malformed and reserved addresses', () => {
-		expect(checkSlug('marchlewski63')).toBeNull();
+		expect(checkSlug('ahorn12')).toBeNull();
 		for (const bad of ['', 'ab', 'Hof', '-hof', 'hof-', 'h.of', 'xn--hof', 'a'.repeat(41)]) {
 			expect(checkSlug(bad), bad).toBe('slugFormat');
 		}

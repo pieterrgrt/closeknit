@@ -38,7 +38,7 @@ await withContext(db, { groupId, userId }, async (tx) => {
 
 **Before a context exists**
 
-A request for `marchlewski63.closeknit.eu` first has to find the group. `app.resolve_group_slug(slug)` is a `SECURITY DEFINER` function that returns only the id, never the row.
+A request for `ahorn12.closeknit.eu` first has to find the group. `app.resolve_group_slug(slug)` is a `SECURITY DEFINER` function that returns only the id, never the row.
 
 **The site and the groups**
 

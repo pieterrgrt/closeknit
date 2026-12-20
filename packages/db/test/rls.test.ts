@@ -31,7 +31,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('row level security', () => {
 		const inserted = await owner.db
 			.insert(groups)
 			.values([
-				{ slug: 'marchlewski63', name: 'Marchlewski 63' },
+				{ slug: 'ahorn12', name: 'Ahorn 12' },
 				{ slug: 'oranjehof', name: 'Oranjehof' }
 			])
 			.returning({ id: groups.id });
@@ -58,7 +58,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('row level security', () => {
 
 	it('shows only the current group', async () => {
 		const rows = await withContext(app.db, { groupId: groupA }, (tx) => tx.select().from(groups));
-		expect(rows.map((r) => r.slug)).toEqual(['marchlewski63']);
+		expect(rows.map((r) => r.slug)).toEqual(['ahorn12']);
 	});
 
 	it('keeps the context inside its transaction', async () => {
@@ -77,7 +77,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('row level security', () => {
 			await expect(withContext(app.db, { groupId: groupA }, attempt)).rejects.toThrow();
 		}
 		const rows = await owner.db.select().from(groups);
-		expect(rows.map((r) => r.name).sort()).toEqual(['Marchlewski 63', 'Oranjehof']);
+		expect(rows.map((r) => r.name).sort()).toEqual(['Ahorn 12', 'Oranjehof']);
 	});
 
 	it('resolves a slug without exposing the row', async () => {
