@@ -47,6 +47,7 @@ const nl = {
 
 	navHome: 'Groep',
 	navBoard: 'Prikbord',
+	navChat: 'Chat',
 	navMembers: 'Leden',
 	navInvite: 'Uitnodigen',
 	navReports: 'Meldingen',
@@ -160,6 +161,7 @@ const en: typeof nl = {
 
 	navHome: 'Group',
 	navBoard: 'Board',
+	navChat: 'Chat',
 	navMembers: 'Members',
 	navInvite: 'Invite',
 	navReports: 'Reports',

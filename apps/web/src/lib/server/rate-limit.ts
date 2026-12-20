@@ -61,3 +61,5 @@ export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
 export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
 /** Messages and replies per user, over all groups: thirty per quarter of an hour. */
 export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
+/** Chat messages per user, over all groups: 120 per quarter of an hour. */
+export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);

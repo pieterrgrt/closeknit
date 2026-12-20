@@ -1,0 +1,193 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+	CHAT_PAGE,
+	consumeLoginToken,
+	createDb,
+	createGroup,
+	createInvite,
+	createLoginToken,
+	deleteMessage,
+	deleteSubgroup,
+	listMessages,
+	listSubgroups,
+	redeemInvite,
+	schema,
+	sendMessage,
+	setMyFloor,
+	withContext,
+	type Database,
+	type GroupScope
+} from '../src/index.ts';
+import { setupTestDatabase, type TestDatabase } from './setup.ts';
+
+const { messages } = schema;
+
+describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
+	let testDb: TestDatabase;
+	let owner: Database;
+	let app: Database;
+	let count = 0;
+
+	beforeAll(async () => {
+		testDb = await setupTestDatabase();
+		owner = createDb(testDb.ownerUrl, { max: 1 });
+		app = createDb(testDb.appUrl, { max: 4 });
+	});
+
+	afterAll(async () => {
+		await app?.close();
+		await owner?.close();
+		await testDb?.drop();
+	});
+
+	async function newUser(): Promise<string> {
+		const { token } = await createLoginToken(app.db, `chat-${++count}@example.eu`);
+		return (await consumeLoginToken(app.db, token))!;
+	}
+
+	async function newGroup(requireApproval = false): Promise<GroupScope> {
+		const userId = await newUser();
+		const groupId = await createGroup(app.db, userId, {
+			slug: `chat-${++count}`,
+			name: `Chat ${count}`,
+			type: 'building',
+			requireApproval,
+			floors: ['Begane grond', '1e verdieping']
+		});
+		return { groupId, userId };
+	}
+
+	async function join(
+		{ groupId, userId }: GroupScope,
+		displayName: string,
+		subgroupId: string | null = null
+	): Promise<GroupScope> {
+		const { token } = await createInvite(app.db, { groupId, userId }, { days: 7, maxUses: null });
+		const member = await newUser();
+		await redeemInvite(app.db, member, token, { displayName, unit: '4a', subgroupId });
+		return { groupId, userId: member };
+	}
+
+	async function floors(scope: GroupScope): Promise<[string, string]> {
+		const [ground, first] = await listSubgroups(app.db, scope);
+		return [ground!.id, first!.id];
+	}
+
+	it('shows the group chat to every member, oldest first, with names', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		await sendMessage(app.db, scope, null, 'Wie heeft er een ladder?');
+		await sendMessage(app.db, noor, null, 'Ik, nr. 4a');
+		const seen = await listMessages(app.db, scope, null);
+		expect(seen.messages.map((m) => m.body)).toEqual(['Wie heeft er een ladder?', 'Ik, nr. 4a']);
+		expect(seen.messages[1]!.author).toEqual({ name: 'Noor', unit: '4a' });
+		expect(seen.messages.map((m) => m.mine)).toEqual([true, false]);
+		expect(seen.next).toBeNull();
+		expect((await listMessages(app.db, noor, null)).messages).toHaveLength(2);
+	});
+
+	it('keeps a floor chat to who is on that floor', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await floors(scope);
+		const noor = await join(scope, 'Noor', ground);
+		const sem = await join(scope, 'Sem', first);
+		await sendMessage(app.db, noor, ground, 'Fietsen in de gang?');
+		expect((await listMessages(app.db, noor, ground)).messages).toHaveLength(1);
+		// Not on that floor, also not as owner.
+		for (const other of [sem, scope]) {
+			expect((await listMessages(app.db, other, ground)).messages).toEqual([]);
+			await expect(sendMessage(app.db, other, ground, 'Mag ik ook?')).rejects.toThrow();
+		}
+		// The group chat does not show what was said on a floor.
+		expect((await listMessages(app.db, noor, null)).messages).toEqual([]);
+		// Moving floors moves the chat you see.
+		await setMyFloor(app.db, sem, ground);
+		expect((await listMessages(app.db, sem, ground)).messages).toHaveLength(1);
+		expect((await listMessages(app.db, sem, first)).messages).toEqual([]);
+	});
+
+	it('pages back through the chat without doubles or gaps', async () => {
+		const scope = await newGroup();
+		const sent: string[] = [];
+		for (let i = 0; i < CHAT_PAGE + 3; i++) {
+			sent.push(`Bericht ${i}`);
+			await sendMessage(app.db, scope, null, `Bericht ${i}`);
+		}
+		const newest = await listMessages(app.db, scope, null);
+		expect(newest.messages).toHaveLength(CHAT_PAGE);
+		expect(newest.messages.at(-1)!.body).toBe(`Bericht ${CHAT_PAGE + 2}`);
+		const older = await listMessages(app.db, scope, null, newest.next);
+		expect(older.next).toBeNull();
+		expect([...older.messages, ...newest.messages].map((m) => m.body)).toEqual(sent);
+	});
+
+	it('lets authors delete their own, owners and admins everything, and others nothing', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sem = await join(scope, 'Sem');
+		const fromNoor = await sendMessage(app.db, noor, null, 'Van Noor');
+		const fromSem = await sendMessage(app.db, sem, null, 'Van Sem');
+		expect(await deleteMessage(app.db, sem, null, fromNoor)).toBe(false);
+		expect(await deleteMessage(app.db, noor, null, fromNoor)).toBe(true);
+		expect(await deleteMessage(app.db, scope, null, fromSem)).toBe(true);
+		const left = await owner.db.select().from(messages).where(eq(messages.groupId, scope.groupId));
+		expect(left).toEqual([]);
+	});
+
+	it('is closed to people outside the group and people who wait', async () => {
+		const scope = await newGroup(true);
+		const id = await sendMessage(app.db, scope, null, 'Binnen');
+		const waiting = await join(scope, 'Wacht');
+		const outsider = { groupId: scope.groupId, userId: await newUser() };
+		for (const other of [waiting, outsider]) {
+			expect((await listMessages(app.db, other, null)).messages).toEqual([]);
+			await expect(sendMessage(app.db, other, null, 'Buiten')).rejects.toThrow();
+			expect(await deleteMessage(app.db, other, null, id)).toBe(false);
+		}
+	});
+
+	it('keeps groups apart', async () => {
+		const one = await newGroup();
+		const two = await newGroup();
+		const [ground] = await floors(one);
+		const id = await sendMessage(app.db, one, null, 'Van één');
+		expect((await listMessages(app.db, two, null)).messages).toEqual([]);
+		await expect(sendMessage(app.db, two, ground, 'Verkeerd')).rejects.toThrow();
+		expect(await deleteMessage(app.db, two, null, id)).toBe(false);
+	});
+
+	it('does not let anyone send as somebody else or rewrite a message', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const id = await sendMessage(app.db, scope, null, 'Origineel');
+		const [mine] = await withContext(app.db, scope, (tx) =>
+			tx.select({ actor: messages.authorActorId }).from(messages).where(eq(messages.id, id))
+		);
+		await expect(
+			withContext(app.db, noor, (tx) =>
+				tx
+					.insert(messages)
+					.values({ groupId: scope.groupId, authorActorId: mine!.actor, body: 'Nep' })
+			)
+		).rejects.toThrow();
+		await expect(
+			withContext(app.db, scope, (tx) =>
+				tx.update(messages).set({ body: 'Anders' }).where(eq(messages.id, id))
+			)
+		).rejects.toThrow();
+	});
+
+	it('removes a floor chat with the floor', async () => {
+		const scope = await newGroup();
+		const [ground] = await floors(scope);
+		await setMyFloor(app.db, scope, ground);
+		await sendMessage(app.db, scope, ground, 'Op de begane grond');
+		expect(await deleteSubgroup(app.db, scope, ground)).toBe(true);
+		const left = await owner.db.select().from(messages).where(eq(messages.groupId, scope.groupId));
+		expect(left).toEqual([]);
+	});
+});
