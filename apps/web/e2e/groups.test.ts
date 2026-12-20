@@ -115,7 +115,7 @@ test('signing out on the site also closes the groups', async ({ browser }) => {
 	const page = await signIn(browser, 'uitlogger');
 	await createGroup(page, `Uit ${run}`, false);
 	await page.goto(`${site}/inloggen?lang=en`);
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await page.goto(`http://uit-${run}.closeknit.localhost:4173/`);
 	await expect(page).toHaveURL(/\/inloggen\?next=/);
 });

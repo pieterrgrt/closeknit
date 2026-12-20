@@ -8,12 +8,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { invalidateAll } from '$app/navigation';
 	import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
+	import { LIMITS } from '#lib/group-input.js';
 	import { loginText } from '#lib/i18n/login.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(loginText[data.lang]);
 	const langQuery = $derived(data.lang === 'nl' ? '?lang=nl' : '');
+	const actionQuery = $derived(langQuery ? `${langQuery}&` : '?');
 
 	// Passkey buttons only where the browser supports them (and only after JavaScript runs).
 	let canPasskey = $state(false);
@@ -72,12 +74,38 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 </script>
 
-<AuthScreen lang={data.lang} title={t.title}>
+<AuthScreen lang={data.lang} title={t.title} top={Boolean(data.email)}>
 	{#if data.email}
 		<h1>{t.signedInHeading}</h1>
 		<p class="lead">{t.signedInAs} <strong>{data.email}</strong></p>
 
 		<a class="btn btn-primary big" href={resolve(`/groepen${langQuery}`)}>{t.yourGroups}</a>
+
+		<section class="part" aria-labelledby="profile-heading">
+			<h2 id="profile-heading">{t.profileHeading}</h2>
+			<form method="POST" action="{actionQuery}/changeName">
+				<label for="display-name">{t.displayNameLabel}</label>
+				<input
+					id="display-name"
+					name="displayName"
+					class="field"
+					type="text"
+					autocomplete="name"
+					required
+					maxlength={LIMITS.displayName}
+					value={(form && 'displayName' in form ? form.displayName : data.displayName) ?? ''}
+					aria-invalid={form && 'nameError' in form ? 'true' : undefined}
+					aria-describedby={form && 'nameError' in form ? 'display-name-error' : undefined}
+				/>
+				{#if form && 'nameError' in form && form.nameError}
+					<p id="display-name-error" class="error" role="alert">{t[form.nameError]}</p>
+				{/if}
+				<button type="submit" class="btn big">{t.saveName}</button>
+			</form>
+			{#if form && 'nameSaved' in form}
+				<p class="hint" role="status">{t.nameSaved}</p>
+			{/if}
+		</section>
 
 		<section class="passkeys" aria-labelledby="passkeys-heading">
 			<h2 id="passkeys-heading">{t.passkeysHeading}</h2>
@@ -118,6 +146,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/if}
 		</section>
 
+		<section class="part" aria-labelledby="data-heading">
+			<h2 id="data-heading">{t.dataHeading}</h2>
+			<p class="hint">{t.dataLead}</p>
+			<a class="btn big" data-sveltekit-reload href={resolve(`/inloggen/export${langQuery}`)}>
+				{t.downloadData}
+			</a>
+		</section>
+
+		<section class="part" aria-labelledby="other-sessions-heading">
+			<h2 id="other-sessions-heading">{t.otherSessionsHeading}</h2>
+			<p class="hint">{t.otherSessionsLead}</p>
+			<form method="POST" action="{actionQuery}/signOutElsewhere">
+				<button type="submit" class="btn big">{t.signOutElsewhere}</button>
+			</form>
+			{#if form && 'signedOutElsewhere' in form}
+				<p class="hint" role="status">{t.signedOutElsewhere}</p>
+			{/if}
+		</section>
+
 		<form method="POST" action="/uitloggen{langQuery}">
 			<button type="submit" class="btn big">{t.signOut}</button>
 		</form>
@@ -130,7 +177,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{:else}
 		<h1>{t.heading}</h1>
 		<p class="lead">{t.lead}</p>
-		<form method="POST">
+		<form
+			method="POST"
+			action="{actionQuery}/requestLink{data.next ? `&next=${encodeURIComponent(data.next)}` : ''}"
+		>
 			<label for="email">{t.emailLabel}</label>
 			<input
 				id="email"

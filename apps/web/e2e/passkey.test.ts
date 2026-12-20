@@ -50,7 +50,7 @@ test('add a passkey after a link, then sign in with it', async ({ page, context 
 	await expect(page.getByRole('status')).toHaveText('Passkey added.');
 	await expect(page.getByText(/not used yet/)).toBeVisible();
 
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 	expect(await context.cookies()).toEqual([]);
 
@@ -64,7 +64,7 @@ test('add a passkey after a link, then sign in with it', async ({ page, context 
 	// Removing the passkey means it no longer signs anyone in.
 	await page.getByRole('button', { name: /^Remove passkey/ }).click();
 	await expect(page.getByText('You have no passkey yet.')).toBeVisible();
-	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
 	await expect(page.getByRole('alert')).toHaveText(/did not work/);
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
