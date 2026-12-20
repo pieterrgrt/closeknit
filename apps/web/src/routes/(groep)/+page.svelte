@@ -6,11 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
+	import { exportText } from '#lib/i18n/export.js';
 	import { groupText } from '#lib/i18n/groups.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(groupText[data.lang]);
+	const et = $derived(exportText[data.lang]);
 </script>
 
 <GroupScreen {data} title={t.navHome}>
@@ -71,6 +73,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				/>
 				<button type="submit" class="btn">{t.add}</button>
 			</form>
+			<a class="btn" data-sveltekit-reload href={resolve(`/(groep)/export${data.query}`)}>
+				{et.downloadGroup}
+			</a>
 		</section>
 	{/if}
 </GroupScreen>

@@ -9,6 +9,7 @@ export {
 	consumeLoginToken,
 	createLoginToken,
 	createSession,
+	deleteOtherSessions,
 	deleteSession,
 	generateToken,
 	getSessionUser,
@@ -57,6 +58,19 @@ export {
 	type Role,
 	type Subgroup
 } from './groups.ts';
+export {
+	exportAccount,
+	exportGroup,
+	type AccountComment,
+	type AccountExport,
+	type AccountGroup,
+	type AccountPasskey,
+	type AccountPost,
+	type AccountProfile,
+	type GroupComment,
+	type GroupExport,
+	type GroupPost
+} from './export.ts';
 export {
 	BOARD_PAGE,
 	createComment,
