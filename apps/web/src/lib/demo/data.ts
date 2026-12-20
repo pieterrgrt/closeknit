@@ -25,8 +25,8 @@ export interface Person {
 export const me: Person = { name: 'Jij', unit: '3e' };
 
 export const group = {
-	name: 'Marchlewski 63',
-	place: 'Berlin-Friedrichshain',
+	name: 'Ahorn 12',
+	place: 'Berlin-Wedding',
 	members: 48,
 	dateLine: 'Zaterdag 24 oktober'
 };

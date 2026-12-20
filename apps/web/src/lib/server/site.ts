@@ -3,7 +3,7 @@
 
 /**
  * Addresses: the site itself (`closeknit.eu`) and one subdomain per group
- * (`marchlewski63.closeknit.eu`). Signing in, creating a group and invitations
+ * (`ahorn12.closeknit.eu`). Signing in, creating a group and invitations
  * live on the site; everything inside a group lives on its subdomain.
  */
 
