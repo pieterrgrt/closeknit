@@ -42,6 +42,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					>{t.navInvite}</a
 				>
 			{/if}
+			<a href={resolve(`/(groep)/meldingen${data.query}`)} aria-current={here('/meldingen')}
+				>{t.navReports}</a
+			>
 		</nav>
 	{/snippet}
 	{@render children()}
