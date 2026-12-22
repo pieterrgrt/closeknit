@@ -8,7 +8,7 @@ import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals }) => {
 	const { scope, group } = requireGroup(locals);
 	const members = (await listMembers(getDb(), scope)).map((m) => ({
 		id: m.userId,
