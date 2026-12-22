@@ -30,9 +30,9 @@ export const privacyText: Record<
 				heading: 'Wat we opslaan',
 				text: [
 					'Je e-mailadres, om je een inloglink te sturen; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
-					'Passkeys die je toevoegt: de publieke sleutel, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een versleutelde afdruk (hash) van je sessie, met begin, einde en laatste gebruik.',
+					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
 					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Meldingen die je doet of die over jouw berichten gaan.',
-					'Om misbruik te beperken tellen we inlogaanvragen kort in het werkgeheugen van de server.'
+					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres kan daar blijven staan tot de app opnieuw start.'
 				]
 			},
 			{
@@ -44,7 +44,7 @@ export const privacyText: Record<
 			{
 				heading: 'Wie het ziet',
 				text: [
-					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat van een verdieping alleen de leden van die verdieping. Beheerders van een groep zien wie er lid is en behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
+					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat van een verdieping alleen de leden van die verdieping. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
 				]
 			},
 			{
@@ -56,10 +56,10 @@ export const privacyText: Record<
 			{
 				heading: 'Hoe lang',
 				text: [
-					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen, en de beheerder van je groep kan dat ook. Je account verwijderen kan nog niet in de app: mail ons.',
+					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan. Je account verwijderen kan nog niet in de app: mail ons.',
 					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie worden nog niet automatisch gewist.',
-					'Meldingen worden nog niet automatisch gewist; ze blijven bewaard zolang de groep bestaat.',
-					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn.'
+					'Meldingen worden nog niet automatisch gewist; ze blijven bewaard zolang de groep bestaat, of tot het account wordt verwijderd van wie de melding deed of over wie ze gaat.',
+					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
 				]
 			},
 			{
@@ -89,9 +89,9 @@ export const privacyText: Record<
 				heading: 'What we store',
 				text: [
 					'Your e-mail address, to send you a sign-in link; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
-					'Passkeys you add: the public key, the name of the kind of device and when you made and used it. For each sign-in a hash of your session, with its start, end and last use.',
+					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
 					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Reports you make or that concern your messages.',
-					'To limit abuse we count sign-in requests briefly in the server’s memory.'
+					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address can stay there until the app restarts.'
 				]
 			},
 			{
@@ -103,7 +103,7 @@ export const privacyText: Record<
 			{
 				heading: 'Who sees it',
 				text: [
-					'What you write in a group is seen only by the members of that group; a floor’s chat only by the members of that floor. A group’s admins see who is a member and handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
+					'What you write in a group is seen only by the members of that group; a floor’s chat only by the members of that floor. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
 				]
 			},
 			{
@@ -115,10 +115,10 @@ export const privacyText: Record<
 			{
 				heading: 'How long',
 				text: [
-					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself, and so can your group’s admin. Deleting your account is not yet possible in the app: e-mail us.',
+					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then. Deleting your account is not yet possible in the app: e-mail us.',
 					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; the record of an expired session is not yet deleted automatically.',
-					'Reports are not yet deleted automatically; they are kept as long as the group exists.',
-					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet.'
+					'Reports are not yet deleted automatically; they are kept as long as the group exists, or until the account of the person who made the report, or whom it concerns, is deleted.',
+					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
 				]
 			},
 			{
