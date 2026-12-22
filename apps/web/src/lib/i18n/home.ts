@@ -16,7 +16,8 @@ const nl = {
 	windows: 'Ramen van een voorbeeldhuis',
 	example: 'Voorbeeld',
 	house: 'Ahorn 12',
-	houseNote: 'Een verzonnen huis. Tik een raam aan.',
+	houseNote: 'Een verzonnen huis.',
+	tap: 'Tik een raam aan.',
 	/** In the order of the letters c, l, o, s, e, k, n, i, t. */
 	behind: [
 		{ title: 'Ladder te leen, 3 meter', note: 'Lena, vierde verdieping, op het prikbord' },
@@ -35,8 +36,11 @@ const nl = {
 		['Prikbord', 'Berichten voor het hele gebouw of voor één verdieping, met reacties.'],
 		['Chat', 'Eén voor het hele gebouw en één per verdieping.'],
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
-		['Melden', 'Leden melden een bericht, beheerders beslissen en geven een reden.'],
-		['Downloaden', 'Je eigen gegevens en berichten als bestand.']
+		[
+			'Melden',
+			'Leden melden een bericht of reactie op het prikbord, beheerders beslissen en geven een reden.'
+		],
+		['Downloaden', 'Je eigen gegevens en je berichten op het prikbord, als bestand.']
 	],
 	laterHeading: 'Wat er nog niet is',
 	later: 'Een agenda, een uitleenhoek en peilingen. In het voorbeeld zijn ze al te zien.',
@@ -55,7 +59,8 @@ const en: typeof nl = {
 	windows: 'Windows of an example house',
 	example: 'Example',
 	house: 'Ahorn 12',
-	houseNote: 'A made-up house. Tap a window.',
+	houseNote: 'A made-up house.',
+	tap: 'Tap a window.',
 	behind: [
 		{ title: 'Ladder to borrow, 3 metres', note: 'Lena, fourth floor, on the notice board' },
 		{ title: 'Who has a drill?', note: 'Jonas, second floor, on the notice board' },
@@ -73,8 +78,11 @@ const en: typeof nl = {
 		['Notice board', 'Messages for the whole building or for one floor, with replies.'],
 		['Chat', 'One for the whole building and one for each floor.'],
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
-		['Reporting', 'Members report a message, admins decide and give a reason.'],
-		['Downloading', 'Your own details and messages as a file.']
+		[
+			'Reporting',
+			'Members report a message or reply on the notice board, admins decide and give a reason.'
+		],
+		['Downloading', 'Your own details and your messages on the notice board, as a file.']
 	],
 	laterHeading: 'What is not there yet',
 	later: 'A calendar, a lending corner and polls. The example already shows them.',

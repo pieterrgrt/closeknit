@@ -47,7 +47,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<p class="tag">{t.example}</p>
 		<div aria-live="polite">
 			<p class="title">{shown.title}</p>
-			<p class="note">{shown.note}</p>
+			<p class="note">
+				{shown.note}
+				{#if open === null}<span class="tap">{t.tap}</span>{/if}
+			</p>
 		</div>
 		<noscript>
 			<ul>
@@ -212,6 +215,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		.note {
 			font-size: var(--text-l);
+		}
+	}
+
+	/* Nothing to press without JavaScript; the texts are listed instead. */
+	@media (scripting: none) {
+		.tap {
+			display: none;
+		}
+
+		button {
+			pointer-events: none;
 		}
 	}
 
