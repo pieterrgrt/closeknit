@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Privacy statement at `/privacy` and legal notice (§ 5 DDG, DSA art. 11 and 12) at `/impressum`, in Dutch and English, linked from the footer and the sign-in form. The German notice is the binding one.
 - Home page at `/` in Dutch and English, instead of opening the demo: the front of a house with nine windows and a letter of closeknit in each. A window shows an example of what neighbours write; below it stand what works, what is not there yet, the demo and the source code. All text is also there without JavaScript.
 - New look for every page, light and dark: flat colours, windows in thin frames, Archivo (self-hosted) instead of Instrument Sans, a new mark, favicons and share image. Described in `docs/brand.md`.
 - Chat (M3, second step): at `/chat` one conversation for the whole group and one for each floor you are on; a floor's chat is closed to everyone else, owners included, and goes with the floor. Messages come in pages of fifty, oldest first, and the open chat checks for new ones every fifteen seconds. Authors delete their own messages, owners and admins any in a chat they can read. Table `messages`, with the same rules in the database; nothing can be edited. At most 120 chat messages per person per quarter of an hour.

@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 	import type { Lang } from '#lib/i18n/login.js';
 
@@ -17,6 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 		<a href={REPO}>{lang === 'nl' ? 'Broncode' : 'Source code'}</a>
 	</p>
+	<nav aria-label={lang === 'nl' ? 'Juridisch' : 'Legal'}>
+		<a href={resolve(`/privacy?lang=${lang}`)}>Privacy</a>
+		<a href={resolve(`/impressum?lang=${lang}`)}>Impressum</a>
+	</nav>
 </footer>
 
 <style>
@@ -35,11 +40,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		color: var(--muted);
 	}
 
+	nav {
+		display: flex;
+		gap: 16px;
+		font-size: var(--text-s);
+	}
+
 	a {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--tap);
 		margin-left: 4px;
+	}
+
+	nav a {
+		margin-left: 0;
 	}
 
 	@media print {

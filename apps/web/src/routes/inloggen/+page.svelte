@@ -198,6 +198,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/if}
 			<button type="submit" class="btn btn-primary big">{t.send}</button>
 		</form>
+		<p class="hint">
+			{t.privacyNote}
+			<a href={resolve(`/privacy?lang=${data.lang}`)}>{t.privacyLink}</a>
+		</p>
 		{#if canPasskey}
 			<p class="or">{t.passkeyOr}</p>
 			<button type="button" class="btn big" disabled={busy} onclick={signInWithPasskey}
