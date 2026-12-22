@@ -11,7 +11,7 @@ import { writesPerUser } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const { scope } = requireGroup(locals, url);
+	const { scope } = requireGroup(locals);
 	const floors = (await listSubgroups(getDb(), scope)).map(({ id, name }) => ({ id, name }));
 	// A floor that is gone shows the whole board.
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	post: async ({ request, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const data = await request.formData();
 		const title = cleanLine(data.get('title'), LIMITS.postTitle);
 		const body = cleanText(data.get('body'), LIMITS.postBody);

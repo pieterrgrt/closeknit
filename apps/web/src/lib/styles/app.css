@@ -3,70 +3,87 @@ SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 */
 
-/* Design tokens. Light is the default; dark follows the system unless the viewer
-   picked a theme (data-theme on <html>). Each group picks an accent (data-accent). */
+/* Design tokens, explained in docs/brand.md. A page is a facade: one flat wall
+   (--paper), window panes (--surface) in 2px frames (--line), square corners, no
+   shadows. Light is the default; dark follows the system unless the viewer picked
+   a theme (data-theme on <html>). Each group picks an accent (data-accent). */
 
 :root {
-	--paper: #f5f2ec;
-	--surface: #fffdf9;
-	--ink: #1e2320;
-	--body: #3a403c;
-	--muted: #5a615c;
-	--rule: #e2dcd2;
-	--field: #cfc8bc;
-	--accent-base: #2f6b55;
+	--paper: #e4e5d9;
+	--surface: #f7f7f1;
+	--ink: #14213d;
+	--body: #2b3650;
+	--muted: #4c566b;
+	--rule: #a9ad9f;
+
+	/* The five flat colours, all at least 4.5:1 on paper and under white. */
+	--groen: #2d6b50;
+	--blauw: #1f4a86;
+	--rood: #b8251a;
+	--pruim: #76508c;
+	--oker: #8f520a;
+
+	--accent-base: var(--groen);
 	--accent: var(--accent-base);
 	--on-accent: #ffffff;
-	--soft: color-mix(in srgb, var(--accent-base) 14%, var(--surface));
-	--focus: color-mix(in srgb, var(--accent-base) 35%, transparent);
+	--soft: color-mix(in srgb, var(--accent-base) 16%, var(--surface));
+	--alert: var(--rood);
 
-	--font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--radius: 12px;
+	--line: 2px solid var(--ink);
+	--hairline: 1px solid var(--rule);
+
+	--font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--text-s: 0.875rem;
+	--text-m: 1rem;
+	--text-l: 1.125rem;
+	--text-xl: 1.375rem;
+	--text-title: clamp(2.125rem, 1.7rem + 1.9vw, 3rem);
+	--bold: 700;
+
+	--tap: 44px;
 	color-scheme: light;
 }
 
 :root[data-accent='blauw'] {
-	--accent-base: #2d5b8a;
+	--accent-base: var(--blauw);
 }
 :root[data-accent='baksteen'] {
-	--accent-base: #a54a28;
+	--accent-base: var(--rood);
 }
 :root[data-accent='pruim'] {
-	--accent-base: #6b4778;
+	--accent-base: var(--pruim);
 }
 :root[data-accent='oker'] {
-	--accent-base: #8a5f0e;
+	--accent-base: var(--oker);
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--paper: #141816;
-		--surface: #1d2220;
-		--ink: #ece7df;
-		--body: #d3cec6;
-		--muted: #a3a9a4;
-		--rule: #2e3532;
-		--field: #3b433f;
-		--accent: color-mix(in oklab, var(--accent-base) 60%, white);
-		--on-accent: #141816;
-		--soft: color-mix(in srgb, var(--accent-base) 28%, var(--surface));
-		--focus: color-mix(in oklab, var(--accent-base) 55%, transparent);
+		--paper: #10192f;
+		--surface: #1c2743;
+		--ink: #eceddf;
+		--body: #d5d7cd;
+		--muted: #a9b0bd;
+		--rule: #46536f;
+		--accent: color-mix(in oklab, var(--accent-base) 50%, white);
+		--on-accent: #10192f;
+		--soft: color-mix(in srgb, var(--accent-base) 34%, var(--surface));
+		--alert: #f29a8c;
 		color-scheme: dark;
 	}
 }
 
 :root[data-theme='dark'] {
-	--paper: #141816;
-	--surface: #1d2220;
-	--ink: #ece7df;
-	--body: #d3cec6;
-	--muted: #a3a9a4;
-	--rule: #2e3532;
-	--field: #3b433f;
-	--accent: color-mix(in oklab, var(--accent-base) 60%, white);
-	--on-accent: #141816;
-	--soft: color-mix(in srgb, var(--accent-base) 28%, var(--surface));
-	--focus: color-mix(in oklab, var(--accent-base) 55%, transparent);
+	--paper: #10192f;
+	--surface: #1c2743;
+	--ink: #eceddf;
+	--body: #d5d7cd;
+	--muted: #a9b0bd;
+	--rule: #46536f;
+	--accent: color-mix(in oklab, var(--accent-base) 50%, white);
+	--on-accent: #10192f;
+	--soft: color-mix(in srgb, var(--accent-base) 34%, var(--surface));
+	--alert: #f29a8c;
 	color-scheme: dark;
 }
 
@@ -79,6 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
+	accent-color: var(--accent);
 }
 
 body {
@@ -86,9 +104,16 @@ body {
 	background: var(--paper);
 	color: var(--ink);
 	font-family: var(--font);
-	font-size: 1rem;
+	font-size: var(--text-m);
 	line-height: 1.5;
+	/* Archivo kerns the space after k and r almost away. */
+	word-spacing: 0.06em;
 	-webkit-font-smoothing: antialiased;
+}
+
+::selection {
+	background: var(--ink);
+	color: var(--paper);
 }
 
 h1,
@@ -96,6 +121,30 @@ h2,
 h3,
 p {
 	margin: 0;
+}
+
+h1,
+h2,
+h3 {
+	font-weight: var(--bold);
+	line-height: 1.2;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+
+h1 {
+	font-size: var(--text-title);
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+h2 {
+	font-size: var(--text-xl);
+	letter-spacing: -0.005em;
+}
+
+h3 {
+	font-size: var(--text-l);
 }
 
 a {
@@ -111,8 +160,14 @@ select {
 	color: inherit;
 }
 
+a,
+button,
+label {
+	touch-action: manipulation;
+}
+
 :focus-visible {
-	outline: 3px solid var(--focus);
+	outline: 3px solid var(--accent);
 	outline-offset: 2px;
 }
 
@@ -131,11 +186,10 @@ select {
 /* Shared building blocks */
 
 .btn {
-	min-height: 44px;
+	min-height: var(--tap);
 	padding: 0 18px;
-	border-radius: 999px;
-	border: 1.5px solid var(--ink);
-	background: transparent;
+	border: var(--line);
+	background: var(--surface);
 	color: var(--ink);
 	font-weight: 600;
 	cursor: pointer;
@@ -143,44 +197,65 @@ select {
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
+	text-align: center;
 	text-decoration: none;
 }
 
 .btn-primary {
-	border-color: var(--accent);
 	background: var(--accent);
 	color: var(--on-accent);
 }
 
 .btn-small {
-	min-height: 38px;
 	padding: 0 14px;
 	font-size: 0.9375rem;
 }
 
-.chip {
-	min-height: 36px;
-	padding: 0 14px;
-	border-radius: 999px;
-	border: 1px solid var(--field);
+/* Only with a mouse: on a phone the hover stays behind after a tap. */
+@media (hover: hover) {
+	.btn:hover:not(:disabled) {
+		background: var(--ink);
+		color: var(--paper);
+	}
+}
+
+.btn:disabled {
+	border-color: var(--muted);
 	background: transparent;
-	color: var(--body);
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+/* A choice in a row of choices, such as a floor. */
+.chip {
+	min-height: var(--tap);
+	max-width: 100%;
+	padding: 0 14px;
+	display: inline-flex;
+	align-items: center;
+	border: var(--line);
+	background: transparent;
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
 	cursor: pointer;
 }
 
-.chip[aria-pressed='true'] {
-	border-color: var(--ink);
+.chip:hover {
+	background: var(--surface);
+}
+
+.chip:is([aria-pressed='true'], [aria-current]) {
 	background: var(--ink);
 	color: var(--paper);
 }
 
 .tag {
 	display: inline-block;
-	padding: 3px 12px;
-	border-radius: 999px;
-	border: 1px solid var(--rule);
+	padding: 1px 8px;
+	border: 1px solid currentColor;
 	color: var(--body);
-	font-size: 0.875rem;
+	font-size: var(--text-s);
 	white-space: nowrap;
 }
 
@@ -188,25 +263,41 @@ select {
 	width: 100%;
 	min-height: 48px;
 	padding: 10px 14px;
-	border: 1.5px solid var(--field);
-	border-radius: 12px;
+	border: var(--line);
+	border-radius: 0;
 	background: var(--surface);
 	color: var(--ink);
 }
 
 .field::placeholder {
 	color: var(--muted);
+	opacity: 1;
 }
 
-.eyebrow {
-	font-size: 0.8125rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+.field[aria-invalid='true'] {
+	border-color: var(--alert);
+}
+
+textarea.field {
+	resize: vertical;
+}
+
+/* A button that reads as a link. */
+.link {
+	min-height: var(--tap);
+	padding: 0;
+	border: 0;
+	background: none;
 	color: var(--muted);
+	font-size: var(--text-s);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
 }
 
+.eyebrow,
 .meta {
-	font-size: 0.875rem;
+	font-size: var(--text-s);
 	color: var(--muted);
 }
 

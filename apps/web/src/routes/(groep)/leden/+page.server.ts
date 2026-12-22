@@ -9,7 +9,7 @@ import { langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const { scope, group } = requireGroup(locals, url);
+	const { scope, group } = requireGroup(locals);
 	const members = (await listMembers(getDb(), scope)).map((m) => ({
 		id: m.userId,
 		name: m.displayName,
@@ -35,7 +35,7 @@ async function change(
 	{ request, locals, url }: RequestEvent,
 	run: (scope: GroupScope, memberId: string) => Promise<boolean>
 ) {
-	const { scope } = requireGroup(locals, url);
+	const { scope } = requireGroup(locals);
 	const id = parseId((await request.formData()).get('id'));
 	if (!id || !(await run(scope, id))) return fail(400, { error: 'notAllowed' as const });
 	redirect(303, `/leden${langQuery(url)}`);
@@ -46,8 +46,8 @@ export const actions: Actions = {
 	remove: (event) =>
 		// Leaving has its own button and its own warning.
 		change(event, async (scope, id) => id !== scope.userId && removeMember(getDb(), scope, id)),
-	leave: async ({ locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+	leave: async ({ locals }) => {
+		const { scope } = requireGroup(locals);
 		if (!(await removeMember(getDb(), scope, scope.userId))) {
 			return fail(400, { error: 'notAllowed' as const });
 		}

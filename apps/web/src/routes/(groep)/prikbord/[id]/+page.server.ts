@@ -24,8 +24,8 @@ function postId(params: { id: string }): string {
 	return parseId(params.id) ?? error(404);
 }
 
-export const load: PageServerLoad = async ({ params, locals, url }) => {
-	const { scope, isAdmin } = requireGroup(locals, url);
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const { scope, isAdmin } = requireGroup(locals);
 	const found = await getPost(getDb(), scope, postId(params));
 	if (!found) error(404);
 	// What the policies allow, so no button leads nowhere.
@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 // Who may pin and delete is checked in the database: the policies on `posts` and `comments`.
 export const actions: Actions = {
 	comment: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const id = postId(params);
 		const typed = String((await request.formData()).get('body') ?? '');
 		const body = cleanText(typed, LIMITS.comment);
@@ -56,7 +56,7 @@ export const actions: Actions = {
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
 	pin: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const id = postId(params);
 		const pinned = (await request.formData()).get('pinned') === 'true';
 		if (!(await setPinned(getDb(), scope, id, pinned))) {
@@ -65,7 +65,7 @@ export const actions: Actions = {
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
 	removeComment: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const id = postId(params);
 		const commentId = parseId((await request.formData()).get('id'));
 		if (!commentId || !(await deleteComment(getDb(), scope, id, commentId))) {
@@ -73,8 +73,8 @@ export const actions: Actions = {
 		}
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
-	report: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+	report: async ({ request, params, locals }) => {
+		const { scope } = requireGroup(locals);
 		const id = postId(params);
 		const form = await request.formData();
 		const raw = form.get('comment');
@@ -107,7 +107,7 @@ export const actions: Actions = {
 		return { reported: target };
 	},
 	remove: async ({ params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		if (!(await deletePost(getDb(), scope, postId(params)))) {
 			return fail(400, { error: 'notAllowed' as const });
 		}

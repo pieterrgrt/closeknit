@@ -2,15 +2,19 @@
 SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
+<!-- The home page of a group: how many members, your floor, and managing the floors. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { exportText } from '#lib/i18n/export.js';
 	import { groupText } from '#lib/i18n/groups.js';
-	import type { PageProps } from './$types';
+	import type { PageProps } from '../../routes/$types';
 
-	let { data, form }: PageProps = $props();
+	let {
+		data,
+		form
+	}: { data: Extract<PageProps['data'], { home: false }>; form: PageProps['form'] } = $props();
 	const t = $derived(groupText[data.lang]);
 	const et = $derived(exportText[data.lang]);
 </script>

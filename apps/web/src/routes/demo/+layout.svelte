@@ -27,6 +27,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			// Storage can be unavailable (private mode); the defaults are fine.
 		}
 		loaded = true;
+
+		// The accent and theme belong to the example, not to the rest of the site.
+		return () => {
+			document.documentElement.dataset.accent = 'groen';
+			delete document.documentElement.dataset.theme;
+		};
 	});
 
 	$effect(() => {

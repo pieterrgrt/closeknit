@@ -12,25 +12,38 @@ import {
 } from '@closeknit/db';
 import { LIMITS, cleanLine, parseId } from '#lib/group-input.js';
 import { getDb } from '#lib/server/db.js';
-import { langQuery, requireGroup } from '#lib/server/group.js';
+import { groupFrame, langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
 
-// On the site itself this is the home page, which opens the demo until there is
-// a landing page; requireGroup() takes care of that.
+// `/` is the home page of the site, and on a subdomain that of the group.
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const { scope } = requireGroup(locals, url);
+	if (!locals.group) {
+		return {
+			home: true as const,
+			lang: locals.lang,
+			query: langQuery(url),
+			signedIn: locals.userId !== null
+		};
+	}
+	const { scope } = requireGroup(locals);
 	const [members, floors] = await Promise.all([
 		listMembers(getDb(), scope),
 		listSubgroups(getDb(), scope)
 	]);
 	const active = members.filter((m) => m.status === 'active').length;
-	return { floors, memberCount: active, pendingCount: members.length - active };
+	return {
+		home: false as const,
+		...groupFrame(locals, url),
+		floors,
+		memberCount: active,
+		pendingCount: members.length - active
+	};
 };
 
 // Roles are checked in the database: the policies on `subgroups`.
 export const actions: Actions = {
 	floor: async ({ request, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const value = (await request.formData()).get('floor');
 		const floors = await listSubgroups(getDb(), scope);
 		const id = parseId(value);
@@ -39,7 +52,7 @@ export const actions: Actions = {
 		redirect(303, `/${langQuery(url)}`);
 	},
 	addFloor: async ({ request, locals, url }) => {
-		const { scope, isAdmin } = requireGroup(locals, url);
+		const { scope, isAdmin } = requireGroup(locals);
 		if (!isAdmin) return fail(403, { error: 'notAllowed' as const });
 		const name = cleanLine((await request.formData()).get('name'), LIMITS.floor);
 		if (!name) return fail(400, { error: 'floor' as const });
@@ -55,7 +68,7 @@ export const actions: Actions = {
 		redirect(303, `/${langQuery(url)}`);
 	},
 	removeFloor: async ({ request, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const id = parseId((await request.formData()).get('id'));
 		if (!id || !(await deleteSubgroup(getDb(), scope, id))) {
 			return fail(400, { error: 'notAllowed' as const });

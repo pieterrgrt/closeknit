@@ -39,13 +39,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 6px;
 		padding-bottom: 14px;
 		margin-bottom: 4px;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	h1 {
-		font-size: 2.25rem;
-		line-height: 1.05;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		border-bottom: var(--line);
 	}
 </style>

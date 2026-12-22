@@ -32,7 +32,7 @@ async function channel(
 }
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
-	const { scope, isAdmin } = requireGroup(locals, url);
+	const { scope, isAdmin } = requireGroup(locals);
 	const { subgroupId, name } = await channel(scope, params.kanaal);
 	const before = parseId(url.searchParams.get('before'));
 	const chat = await listMessages(getDb(), scope, subgroupId, before);
@@ -53,7 +53,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 // Who may write and delete is checked in the database: the policies on `messages`.
 export const actions: Actions = {
 	send: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const { subgroupId } = await channel(scope, params.kanaal);
 		const typed = String((await request.formData()).get('body') ?? '');
 		const body = cleanText(typed, LIMITS.chatMessage);
@@ -71,7 +71,7 @@ export const actions: Actions = {
 		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
 	},
 	remove: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const { subgroupId } = await channel(scope, params.kanaal);
 		const id = parseId((await request.formData()).get('id'));
 		if (!id || !(await deleteMessage(getDb(), scope, subgroupId, id))) {

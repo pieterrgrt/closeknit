@@ -90,14 +90,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 10px;
 		padding-bottom: 14px;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	h1 {
-		font-size: 2.25rem;
-		line-height: 1.05;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		border-bottom: var(--line);
 	}
 
 	.filters {
@@ -117,15 +110,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: 12px 14px;
 		padding: 16px 0;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 	}
 
 	.icon {
 		width: 56px;
 		height: 56px;
-		border-radius: 10px;
+		border: var(--line);
 		background: var(--soft);
-		color: var(--accent);
+		color: var(--ink);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -138,8 +131,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	h2 {
-		font-size: 1.125rem;
-		font-weight: 650;
+		font-size: var(--text-l);
+		font-weight: var(--bold);
 	}
 
 	.note {

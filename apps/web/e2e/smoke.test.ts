@@ -3,12 +3,6 @@
 
 import { expect, test } from '@playwright/test';
 
-test('the home page opens the demo', async ({ page }) => {
-	await page.goto('/');
-	await expect(page).toHaveURL(/\/demo$/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ahorn 12');
-});
-
 test('the health check reaches the database', async ({ request }) => {
 	const response = await request.get('/healthz');
 	expect(response.status()).toBe(200);
@@ -29,7 +23,8 @@ test('the icons are served', async ({ request }) => {
 	for (const [path, type] of [
 		['/favicon.ico', 'image/'],
 		['/favicon.svg', 'image/svg+xml'],
-		['/apple-touch-icon.png', 'image/png']
+		['/apple-touch-icon.png', 'image/png'],
+		['/og.png', 'image/png']
 	]) {
 		const response = await request.get(path);
 		expect(response.status(), path).toBe(200);

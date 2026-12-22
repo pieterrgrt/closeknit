@@ -132,7 +132,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		width: 100%;
 		max-width: 280px;
 		align-self: center;
-		border-radius: 8px;
 	}
 
 	.buttons {
@@ -167,7 +166,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		.poster-name {
 			font-size: 2rem;
-			font-weight: 650;
+			font-weight: var(--bold);
 		}
 
 		.qr {
@@ -175,7 +174,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		}
 
 		.link-text {
-			font-size: 0.875rem;
+			font-size: var(--text-s);
 			overflow-wrap: anywhere;
 		}
 	}

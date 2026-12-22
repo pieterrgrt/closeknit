@@ -103,13 +103,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if data.floors.length}
 		<nav class="filters" aria-label={t.filter}>
 			<a
-				class="filter"
+				class="chip"
 				href={resolve(`/(groep)/prikbord${board('')}`)}
 				aria-current={data.floor ? undefined : 'true'}>{t.all}</a
 			>
 			{#each data.floors as floor (floor.id)}
 				<a
-					class="filter"
+					class="chip"
 					href={resolve(`/(groep)/prikbord${board(`floor=${floor.id}`)}`)}
 					aria-current={data.floor === floor.id ? 'true' : undefined}>{floor.name}</a
 				>
@@ -145,33 +145,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		margin-bottom: 8px;
 	}
 
-	textarea.field {
-		resize: vertical;
-	}
-
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-	}
-
-	.filter {
-		min-height: 44px;
-		max-width: 100%;
-		padding: 0 14px;
-		display: inline-flex;
-		align-items: center;
-		border-radius: 999px;
-		border: 1px solid var(--field);
-		color: var(--body);
-		text-decoration: none;
-		overflow-wrap: anywhere;
-	}
-
-	.filter[aria-current] {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
 	}
 
 	.posts {
@@ -188,13 +165,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 8px;
 		padding-bottom: 12px;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 	}
 
 	.post.pinned {
 		padding: 16px 18px 8px;
-		border: 0;
-		border-radius: var(--radius);
+		border: var(--line);
 		background: var(--soft);
 	}
 
@@ -202,7 +178,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		color: var(--body);
 	}
 
@@ -228,7 +204,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.replies {
 		align-self: flex-start;
-		min-height: 44px;
+		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;

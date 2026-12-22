@@ -2,18 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Generates the site icons in static/ from the Closeknit mark: favicon.svg,
- * favicon.ico (16, 32, 48), apple-touch-icon.png (180) and icon-192/512.png.
- * Run after changing the mark: `node scripts/icons.mjs` (uses Playwright's Chromium).
+ * Generates the images in static/ from the letters in src/lib/brand: favicon.svg,
+ * favicon.ico (16, 32, 48), apple-touch-icon.png (180), icon-192/512.png and the
+ * share image og.png (1200 x 630).
+ * Run after changing the brand: `node scripts/icons.mjs` (uses Playwright's Chromium).
  */
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { letters } from '../src/lib/brand/letters.ts';
 
-const MARK =
-	'M410 245 C470 140 560 25 660 25 C760 25 815 180 810 380 C805 620 680 935 490 935 C370 935 315 800 300 680 C285 560 280 480 260 400 C240 320 215 295 185 295 C120 295 25 430 25 580 C25 670 45 690 70 690 C120 690 200 590 255 470 C290 395 320 330 320 235';
-const GREEN = '#2f6b55';
+// The light theme of src/lib/styles/app.css.
+const PAPER = '#e4e5d9';
+const PANE = '#f7f7f1';
+const INK = '#14213d';
+const GREEN = '#2d6b50';
+const BLUE = '#1f4a86';
+const RED = '#b8251a';
+const OCHRE = '#8f520a';
 const HEADER = `<!--
 SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
@@ -21,18 +28,42 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `;
 
 /**
- * White mark on a green tile. The mark is drawn in a 1000-unit square; small
- * icons get a thicker stroke so the loop stays readable.
- * @param {{ rounded: boolean, stroke: number }} o
+ * One window of the facade: the c on a green pane. Small icons get a heavier
+ * letter so it stays readable.
+ * @param {{ frame: number, stroke: number }} o
  */
-function tile({ rounded, stroke }) {
-	const r = rounded ? 220 : 0;
+function tile({ frame, stroke }) {
+	const { d, width } = letters[0];
 	return (
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">` +
-		`<rect width="1000" height="1000" rx="${r}" fill="${GREEN}"/>` +
-		`<g transform="translate(205 160) scale(0.7)">` +
-		`<path d="${MARK}" fill="none" stroke="#fff" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>` +
-		`</g></svg>`
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+		`<rect width="100" height="100" fill="${INK}"/>` +
+		`<rect x="${frame}" y="${frame}" width="${100 - 2 * frame}" height="${100 - 2 * frame}" fill="${GREEN}"/>` +
+		`<path d="${d}" transform="translate(${50 - (width * 1.25) / 2} 82) scale(1.25)" fill="#fff" stroke="#fff" stroke-width="${stroke}" stroke-linejoin="round"/>` +
+		`</svg>`
+	);
+}
+
+/** The facade with all nine letters on one floor, some panes in a flat colour. */
+function shareImage() {
+	const [w, h, gap] = [96, 124, 16];
+	const left = (1200 - 9 * w - 8 * gap) / 2;
+	const panes = { l: BLUE, s: GREEN, k: RED, i: OCHRE };
+	const windows = letters.map(({ char, d, width }, i) => {
+		const ink = panes[char] ? '#fff' : INK;
+		return (
+			`<g transform="translate(${left + i * (w + gap)} 240)">` +
+			`<rect width="${w}" height="${h}" fill="${panes[char] ?? PANE}" stroke="${INK}" stroke-width="4"/>` +
+			`<path d="${d}" transform="translate(${(w - width) / 2} 94)" fill="${ink}" stroke="${ink}" stroke-width="${char === 'o' ? 2 : 0}"/></g>`
+		);
+	});
+	return (
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">` +
+		`<rect width="1200" height="630" fill="${PAPER}"/>` +
+		`<rect y="470" width="1200" height="160" fill="${PANE}"/>` +
+		`<g fill="none" stroke="${INK}" stroke-width="4"><path d="M0 470H1200M${left - 44} 470V160M${1200 - left + 44} 470V160"/>` +
+		`<rect x="${left - 64}" y="134" width="${1200 - 2 * left + 128}" height="26"/></g>` +
+		windows.join('') +
+		`</svg>`
 	);
 }
 
@@ -43,11 +74,11 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage();
 
-/** @param {string} svg @param {number} size */
-async function png(svg, size) {
-	await page.setViewportSize({ width: size, height: size });
+/** @param {string} svg @param {number} size @param {number} [height] */
+async function png(svg, size, height = size) {
+	await page.setViewportSize({ width: size, height });
 	await page.setContent(
-		`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`
+		`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${height}px}</style>${svg}`
 	);
 	return page.screenshot({ omitBackground: true });
 }
@@ -74,21 +105,25 @@ function ico(images) {
 	return Buffer.concat([header, ...images.map((i) => i.data)]);
 }
 
-writeFileSync(out('favicon.svg'), HEADER + tile({ rounded: true, stroke: 120 }) + '\n');
+writeFileSync(out('favicon.svg'), HEADER + tile({ frame: 7, stroke: 3 }) + '\n');
 
 const small = [];
 for (const size of [16, 32, 48]) {
 	small.push({
 		size,
-		data: await png(tile({ rounded: true, stroke: size <= 16 ? 170 : 140 }), size)
+		data: await png(
+			tile(size <= 16 ? { frame: 6.25, stroke: 5 } : { frame: 6.25, stroke: 3 }),
+			size
+		)
 	});
 }
 writeFileSync(out('favicon.ico'), ico(small));
 
-// iOS rounds the corners itself and wants no transparency.
-writeFileSync(out('apple-touch-icon.png'), await png(tile({ rounded: false, stroke: 90 }), 180));
-writeFileSync(out('icon-192.png'), await png(tile({ rounded: true, stroke: 100 }), 192));
-writeFileSync(out('icon-512.png'), await png(tile({ rounded: true, stroke: 90 }), 512));
+// iOS rounds the corners itself, which would cut the frame.
+writeFileSync(out('apple-touch-icon.png'), await png(tile({ frame: 0, stroke: 1.5 }), 180));
+writeFileSync(out('icon-192.png'), await png(tile({ frame: 6, stroke: 1.5 }), 192));
+writeFileSync(out('icon-512.png'), await png(tile({ frame: 6, stroke: 1.5 }), 512));
+writeFileSync(out('og.png'), await png(shareImage(), 1200, 630));
 
 await browser.close();
-console.log('Icons written to static/.');
+console.log('Images written to static/.');

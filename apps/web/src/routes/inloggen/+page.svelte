@@ -107,11 +107,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/if}
 		</section>
 
-		<section class="passkeys" aria-labelledby="passkeys-heading">
+		<section class="part" aria-labelledby="passkeys-heading">
 			<h2 id="passkeys-heading">{t.passkeysHeading}</h2>
 			<p>{t.passkeysLead}</p>
 			{#if data.passkeys.length}
-				<ul>
+				<ul class="rows">
 					{#each data.passkeys as passkey (passkey.id)}
 						<li>
 							<div>
@@ -211,50 +211,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </AuthScreen>
 
 <style>
-	.passkeys {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-
-	h2 {
-		font-size: 1.25rem;
-		font-weight: 650;
-	}
-
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-
-	li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 14px;
-		border-radius: 12px;
-		background: var(--surface);
-	}
-
 	li div {
+		flex: 1;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 		min-width: 0;
-	}
-
-	.meta {
-		color: var(--muted);
-		font-size: 0.875rem;
-	}
-
-	li .btn-small {
-		min-height: 44px;
 	}
 
 	.or {

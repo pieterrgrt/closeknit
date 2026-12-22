@@ -34,7 +34,9 @@ export async function enterGroup(event: RequestEvent): Promise<void> {
 		redirect(303, `${root.origin}${path}`, { external: [root.origin] });
 	};
 
-	if (!route.id.startsWith('/(groep)')) return leave(`${url.pathname}${url.search}`, 404);
+	// `/` is the home page of the site and of a group; the rest of a group is in (groep).
+	if (route.id !== '/' && !route.id.startsWith('/(groep)'))
+		return leave(`${url.pathname}${url.search}`, 404);
 	if (!locals.userId)
 		return leave(`/inloggen?next=/groepen${langQuery(url).replace('?', '&')}`, 401);
 	const groupId = await resolveGroupSlug(getDb(), label);
@@ -49,16 +51,28 @@ export interface GroupAccess {
 	isAdmin: boolean;
 }
 
-/** The group of this request. On the site itself, `/` opens the demo and other group pages do not exist. */
-export function requireGroup(locals: App.Locals, url: URL): GroupAccess {
-	if (!locals.group || !locals.userId) {
-		if (url.pathname === '/') redirect(307, '/demo');
-		error(404);
-	}
+/** The group of this request. On the site itself, the pages of a group do not exist. */
+export function requireGroup(locals: App.Locals): GroupAccess {
+	if (!locals.group || !locals.userId) error(404);
 	return {
 		group: locals.group,
 		scope: { groupId: locals.group.id, userId: locals.userId },
 		isAdmin: locals.group.role !== 'member'
+	};
+}
+
+/** What the frame of every page in a group needs; see GroupScreen. */
+export function groupFrame(locals: App.Locals, url: URL) {
+	const { group, isAdmin } = requireGroup(locals);
+	const query = langQuery(url);
+	return {
+		lang: locals.lang,
+		query,
+		/** For `action`: keeps `?lang=` in front of the name of the action. */
+		actionQuery: query ? (`${query}&` as const) : ('?' as const),
+		groupName: group.name,
+		isAdmin,
+		groupsUrl: `${siteRoot(url, ORIGIN).origin}/groepen${query}`
 	};
 }
 
