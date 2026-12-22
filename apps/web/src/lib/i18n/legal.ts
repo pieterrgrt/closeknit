@@ -1,0 +1,173 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * Privacy statement and legal notice. Every sentence about data describes what
+ * the code and the server actually do; change the text when they change.
+ */
+
+import type { Lang } from './login.js';
+
+export const CONTACT = 'pieter@regoort.me';
+
+export interface LegalSection {
+	heading: string;
+	text: string[];
+}
+
+export const privacyText: Record<
+	Lang,
+	{ title: string; sections: LegalSection[]; updated: string }
+> = {
+	nl: {
+		title: 'Privacy',
+		sections: [
+			{
+				heading: 'Wie is verantwoordelijk?',
+				text: [`Pieter Regoort, Marchlewskistraße 63, 10243 Berlijn, Duitsland, ${CONTACT}.`]
+			},
+			{
+				heading: 'Wat we opslaan',
+				text: [
+					'Je e-mailadres, om je een inloglink te sturen; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
+					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
+					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Meldingen die je doet of die over jouw berichten gaan.',
+					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres kan daar blijven staan tot de app opnieuw start.'
+				]
+			},
+			{
+				heading: 'Waarom',
+				text: [
+					'Om Closeknit te laten werken: je laten inloggen, je groep tonen en je berichten aan je buren laten zien (art. 6 lid 1 sub b AVG). Meldingen behandelen we omdat de Digital Services Act dat vraagt (art. 6 lid 1 sub c AVG; art. 16 en 17 DSA). Logboeken houden we om de dienst veilig te houden (art. 6 lid 1 sub f AVG).'
+				]
+			},
+			{
+				heading: 'Wie het ziet',
+				text: [
+					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat van een verdieping alleen de leden van die verdieping. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
+				]
+			},
+			{
+				heading: 'Waar het staat',
+				text: [
+					'Op een server van Contabo GmbH in Duitsland, die als verwerker voor ons werkt. De inlogmail versturen we met onze eigen mailserver op dezelfde server; van die mailserver staat een versleutelde back-up bij Hetzner Online GmbH, binnen de EU. We slaan je gegevens niet buiten de EU op. De inlogmail komt aan bij je eigen e-mailprovider.'
+				]
+			},
+			{
+				heading: 'Hoe lang',
+				text: [
+					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan. Je account verwijderen kan nog niet in de app: mail ons.',
+					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie worden nog niet automatisch gewist.',
+					'Meldingen worden nog niet automatisch gewist; ze blijven bewaard zolang de groep bestaat, of tot het account wordt verwijderd van wie de melding deed of over wie ze gaat.',
+					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
+				]
+			},
+			{
+				heading: 'Cookies',
+				text: [
+					'Eén cookie om je 30 dagen ingelogd te houden en, als je een passkey gebruikt, een tweede die na 5 minuten vervalt. Beide zijn nodig voor de dienst; daarvoor is geen toestemming nodig (§ 25 lid 2 nr. 2 TDDDG). Het voorbeeld onder /demo onthoudt je kleur en thema in je browser. Geen cookies van anderen, geen statistieken.'
+				]
+			},
+			{
+				heading: 'Je rechten',
+				text: [
+					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten en reacties downloaden. Voor de rest, zoals chat en meldingen, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
+					`Mail daarvoor naar ${CONTACT}. Je kunt ook een klacht indienen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit, of bij de toezichthouder in je eigen land.`
+				]
+			}
+		],
+		updated: 'Stand: 22 december 2026.'
+	},
+	en: {
+		title: 'Privacy',
+		sections: [
+			{
+				heading: 'Who is responsible?',
+				text: [`Pieter Regoort, Marchlewskistraße 63, 10243 Berlin, Germany, ${CONTACT}.`]
+			},
+			{
+				heading: 'What we store',
+				text: [
+					'Your e-mail address, to send you a sign-in link; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
+					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
+					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Reports you make or that concern your messages.',
+					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address can stay there until the app restarts.'
+				]
+			},
+			{
+				heading: 'Why',
+				text: [
+					'To make Closeknit work: to sign you in, show your group and show your messages to your neighbours (Art. 6(1)(b) GDPR). We handle reports because the Digital Services Act requires it (Art. 6(1)(c) GDPR; Art. 16 and 17 DSA). We keep logs to keep the service secure (Art. 6(1)(f) GDPR).'
+				]
+			},
+			{
+				heading: 'Who sees it',
+				text: [
+					'What you write in a group is seen only by the members of that group; a floor’s chat only by the members of that floor. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
+				]
+			},
+			{
+				heading: 'Where it is',
+				text: [
+					'On a server run by Contabo GmbH in Germany, which processes the data for us. We send the sign-in e-mail with our own mail server on the same machine; an encrypted backup of that mail server is kept at Hetzner Online GmbH, within the EU. We do not store your data outside the EU. The sign-in e-mail arrives at your own e-mail provider.'
+				]
+			},
+			{
+				heading: 'How long',
+				text: [
+					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then. Deleting your account is not yet possible in the app: e-mail us.',
+					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; the record of an expired session is not yet deleted automatically.',
+					'Reports are not yet deleted automatically; they are kept as long as the group exists, or until the account of the person who made the report, or whom it concerns, is deleted.',
+					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
+				]
+			},
+			{
+				heading: 'Cookies',
+				text: [
+					'One cookie to keep you signed in for 30 days and, if you use a passkey, a second one that expires after 5 minutes. Both are needed for the service, so no consent is required (§ 25(2) no. 2 TDDDG). The example under /demo remembers your colour and theme in your browser. No third-party cookies, no statistics.'
+				]
+			},
+			{
+				heading: 'Your rights',
+				text: [
+					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages and replies. For the rest, such as chat and reports, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
+					`E-mail ${CONTACT} for this. You can also complain to the Berliner Beauftragte für Datenschutz und Informationsfreiheit, or to the supervisory authority in your own country.`
+				]
+			}
+		],
+		updated: 'Last updated: 22 December 2026.'
+	}
+};
+
+/** § 5 DDG. The German version is the binding one and is always shown. */
+export const impressumGerman = {
+	intro: 'Angaben gemäß § 5 DDG',
+	address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Deutschland'],
+	contact: 'Kontakt',
+	dsa: 'Kontaktstelle nach Art. 11 und 12 DSA',
+	languages: 'Sprachen: Deutsch, Englisch, Niederländisch.'
+};
+
+export const impressumTranslation: Record<
+	Lang,
+	typeof impressumGerman & { heading: string; note: string }
+> = {
+	nl: {
+		heading: 'Nederlandse vertaling',
+		note: 'De Duitse versie is bepalend.',
+		intro: 'Gegevens volgens § 5 DDG',
+		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlijn', 'Duitsland'],
+		contact: 'Contact',
+		dsa: 'Contactpunt volgens art. 11 en 12 DSA',
+		languages: 'Talen: Duits, Engels, Nederlands.'
+	},
+	en: {
+		heading: 'English translation',
+		note: 'The German version prevails.',
+		intro: 'Information under § 5 DDG',
+		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Germany'],
+		contact: 'Contact',
+		dsa: 'Point of contact under Art. 11 and 12 DSA',
+		languages: 'Languages: German, English, Dutch.'
+	}
+};
