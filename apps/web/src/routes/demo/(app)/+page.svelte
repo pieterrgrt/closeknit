@@ -18,15 +18,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<title>Wat speelt er · {group.name}</title>
 </svelte:head>
 
+<!-- The house: two floors of windows, a few of them lit in a flat colour. -->
 <div class="cover" aria-hidden="true">
-	<svg viewBox="0 0 300 112" fill="none" stroke="currentColor" stroke-width="1.6">
-		<rect x="40" y="10" width="220" height="102" />
-		<path d="M40 10 150 0 260 10" />
-		<rect x="58" y="26" width="22" height="26" /><rect x="98" y="26" width="22" height="26" />
-		<rect x="138" y="26" width="22" height="26" /><rect x="178" y="26" width="22" height="26" />
-		<rect x="218" y="26" width="22" height="26" /><rect x="58" y="66" width="22" height="26" />
-		<rect x="98" y="66" width="22" height="26" /><rect x="178" y="66" width="22" height="26" />
-		<rect x="218" y="66" width="22" height="26" /><rect x="136" y="70" width="28" height="42" />
+	<svg viewBox="0 0 320 116">
+		<path class="frame" d="M20 12h280v104H20z" />
+		<path class="frame" d="M8 4h304v8H8z" />
+		{#each [0, 1, 2, 3, 4, 5] as n (n)}
+			<rect class="frame pane-{n}" x={34 + n * 43.5} y="24" width="34" height="36" />
+			<rect class="frame pane-{n + 6}" x={34 + n * 43.5} y="72" width="34" height="36" />
+		{/each}
 	</svg>
 </div>
 
@@ -101,20 +101,41 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <style>
 	.cover {
-		height: 132px;
-		background: var(--soft);
-		color: var(--accent);
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		overflow: hidden;
-		opacity: 0.9;
+		padding: 14px 20px 0;
+		border-bottom: var(--line);
 	}
 
 	.cover svg {
-		width: 300px;
-		height: 112px;
-		opacity: 0.55;
+		display: block;
+		width: 100%;
+		max-width: 320px;
+		margin: 0 auto;
+	}
+
+	.frame {
+		fill: var(--surface);
+		stroke: var(--ink);
+		stroke-width: 2;
+	}
+
+	path.frame {
+		fill: var(--paper);
+	}
+
+	.frame.pane-1 {
+		fill: var(--rood);
+	}
+	.frame.pane-3 {
+		fill: var(--blauw);
+	}
+	.frame.pane-6 {
+		fill: var(--oker);
+	}
+	.frame.pane-8 {
+		fill: var(--groen);
+	}
+	.frame.pane-11 {
+		fill: var(--pruim);
 	}
 
 	.page {
@@ -130,14 +151,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 6px;
 		padding-bottom: 14px;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	h1 {
-		font-size: clamp(2.25rem, 6vw, 3.25rem);
-		line-height: 1.02;
-		font-weight: 650;
-		letter-spacing: -0.025em;
+		border-bottom: var(--line);
 	}
 
 	.columns {
@@ -160,13 +174,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		.column + .column {
 			padding-left: 32px;
-			border-left: 1px solid var(--rule);
+			border-left: var(--hairline);
 		}
 	}
 
 	.notice {
 		padding: 16px 18px;
-		border-radius: var(--radius);
 		background: var(--accent);
 		color: var(--on-accent);
 		display: flex;
@@ -175,20 +188,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.notice .from {
-		font-size: 0.75rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		opacity: 0.85;
+		font-size: var(--text-s);
 	}
 
 	.notice h2 {
-		font-size: 1.25rem;
+		font-size: var(--text-xl);
 		line-height: 1.25;
-		font-weight: 650;
-	}
-
-	.notice p:last-child {
-		opacity: 0.92;
+		font-weight: var(--bold);
 	}
 
 	.section-head {
@@ -200,8 +206,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.section-head h2 {
-		font-size: 1.3125rem;
-		font-weight: 650;
+		font-size: var(--text-xl);
+		font-weight: var(--bold);
 	}
 
 	.summary {
@@ -209,7 +215,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 3px;
 		padding: 12px 0;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -221,7 +227,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.summary-title {
-		font-size: 1.0625rem;
+		font-size: var(--text-l);
 		font-weight: 600;
 		line-height: 1.3;
 	}
@@ -239,9 +245,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		width: 52px;
 		height: 52px;
 		flex-shrink: 0;
-		border-radius: 10px;
+		border: var(--line);
 		background: var(--soft);
-		color: var(--accent);
+		color: var(--ink);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -255,9 +261,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.end {
 		padding: 16px 0 8px;
-		border-top: 1px solid var(--rule);
-		text-align: center;
-		font-style: italic;
+		border-top: var(--line);
 		color: var(--muted);
 	}
 </style>

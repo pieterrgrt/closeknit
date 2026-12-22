@@ -48,14 +48,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 6px;
 		padding-bottom: 14px;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	h1 {
-		font-size: 2.25rem;
-		line-height: 1.05;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		border-bottom: var(--line);
 	}
 
 	.list {
@@ -69,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 3px;
 		padding: 14px 0;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -80,8 +73,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.name {
-		font-size: 1.125rem;
-		font-weight: 650;
+		font-size: var(--text-l);
+		font-weight: var(--bold);
 	}
 
 	.last {

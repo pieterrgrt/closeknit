@@ -139,7 +139,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 6px;
 		padding: 12px 12px 12px 8px;
 		background: var(--surface);
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--line);
 	}
 
 	.back {
@@ -152,8 +152,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	h1 {
-		font-size: 1.25rem;
-		font-weight: 650;
+		font-size: var(--text-xl);
+		font-weight: var(--bold);
 	}
 
 	.messages {
@@ -172,7 +172,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		gap: 12px;
 		color: var(--muted);
-		font-size: 0.8125rem;
+		font-size: var(--text-s);
 	}
 
 	.day::before,
@@ -203,25 +203,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.bubble {
 		padding: 10px 14px;
-		border-radius: 4px 14px 14px 14px;
 		background: var(--surface);
-		border: 1px solid var(--rule);
+		border: var(--line);
 		line-height: 1.45;
 	}
 
 	.mine .bubble {
-		border-radius: 14px 4px 14px 14px;
 		background: var(--soft);
-		border-color: transparent;
 	}
 
 	.thread-toggle {
-		min-height: 32px;
+		min-height: var(--tap);
 		padding: 0;
 		border: 0;
 		background: none;
 		color: var(--accent);
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -253,16 +250,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.composer {
 		position: sticky;
-		bottom: 72px;
+		bottom: calc(62px + env(safe-area-inset-bottom));
 		display: flex;
 		gap: 10px;
 		padding: 10px 12px;
 		background: var(--surface);
-		border-top: 1px solid var(--rule);
+		border-top: var(--line);
 	}
 
 	.composer .field {
-		border-radius: 999px;
 		background: var(--paper);
 	}
 
@@ -270,8 +266,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		width: 48px;
 		height: 48px;
 		flex-shrink: 0;
-		border: 0;
-		border-radius: 999px;
+		border: var(--line);
 		background: var(--accent);
 		color: var(--on-accent);
 		display: flex;
@@ -281,7 +276,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.send:disabled {
-		opacity: 0.45;
+		border-color: var(--muted);
+		background: transparent;
+		color: var(--muted);
 		cursor: not-allowed;
 	}
 

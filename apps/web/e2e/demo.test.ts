@@ -37,7 +37,7 @@ test('the self-hosted font loads', async ({ page }) => {
 	await page.goto('/demo');
 	await page.evaluate(() => document.fonts.ready);
 	const loaded = await page.evaluate(() =>
-		[...document.fonts].some((f) => f.family.includes('Instrument Sans') && f.status === 'loaded')
+		[...document.fonts].some((f) => f.family.includes('Archivo') && f.status === 'loaded')
 	);
 	expect(loaded).toBe(true);
 });
@@ -86,6 +86,12 @@ test('the accent and theme can be changed and are remembered', async ({ page }) 
 	await page.reload();
 	await expect(page.locator('html')).toHaveAttribute('data-accent', 'pruim');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('the menu marks the open page, also before JavaScript runs', async ({ request }) => {
+	const html = await (await request.get('/demo/uitleen')).text();
+	// Once in the tab bar and once in the sidebar.
+	expect(html.match(/aria-current="page"/g)).toHaveLength(2);
 });
 
 test('mobile shows the tab bar, desktop the sidebar', async ({ page }) => {

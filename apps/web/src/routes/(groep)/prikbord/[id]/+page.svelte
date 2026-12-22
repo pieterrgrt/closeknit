@@ -134,7 +134,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <style>
 	.back {
-		min-height: 44px;
+		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
 		align-self: flex-start;
@@ -150,7 +150,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		color: var(--body);
 	}
 
@@ -167,6 +167,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 8px 16px;
 	}
 
+	.comments .link {
+		align-self: flex-start;
+	}
+
 	.comments {
 		list-style: none;
 		margin: 0;
@@ -175,22 +179,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-
-	.link {
-		align-self: flex-start;
-		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--muted);
-		font-size: 0.875rem;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		cursor: pointer;
-	}
-
-	textarea.field {
-		resize: vertical;
 	}
 </style>

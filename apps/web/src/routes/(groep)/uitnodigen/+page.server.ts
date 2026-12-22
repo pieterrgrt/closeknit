@@ -13,14 +13,14 @@ import type { Actions, PageServerLoad } from './$types';
 
 const DAYS = [7, 30, 90];
 
-function requireAdmin(locals: App.Locals, url: URL) {
-	const access = requireGroup(locals, url);
+function requireAdmin(locals: App.Locals) {
+	const access = requireGroup(locals);
 	if (!access.isAdmin) error(403);
 	return access;
 }
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	const { scope, group } = requireAdmin(locals, url);
+export const load: PageServerLoad = async ({ locals }) => {
+	const { scope, group } = requireAdmin(locals);
 	return {
 		days: DAYS,
 		requireApproval: group.requireApproval,
@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	create: async ({ request, locals, url }) => {
-		const { scope } = requireAdmin(locals, url);
+		const { scope } = requireAdmin(locals);
 		const form = await request.formData();
 		const days = Number(form.get('days'));
 		const max = String(form.get('maxUses') ?? '').trim();
@@ -47,7 +47,7 @@ export const actions: Actions = {
 		return { invite: { link, expiresAt, qr: qrPath(link) } };
 	},
 	revoke: async ({ request, locals, url }) => {
-		const { scope } = requireAdmin(locals, url);
+		const { scope } = requireAdmin(locals);
 		const id = parseId((await request.formData()).get('id'));
 		if (!id || !(await revokeInvite(getDb(), scope, id))) {
 			return fail(400, { error: 'notAllowed' as const });

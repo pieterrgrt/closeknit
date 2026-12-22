@@ -210,14 +210,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 14px;
 		padding-bottom: 14px;
-		border-bottom: 2px solid var(--ink);
-	}
-
-	h1 {
-		font-size: 2.25rem;
-		line-height: 1.05;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		border-bottom: var(--line);
 	}
 
 	.filters {
@@ -229,8 +222,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	.prompt {
 		min-height: 52px;
 		padding: 0 16px;
-		border: 1.5px solid var(--field);
-		border-radius: 12px;
+		border: var(--line);
 		background: var(--surface);
 		color: var(--muted);
 		text-align: left;
@@ -241,10 +233,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-	}
-
-	textarea.field {
-		resize: vertical;
 	}
 
 	.compose-actions,
@@ -259,13 +247,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 10px;
 		padding-bottom: 20px;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 	}
 
 	.post.pinned {
 		padding: 16px 18px;
-		border: 0;
-		border-radius: var(--radius);
+		border: var(--line);
 		background: var(--soft);
 	}
 
@@ -273,9 +260,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 0.8125rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-size: var(--text-s);
 		color: var(--body);
 	}
 
@@ -288,12 +273,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	.avatar {
 		width: 36px;
 		height: 36px;
-		border-radius: 999px;
-		background: var(--rule);
+		border: var(--line);
+		background: var(--surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-weight: 650;
+		font-weight: var(--bold);
 	}
 
 	.who {
@@ -306,21 +291,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		font-weight: 600;
 	}
 
-	h2 {
-		font-size: 1.3125rem;
-		line-height: 1.25;
-		font-weight: 650;
-	}
-
 	.photo {
 		height: 180px;
-		border-radius: 10px;
-		background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+		border: var(--line);
+		background: var(--surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		color: var(--muted);
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 	}
 
 	.text {
@@ -328,7 +307,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.action {
-		min-height: 44px;
+		min-height: var(--tap);
 		padding: 0 4px;
 		border: 0;
 		background: none;
@@ -363,8 +342,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.end {
-		text-align: center;
-		font-style: italic;
 		color: var(--muted);
 	}
 </style>

@@ -39,9 +39,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <style>
 	.group {
 		flex: 1;
-		min-height: 44px;
+		min-height: var(--tap);
 		display: flex;
 		align-items: center;
-		font-weight: 650;
+		font-weight: var(--bold);
 	}
 </style>

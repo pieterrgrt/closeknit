@@ -45,12 +45,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.channels a {
-		min-height: 44px;
+		min-height: var(--tap);
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 		padding: 14px 0;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: var(--hairline);
 		color: inherit;
 		text-decoration: none;
 	}

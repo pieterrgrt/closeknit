@@ -85,6 +85,7 @@ const files = execFileSync(
 
 const missing = [];
 for (const file of files) {
+	if (file.startsWith('LICENSES/')) continue; // the licence texts themselves
 	const format = formatterFor(file);
 	if (!format) continue;
 	let text;

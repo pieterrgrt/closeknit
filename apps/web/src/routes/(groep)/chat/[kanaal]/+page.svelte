@@ -120,7 +120,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <style>
 	.back,
 	.older {
-		min-height: 44px;
+		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
 		align-self: flex-start;
@@ -149,7 +149,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.meta {
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		color: var(--muted);
 		overflow-wrap: anywhere;
 	}
@@ -161,28 +161,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.bubble {
 		padding: 10px 14px;
-		border-radius: var(--radius);
-		background: var(--soft);
-		color: var(--ink);
+		border: var(--line);
+		background: var(--surface);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 
 	.mine .bubble {
-		background: var(--ink);
-		color: var(--paper);
-	}
-
-	.link {
-		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--muted);
-		font-size: 0.875rem;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		cursor: pointer;
+		background: var(--soft);
 	}
 
 	.composer {
@@ -193,7 +179,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 8px;
 		padding: 12px 0;
 		background: var(--paper);
-		border-top: 1px solid var(--rule);
+		border-top: var(--line);
 	}
 
 	.composer textarea {

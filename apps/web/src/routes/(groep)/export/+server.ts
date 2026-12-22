@@ -10,8 +10,8 @@ import type { RequestHandler } from './$types';
 
 const exportsPerUser = new RateLimiter(10, 15 * 60 * 1000);
 
-export const GET: RequestHandler = async ({ locals, url }) => {
-	const { group, scope, isAdmin } = requireGroup(locals, url);
+export const GET: RequestHandler = async ({ locals }) => {
+	const { group, scope, isAdmin } = requireGroup(locals);
 	if (!isAdmin) error(404);
 	if (!exportsPerUser.take(scope.userId)) error(429);
 	const exported = await exportGroup(getDb(), scope);

@@ -15,16 +15,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let { children }: LayoutProps = $props();
 
 	const nav = [
-		{ href: resolve('/demo/(app)'), label: 'Overzicht', icon: 'home' },
-		{ href: resolve('/demo/(app)/prikbord'), label: 'Prikbord', icon: 'board' },
-		{ href: resolve('/demo/(app)/chat'), label: 'Chat', icon: 'chat' },
-		{ href: resolve('/demo/(app)/agenda'), label: 'Agenda', icon: 'calendar' },
-		{ href: resolve('/demo/(app)/uitleen'), label: 'Uitleenhoek', icon: 'box' }
+		{ route: '/demo/(app)', label: 'Overzicht', icon: 'home' },
+		{ route: '/demo/(app)/prikbord', label: 'Prikbord', icon: 'board' },
+		{ route: '/demo/(app)/chat', label: 'Chat', icon: 'chat' },
+		{ route: '/demo/(app)/agenda', label: 'Agenda', icon: 'calendar' },
+		{ route: '/demo/(app)/uitleen', label: 'Uitleenhoek', icon: 'box' }
 	] as const;
 
-	function isActive(href: string): boolean {
-		const path = page.url.pathname;
-		return href === resolve('/demo/(app)') ? path === href : path.startsWith(href);
+	// By route: while rendering on the server, resolve() gives relative addresses.
+	function current(route: string): 'page' | undefined {
+		const id = page.route.id ?? '';
+		const here = id === route || (route !== nav[0].route && id.startsWith(`${route}/`));
+		return here ? 'page' : undefined;
 	}
 </script>
 
@@ -38,15 +40,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<Logo size={30} />
 			<span>{group.name}</span>
 		</a>
-		<nav aria-label="Hoofdmenu">
+		<nav aria-label="Menu">
 			<ul>
-				{#each nav as item (item.href)}
+				{#each nav as item (item.route)}
 					<li>
-						<a
-							href={item.href}
-							aria-current={isActive(item.href) ? 'page' : undefined}
-							class="side-link"
-						>
+						<a href={resolve(item.route)} aria-current={current(item.route)} class="side-link">
 							<Icon name={item.icon} size={20} />
 							{item.label}
 						</a>
@@ -62,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<a
 							class="side-link small"
 							href={resolve('/demo/(app)/chat/[kanaal]', { kanaal: channel.id })}
-							aria-current={page.url.pathname.endsWith(`/chat/${channel.id}`) ? 'page' : undefined}
+							aria-current={page.params.kanaal === channel.id ? 'page' : undefined}
 						>
 							# {channel.name}
 						</a>
@@ -79,8 +77,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </div>
 
 <nav class="tabs" aria-label="Hoofdmenu">
-	{#each nav as item (item.href)}
-		<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+	{#each nav as item (item.route)}
+		<a href={resolve(item.route)} aria-current={current(item.route)}>
 			<Icon name={item.icon} />
 			<span>{item.label === 'Uitleenhoek' ? 'Uitlenen' : item.label}</span>
 		</a>
@@ -99,7 +97,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		z-index: 10;
 		padding: 8px 14px;
 		background: var(--surface);
-		border-radius: 8px;
 	}
 
 	.shell {
@@ -122,27 +119,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		inset: auto 0 0 0;
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		padding: 6px 4px calc(10px + env(safe-area-inset-bottom));
+		padding-bottom: env(safe-area-inset-bottom);
 		background: var(--surface);
-		border-top: 1px solid var(--rule);
+		border-top: var(--line);
 		z-index: 5;
 	}
 
 	.tabs a {
-		min-height: 52px;
+		min-height: 60px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 3px;
 		font-size: 0.75rem;
-		color: var(--muted);
+		color: var(--body);
 		text-decoration: none;
 	}
 
+	.tabs a + a {
+		border-left: var(--line);
+	}
+
 	.tabs a[aria-current='page'] {
-		color: var(--accent);
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 600;
+	}
+
+	.tabs a:focus-visible {
+		outline-offset: -5px;
 	}
 
 	@media (min-width: 900px) {
@@ -154,7 +160,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			flex-shrink: 0;
 			padding: 28px 18px;
 			background: var(--surface);
-			border-right: 1px solid var(--rule);
+			border-right: var(--line);
 		}
 
 		.tabs {
@@ -176,8 +182,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.brand span {
 		color: var(--ink);
-		font-size: 1.0625rem;
-		font-weight: 650;
+		font-size: var(--text-l);
+		font-weight: var(--bold);
 	}
 
 	.side ul {
@@ -190,9 +196,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.side-link {
-		min-height: 44px;
+		min-height: var(--tap);
 		padding: 0 12px;
-		border-radius: 8px;
 		display: flex;
 		align-items: center;
 		gap: 10px;
@@ -201,17 +206,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.side-link.small {
-		min-height: 38px;
+		min-height: var(--tap);
 		font-size: 0.9375rem;
 	}
 
 	.side-link:hover {
-		background: color-mix(in srgb, var(--ink) 5%, transparent);
+		text-decoration: underline;
 	}
 
 	.side-link[aria-current='page'] {
-		background: var(--soft);
-		color: var(--ink);
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 600;
 	}
 
@@ -222,7 +227,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	.foot {
 		margin-top: auto;
 		padding: 0 12px;
-		font-size: 0.8125rem;
+		font-size: var(--text-s);
 		color: var(--muted);
 	}
 </style>

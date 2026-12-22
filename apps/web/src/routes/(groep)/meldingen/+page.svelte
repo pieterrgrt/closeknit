@@ -148,12 +148,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 8px;
 		padding: 14px;
-		border-radius: 12px;
+		border: var(--line);
 		background: var(--surface);
 	}
 
 	.meta {
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		color: var(--muted);
 	}
 
@@ -190,12 +190,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		font-weight: 400;
 	}
 
-	textarea.field {
-		resize: vertical;
-	}
-
 	a {
-		min-height: 44px;
+		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
 		align-self: flex-start;

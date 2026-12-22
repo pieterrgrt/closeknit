@@ -68,11 +68,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <style>
 	summary {
-		min-height: 44px;
+		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
 		color: var(--muted);
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		cursor: pointer;
@@ -97,9 +97,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.check {
 		font-weight: 400;
-	}
-
-	textarea.field {
-		resize: vertical;
 	}
 </style>

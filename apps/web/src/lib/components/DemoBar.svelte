@@ -17,7 +17,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <div class="bar">
 	<p class="note"><strong>Voorbeeld</strong> · niets wordt opgeslagen</p>
-	<a class="login" href={resolve('/demo/inloggen')}>Inlogscherm</a>
+	<nav aria-label="Voorbeeld">
+		<a href={resolve('/?lang=nl')}>Over Closeknit</a>
+		<a href={resolve('/demo/inloggen')}>Inlogscherm</a>
+	</nav>
 	<div class="controls">
 		<fieldset class="swatches">
 			<legend class="visually-hidden">Accentkleur van de groep</legend>
@@ -52,10 +55,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px 16px;
-		padding: 8px 16px;
+		padding: 4px 16px;
 		background: var(--ink);
 		color: var(--paper);
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 	}
 
 	.note {
@@ -72,60 +75,70 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.swatches {
 		display: flex;
-		gap: 6px;
-		margin: 0;
+		gap: 0;
+		margin: 0 0 0 -8px;
 		padding: 0;
 		border: 0;
 	}
 
+	/* The coloured square is 28px, the area to tap 44px. */
 	.swatch {
-		width: 28px;
-		height: 28px;
-		border-radius: 999px;
-		border: 2px solid transparent;
+		width: var(--tap);
+		height: var(--tap);
+		border: 8px solid var(--ink);
 		cursor: pointer;
 		position: relative;
 	}
 
 	.swatch:has(input:checked) {
-		border-color: var(--paper);
+		border-width: 6px;
+		outline: 2px solid var(--paper);
+		outline-offset: -6px;
 	}
 
 	.swatch:has(input:focus-visible) {
 		outline: 3px solid var(--paper);
-		outline-offset: 2px;
+		outline-offset: -3px;
 	}
 
 	.swatch[data-swatch='groen'] {
-		background: #2f6b55;
+		background: var(--groen);
 	}
 	.swatch[data-swatch='blauw'] {
-		background: #2d5b8a;
+		background: var(--blauw);
 	}
 	.swatch[data-swatch='baksteen'] {
-		background: #a54a28;
+		background: var(--rood);
 	}
 	.swatch[data-swatch='pruim'] {
-		background: #6b4778;
+		background: var(--pruim);
 	}
 	.swatch[data-swatch='oker'] {
-		background: #8a5f0e;
+		background: var(--oker);
 	}
 
 	select {
-		min-height: 32px;
+		min-height: var(--tap);
 		padding: 0 8px;
-		border-radius: 8px;
-		border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent);
+		border: 2px solid var(--paper);
 		background: transparent;
 		color: var(--paper);
 	}
 
 	select option {
-		color: #1e2320;
+		background: var(--surface);
+		color: var(--ink);
 	}
 
-	.login {
+	nav {
+		display: flex;
+		gap: 16px;
+	}
+
+	nav a {
+		min-height: var(--tap);
+		display: inline-flex;
+		align-items: center;
 		color: var(--paper);
 	}
 
@@ -135,7 +148,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			order: 2;
 		}
 
-		.login {
+		nav {
 			order: 3;
 		}
 	}

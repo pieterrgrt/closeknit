@@ -10,3 +10,10 @@ path = ["**/*.json", "**/*.md", "pnpm-lock.yaml", "packages/db/migrations/meta/*
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Aldus Lab and Closeknit contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# The outlines of the wordmark come from fonts under the OFL; see docs/brand.md.
+[[annotations]]
+path = ["apps/web/src/lib/brand/letters.ts", "apps/web/static/*.png", "apps/web/static/*.ico", "apps/web/static/*.svg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The authors of the fonts listed in docs/brand.md"
+SPDX-License-Identifier = "OFL-1.1"

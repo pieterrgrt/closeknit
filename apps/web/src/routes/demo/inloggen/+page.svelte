@@ -136,23 +136,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.brand span {
 		color: var(--ink);
-		font-size: 1.125rem;
-		font-weight: 650;
+		font-size: var(--text-l);
+		font-weight: var(--bold);
 	}
 
 	.lang {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 		color: var(--muted);
 	}
 
 	.lang select {
-		min-height: 44px;
+		min-height: var(--tap);
 		padding: 0 10px;
-		border: 1px solid var(--field);
-		border-radius: 8px;
+		border: var(--line);
 		background: var(--surface);
 		color: var(--ink);
 	}
@@ -171,15 +170,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 12px;
 	}
 
-	h1 {
-		font-size: 2.75rem;
-		line-height: 1.02;
-		font-weight: 650;
-		letter-spacing: -0.025em;
-	}
-
 	.lead {
-		font-size: 1.0625rem;
+		font-size: var(--text-l);
 		color: var(--body);
 	}
 
@@ -196,7 +188,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.big {
 		min-height: 52px;
-		font-size: 1.0625rem;
+		font-size: var(--text-l);
 	}
 
 	.divider {
@@ -204,7 +196,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		gap: 12px;
 		color: var(--muted);
-		font-size: 0.875rem;
+		font-size: var(--text-s);
 	}
 
 	.divider::before,
@@ -220,18 +212,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 12px;
 		padding: 22px;
-		border-radius: 14px;
 		background: var(--surface);
-		border: 1px solid var(--rule);
+		border: var(--hairline);
 	}
 
 	.mail {
 		color: var(--accent);
-	}
-
-	.sent h2 {
-		font-size: 1.5rem;
-		font-weight: 650;
 	}
 
 	.sent p {
@@ -245,8 +231,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.foot {
-		text-align: center;
-		font-size: 0.8125rem;
+		padding-top: 14px;
+		border-top: var(--line);
+		font-size: var(--text-s);
 		color: var(--muted);
 	}
 </style>

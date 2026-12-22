@@ -30,9 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
 	{#snippet nav()}
 		<nav aria-label={data.groupName}>
-			<!-- resolve() does not know `/(groep)?lang=…`, so the language comes after it. -->
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={resolve('/(groep)') + data.query} aria-current={here('/')}>{t.navHome}</a>
+			<a href={resolve(`/${data.query}`)} aria-current={here('/')}>{t.navHome}</a>
 			<a
 				href={resolve(`/(groep)/prikbord${data.query}`)}
 				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}>{t.navBoard}</a
@@ -61,26 +59,46 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </AuthScreen>
 
 <style>
+	/* Panes that share their frames; a short last row is stretched. */
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px;
+		gap: 2px;
+		border: var(--line);
+		background: var(--ink);
 	}
 
 	nav a {
-		min-height: 44px;
-		padding: 0 14px;
-		display: inline-flex;
+		flex: 1 1 30%;
+		min-height: var(--tap);
+		padding: 0 8px;
+		display: flex;
 		align-items: center;
-		border-radius: 999px;
-		color: var(--body);
-		text-decoration: none;
+		justify-content: center;
+		background: var(--surface);
+		color: var(--ink);
 		font-weight: 600;
+		text-align: center;
+		text-decoration: none;
+	}
+
+	nav a:hover {
+		text-decoration: underline;
+	}
+
+	nav a:focus-visible {
+		outline-offset: -5px;
 	}
 
 	nav a[aria-current] {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	@media (min-width: 640px) {
+		nav a {
+			flex-basis: auto;
+		}
 	}
 
 	@media print {

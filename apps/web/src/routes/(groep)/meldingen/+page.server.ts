@@ -9,8 +9,8 @@ import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	const { scope, isAdmin } = requireGroup(locals, url);
+export const load: PageServerLoad = async ({ locals }) => {
+	const { scope, isAdmin } = requireGroup(locals);
 	const db = getDb();
 	const when = (date: Date) => formatMoment(date, locals.lang);
 	const [open, mine, removals] = await Promise.all([
@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 // Who may decide is checked in the database: `app.decide_report()`.
 export const actions: Actions = {
 	decide: async ({ request, locals, url }) => {
-		const { scope } = requireGroup(locals, url);
+		const { scope } = requireGroup(locals);
 		const form = await request.formData();
 		const id = parseId(form.get('id'));
 		const decision = form.get('decision');

@@ -76,11 +76,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		gap: 10px;
 	}
 
-	h2 {
-		font-size: 1.3125rem;
-		font-weight: 650;
-	}
-
 	.question {
 		color: var(--body);
 	}
@@ -100,13 +95,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		gap: 12px;
 		padding: 0 14px;
-		border: 1.5px solid var(--rule);
-		border-radius: 10px;
+		border: var(--line);
 		cursor: pointer;
 	}
 
 	.option:has(input:checked) {
-		border-color: var(--accent);
 		background: var(--soft);
 	}
 
@@ -122,11 +115,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		gap: 12px;
 		margin-top: 4px;
-	}
-
-	.btn:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
 	}
 
 	.results {
@@ -156,36 +144,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	progress {
 		width: 100%;
-		height: 8px;
+		height: 14px;
 		appearance: none;
-		border: 0;
-		border-radius: 999px;
-		background: var(--rule);
-		overflow: hidden;
+		border: var(--line);
+		background: var(--surface);
 	}
 
 	progress::-webkit-progress-bar {
-		background: var(--rule);
+		background: var(--surface);
 	}
 
 	progress::-webkit-progress-value {
 		background: var(--accent);
-		border-radius: 999px;
 	}
 
 	progress::-moz-progress-bar {
 		background: var(--accent);
-		border-radius: 999px;
 	}
 
 	.link {
-		padding: 0;
-		border: 0;
-		background: none;
 		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		cursor: pointer;
-		font-size: inherit;
 	}
 </style>
