@@ -24,6 +24,9 @@ test('the icons are served', async ({ request }) => {
 		['/favicon.ico', 'image/'],
 		['/favicon.svg', 'image/svg+xml'],
 		['/apple-touch-icon.png', 'image/png'],
+		['/icon-192.png', 'image/png'],
+		['/icon-512.png', 'image/png'],
+		['/manifest.json', 'application/json'],
 		['/og.png', 'image/png']
 	]) {
 		const response = await request.get(path);
