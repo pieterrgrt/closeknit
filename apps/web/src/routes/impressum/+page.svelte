@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import { CONTACT, impressumGerman, impressumTranslation } from '#lib/i18n/legal.js';
 	import type { PageProps } from './$types';
@@ -18,7 +19,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{line}<br />
 		{/each}
 	</address>
-	<p>{n.contact}: <a href="mailto:{CONTACT}">{CONTACT}</a></p>
+	<p>
+		{n.contact}: <a href="mailto:{CONTACT}">{CONTACT}</a>,
+		<a href={resolve(`/contact?lang=${data.lang}`)}>{n.form}</a>
+	</p>
 	<p>{n.dsa}: <a href="mailto:{CONTACT}">{CONTACT}</a>. {n.languages}</p>
 {/snippet}
 

@@ -18,6 +18,7 @@ let transport: Transporter | undefined;
 
 interface Mail {
 	to: string;
+	replyTo?: string;
 	subject: string;
 	text: string;
 }
@@ -76,4 +77,19 @@ export function mailReport(to: string[], group: { group: string; link: string })
 /** Tells the members an urgent message is for. */
 export function mailUrgent(to: string[], message: Parameters<typeof urgentMail>[0]): Promise<void> {
 	return sendToEach(to, 'urgent message', urgentMail(message));
+}
+
+export interface ContactMessage {
+	name: string;
+	email: string;
+	message: string;
+}
+
+/** Sends a message from the contact form to our own address, as plain text; replying answers the visitor. */
+export async function sendContactMessage(to: string, from: ContactMessage): Promise<void> {
+	const text = `From: ${from.name || '(no name)'} <${from.email}>\n\n${from.message}\n`;
+	await send(
+		{ to, replyTo: from.email, subject: 'Contact form Closeknit', text },
+		`contact message for ${to}:\n${text}`
+	);
 }

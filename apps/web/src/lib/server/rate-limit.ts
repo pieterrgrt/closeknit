@@ -100,3 +100,7 @@ export const itemsPerUser = new RateLimiter(20, QUARTER_HOUR);
 export const requestsPerUser = new RateLimiter(40, QUARTER_HOUR);
 /** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
 export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);
+/** Contact form messages per public IP address: five per hour. */
+export const contactPerIp = new RateLimiter(5, 4 * QUARTER_HOUR);
+/** All contact form messages together: twenty per hour, so that a bot cannot fill the mailbox. */
+export const contactOverall = new RateLimiter(20, 4 * QUARTER_HOUR);
