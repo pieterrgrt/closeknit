@@ -10,7 +10,7 @@ test('the sign-in page links to the privacy statement', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
 });
 
-for (const path of ['/privacy', '/impressum']) {
+for (const path of ['/privacy', '/impressum', '/contact']) {
 	for (const lang of ['nl', 'en']) {
 		test(`${path} in ${lang} fits a phone and names a contact`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
@@ -22,3 +22,18 @@ for (const path of ['/privacy', '/impressum']) {
 		});
 	}
 }
+
+test('the contact form checks, keeps what was typed, and confirms', async ({ page }) => {
+	await page.goto('/impressum?lang=nl');
+	await page.getByRole('link', { name: 'contactformulier', exact: true }).click();
+	await expect(page).toHaveURL(/\/contact\?lang=nl$/);
+	await page.getByLabel('E-mailadres').fill('ada,eve@example.org');
+	await page.getByLabel('Bericht').fill('Klopt dit?');
+	await page.locator('form').evaluate((form: HTMLFormElement) => (form.noValidate = true));
+	await page.getByRole('button', { name: 'Versturen' }).click();
+	await expect(page.getByRole('alert')).toHaveText('Vul een geldig e-mailadres in.');
+	await expect(page.getByLabel('Bericht')).toHaveValue('Klopt dit?');
+	await page.getByLabel('E-mailadres').fill('ada@example.org');
+	await page.getByRole('button', { name: 'Versturen' }).click();
+	await expect(page.getByRole('status')).toHaveText(/Je bericht is verstuurd/);
+});
