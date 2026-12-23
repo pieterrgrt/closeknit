@@ -15,6 +15,7 @@ import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { chatPerUser } from '#lib/server/rate-limit.js';
+import { takeReport } from '#lib/server/report.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -40,6 +41,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		kanaal: params.kanaal,
 		floorName: name,
 		firstPage: before === null,
+		before,
 		next: chat.next,
 		messages: chat.messages.map((m) => ({
 			...m,
@@ -69,6 +71,11 @@ export const actions: Actions = {
 			throw cause;
 		}
 		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
+	},
+	report: async (event) => {
+		const { scope } = requireGroup(event.locals);
+		await channel(scope, event.params.kanaal);
+		return takeReport(event, (id) => (id ? { messageId: id } : error(404)));
 	},
 	remove: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);

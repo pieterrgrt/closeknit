@@ -9,14 +9,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import { chatText } from '#lib/i18n/chat.js';
+	import { reportText } from '#lib/i18n/reports.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(chatText[data.lang]);
 	const b = $derived(boardText[data.lang]);
+	const r = $derived(reportText[data.lang]);
+	// Back to the same page of the chat, so the answer is next to the message.
+	const reportAction = $derived(
+		`${data.actionQuery}${data.before ? `before=${data.before}&` : ''}/report`
+	);
+	const reported = $derived(form && 'reported' in form ? form.reported : null);
+	const reportError = (id: string) =>
+		form && 'reportError' in form && form.target === id ? form.reportError : null;
 	const name = $derived(data.floorName ?? t.wholeGroup);
 	const here = $derived(resolve('/(groep)/chat/[kanaal]', { kanaal: data.kanaal }));
 	const query = (extra: string) => {
@@ -62,6 +72,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
 					</p>
 					<p class="bubble">{message.body}</p>
+					{#if !message.mine}
+						<ReportForm
+							lang={data.lang}
+							action={reportAction}
+							label={r.reportMessage(message.author.name ?? b.noName)}
+							subjectId={message.id}
+							note={data.floorName ? r.reportFloorLead : null}
+							error={reportError(message.id)}
+							sent={reported === message.id}
+						/>
+					{/if}
 					{#if message.removable}
 						<form method="POST" action="{data.actionQuery}/remove">
 							<input type="hidden" name="id" value={message.id} />

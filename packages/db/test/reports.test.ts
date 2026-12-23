@@ -4,29 +4,35 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+	claimReportMail,
 	consumeLoginToken,
 	createComment,
 	createDb,
 	createGroup,
 	createInvite,
 	createLoginToken,
+	createMessageReport,
 	createPost,
 	createReport,
 	decideReport,
 	deletePost,
 	getPost,
+	listMessages,
 	listMyRemovals,
 	listMyReports,
 	listOpenReports,
+	listSubgroups,
 	redeemInvite,
 	schema,
+	sendMessage,
+	setMyFloor,
 	withContext,
 	type Database,
 	type GroupScope
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { reports } = schema;
+const { reports, users } = schema;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('reports', () => {
 	let testDb: TestDatabase;
@@ -58,7 +64,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('reports', () => {
 			name: `Meld ${count}`,
 			type: 'building',
 			requireApproval,
-			floors: []
+			floors: ['Begane grond', '1e verdieping']
 		});
 		return { groupId, userId };
 	}
@@ -192,6 +198,89 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('reports', () => {
 			{ status: 'kept', decisionReason: 'Gewoon een mening.', postTitle: 'Vergadering' }
 		]);
 		expect(await listMyRemovals(app.db, noor)).toEqual([]);
+	});
+
+	it('takes a report about a floor chat only from that floor, and shows admins that message alone', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await listSubgroups(app.db, scope);
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const kim = await join(scope, 'Kim');
+		await setMyFloor(app.db, noor, ground!.id);
+		await setMyFloor(app.db, sam, ground!.id);
+		await setMyFloor(app.db, kim, first!.id);
+		const said = await sendMessage(app.db, noor, ground!.id, 'Rot op');
+		await sendMessage(app.db, noor, ground!.id, 'Iets anders');
+
+		// Another floor, the owner included, and another group: as if it is not there.
+		const elsewhere = await newGroup();
+		for (const other of [kim, scope, elsewhere]) {
+			await expect(createMessageReport(app.db, other, said, 'spam', '')).rejects.toMatchObject({
+				cause: { code: 'P0002' }
+			});
+		}
+		await expect(createMessageReport(app.db, noor, said, 'spam', '')).rejects.toMatchObject({
+			cause: { code: '22023' }
+		});
+
+		const id = await createMessageReport(app.db, sam, said, 'harassment', 'Scheldt');
+		expect(await createMessageReport(app.db, sam, said, 'other', '')).toBe(id);
+		expect(await listOpenReports(app.db, scope)).toMatchObject([
+			{ id, kind: 'message', reason: 'harassment', text: 'Rot op', postId: null }
+		]);
+		// The rest of that chat stays closed to the owner, and the text to members.
+		expect((await listMessages(app.db, scope, ground!.id)).messages).toEqual([]);
+		for (const other of [noor, sam, kim, elsewhere]) {
+			const seen = await withContext(app.db, other, (tx) =>
+				tx.execute(sql`select * from app.reported_messages()`)
+			);
+			expect(seen).toHaveLength(0);
+		}
+
+		expect(await decideReport(app.db, kim, id, 'removed', 'Weg')).toBe(false);
+		expect(await decideReport(app.db, scope, id, 'removed', 'Beledigend.')).toBe(true);
+		const left = await listMessages(app.db, noor, ground!.id);
+		expect(left.messages.map((m) => m.body)).toEqual(['Iets anders']);
+		expect(await listMyReports(app.db, sam)).toMatchObject([
+			{ kind: 'message', status: 'removed', decisionReason: 'Beledigend.' }
+		]);
+		expect(await listMyRemovals(app.db, noor)).toMatchObject([
+			{ kind: 'message', decisionReason: 'Beledigend.' }
+		]);
+	});
+
+	it('gives one decision to every open report about the same chat message, and to no other', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const said = await sendMessage(app.db, noor, null, 'Een');
+		const other = await sendMessage(app.db, noor, null, 'Twee');
+		const id = await createMessageReport(app.db, sam, said, 'spam', '');
+		await createMessageReport(app.db, scope, said, 'other', '');
+		const open = await createMessageReport(app.db, sam, other, 'spam', '');
+		expect(await decideReport(app.db, scope, id, 'kept', 'Mag.')).toBe(true);
+		expect((await listOpenReports(app.db, scope)).map((r) => r.id)).toEqual([open]);
+		expect((await listMessages(app.db, noor, null)).messages).toHaveLength(2);
+	});
+
+	it('hands out the addresses of owners and admins once, to who reported', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		await join(scope, 'Kim');
+		await makeAdmin(sam);
+		const post = await createPost(app.db, noor, note('Te koop'));
+		const email = async ({ userId }: GroupScope) =>
+			(await owner.db.select().from(users).where(eq(users.id, userId)))[0]!.email;
+
+		// An admin reports: only the owner is told.
+		const mine = await createReport(app.db, sam, { postId: post, commentId: null }, 'spam', '');
+		const elsewhere = await newGroup();
+		for (const other of [noor, scope, elsewhere, { ...elsewhere, userId: sam.userId }]) {
+			expect(await claimReportMail(app.db, other, mine)).toEqual([]);
+		}
+		expect(await claimReportMail(app.db, sam, mine)).toEqual([await email(scope)]);
+		expect(await claimReportMail(app.db, sam, mine)).toEqual([]);
 	});
 
 	it('keeps groups apart and gives the app role no way to write reports itself', async () => {

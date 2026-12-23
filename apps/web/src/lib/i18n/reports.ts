@@ -12,6 +12,9 @@ const nl = {
 	reportComment: (name: string) => `Reactie van ${name} melden`,
 	reportLead:
 		'Een eigenaar of beheerder van de groep kijkt ernaar. Wie meldt, zien zij niet; de schrijver ook niet.',
+	reportFloorLead:
+		'De eigenaar en beheerders zien dan dit ene bericht, ook als ze niet op deze verdieping wonen. De rest van de chat zien ze niet.',
+	reportMessage: (name: string) => `Chatbericht van ${name} melden`,
 	why: 'Waarom?',
 	reasons: {
 		illegal: 'Het is strafbaar of onrechtmatig',
@@ -32,6 +35,7 @@ const nl = {
 	noOpen: 'Er is niets te beoordelen.',
 	kindPost: 'Bericht',
 	kindComment: 'Reactie',
+	kindMessage: 'Chatbericht',
 	reportedAt: (when: string) => `gemeld ${when}`,
 	writtenAt: (when: string) => `geschreven ${when}`,
 	gone: 'Al verwijderd.',
@@ -76,6 +80,9 @@ const en: typeof nl = {
 	reportComment: (name) => `Report the reply by ${name}`,
 	reportLead:
 		'An owner or admin of the group will look at it. They do not see who reported it; nor does the writer.',
+	reportFloorLead:
+		'The owner and admins then see this one message, also when they do not live on this floor. They do not see the rest of the chat.',
+	reportMessage: (name) => `Report the chat message by ${name}`,
 	why: 'Why?',
 	reasons: {
 		illegal: 'It is a crime or otherwise unlawful',
@@ -97,6 +104,7 @@ const en: typeof nl = {
 	noOpen: 'There is nothing to review.',
 	kindPost: 'Message',
 	kindComment: 'Reply',
+	kindMessage: 'Chat message',
 	reportedAt: (when) => `reported ${when}`,
 	writtenAt: (when) => `written ${when}`,
 	gone: 'Already deleted.',
@@ -135,3 +143,23 @@ const en: typeof nl = {
 };
 
 export const reportText: Record<Lang, typeof nl> = { nl, en };
+
+/**
+ * The e-mail to owners and admins about a new report, in both languages. It does
+ * not say what was reported or by whom: that is on the page, behind signing in.
+ */
+export function reportMail({ group, link }: { group: string; link: string }): {
+	subject: string;
+	text: string;
+} {
+	return {
+		subject: `Nieuwe melding / New report: ${group}`,
+		text: [
+			`Een lid van ${group} heeft iets gemeld. Bekijk de melding en neem een besluit:\n${link}`,
+			'Je krijgt deze e-mail omdat je eigenaar of beheerder van deze groep bent.',
+			'--',
+			`A member of ${group} reported something. Look at the report and decide:\n${link}`,
+			'You get this e-mail because you are an owner or admin of this group.'
+		].join('\n\n')
+	};
+}

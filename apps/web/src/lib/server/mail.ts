@@ -6,6 +6,7 @@ import { dev } from '$app/env';
 import { MAIL_FROM, MAIL_LOG_LINKS, SMTP_URL } from '$app/env/private';
 import { urgentMail } from '#lib/i18n/board.js';
 import { loginText, type Lang } from '#lib/i18n/login.js';
+import { reportMail } from '#lib/i18n/reports.js';
 
 export class MailNotConfiguredError extends Error {
 	constructor() {
@@ -65,6 +66,11 @@ export async function sendToEach(
 		}
 	}
 	if (failed) console.error(`[mail] ${kind}: ${failed} of ${to.length} not sent`);
+}
+
+/** Tells the owners and admins of a group that something was reported. */
+export function mailReport(to: string[], group: { group: string; link: string }): Promise<void> {
+	return sendToEach(to, 'report', reportMail(group));
 }
 
 /** Tells the members an urgent message is for. */

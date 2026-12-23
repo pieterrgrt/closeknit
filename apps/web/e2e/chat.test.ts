@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from '@playwright/test';
-import { createGroup, makeInvite, run, signIn } from './people.ts';
+import { createGroup, groupWithTwo, makeInvite, run, signIn } from './people.ts';
 
 async function send(page: Page, text: string): Promise<void> {
 	await page.getByRole('textbox', { name: /^Message to/ }).fill(text);
@@ -53,4 +53,45 @@ test('members chat with the whole group and on their own floor', async ({ browse
 	// The way back to the group keeps the language.
 	await member.getByRole('link', { name: 'Group', exact: true }).click();
 	await expect(member).toHaveURL(new URL('/?lang=en', chat).href);
+});
+
+test('a neighbour reports a floor message; the owner sees only that one and removes it', async ({
+	browser
+}) => {
+	const [owner, noor] = await groupWithTwo(browser, 'chatmeld', '/chat');
+	const link = await makeInvite(owner);
+	const sam = await signIn(browser, 'chatmeld-sam', new URL(link).pathname);
+	await sam.getByLabel('Your name').fill('Sam');
+	await sam.getByLabel('Your floor').selectOption('First floor');
+	await sam.getByRole('button', { name: 'Join' }).click();
+	await expect(sam.getByRole('heading', { name: /^You are in/ })).toBeVisible();
+
+	await noor.getByRole('link', { name: /^First floor/ }).click();
+	await send(noor, 'Rot toch op');
+	await send(noor, 'Iets anders');
+	// No report button on one's own messages.
+	await expect(noor.locator('summary', { hasText: 'Report' })).toHaveCount(0);
+
+	await sam.goto(noor.url());
+	const said = sam.getByRole('listitem').filter({ hasText: 'Rot toch op' });
+	await said.locator('summary').click();
+	await expect(said.getByText(/then see this one message/)).toBeVisible();
+	await said.getByLabel('It insults, threatens or bullies someone').check();
+	await said.getByRole('button', { name: 'Send report' }).click();
+	await expect(said.getByRole('status')).toHaveText(/^Reported\./);
+
+	// The owner is not on that floor.
+	expect((await owner.goto(noor.url()))?.status()).toBe(404);
+	await owner.goto(`http://chatmeld-${run}.closeknit.localhost:4173/meldingen?lang=en`);
+	await expect(owner.getByText('Rot toch op')).toBeVisible();
+	await expect(owner.getByText('Iets anders')).toHaveCount(0);
+	await expect(owner.getByText('Sam')).toHaveCount(0);
+	await owner.getByLabel('Delete').check();
+	await owner.getByLabel('Reasons').fill('Zo praten we niet met elkaar.');
+	await owner.getByRole('button', { name: 'Save decision' }).click();
+	await expect(owner.getByText('There is nothing to review.')).toBeVisible();
+
+	await noor.reload();
+	await expect(noor.getByText('Iets anders')).toBeVisible();
+	await expect(noor.getByText('Rot toch op')).toHaveCount(0);
 });
