@@ -15,15 +15,12 @@ import { getDb } from '#lib/server/db.js';
 import { groupFrame, langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
 
-// `/` is the home page of the site, and on a subdomain that of the group.
+// `/` is the home page of the site, and on a subdomain that of the group. Whoever
+// is signed in goes on to their groups, so the installed app opens there.
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.group) {
-		return {
-			home: true as const,
-			lang: locals.lang,
-			query: langQuery(url),
-			signedIn: locals.userId !== null
-		};
+		if (locals.userId) redirect(303, `/groepen${langQuery(url)}`);
+		return { home: true as const, lang: locals.lang, query: langQuery(url) };
 	}
 	const { scope } = requireGroup(locals);
 	const [members, floors] = await Promise.all([

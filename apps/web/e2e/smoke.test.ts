@@ -26,6 +26,7 @@ test('the icons are served', async ({ request }) => {
 		['/apple-touch-icon.png', 'image/png'],
 		['/icon-192.png', 'image/png'],
 		['/icon-512.png', 'image/png'],
+		['/icon-maskable-512.png', 'image/png'],
 		['/manifest.json', 'application/json'],
 		['/og.png', 'image/png']
 	]) {
