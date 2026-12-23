@@ -43,12 +43,10 @@ const nl = {
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
 		[
 			'Melden',
-			'Leden melden een bericht of reactie op het prikbord of een chatbericht, beheerders beslissen en geven een reden.'
+			'Leden melden een bericht of reactie op het prikbord of een chatbericht, beheerders beslissen en geven een reden. Zonder account kan het met het formulier onder Melden.'
 		],
 		['Downloaden', 'Alles wat je zelf invulde, schreef en koos, als bestand.']
 	],
-	laterHeading: 'Wat er nog niet is',
-	later: 'Melden zonder account.',
 	demoHeading: 'Voorbeeld',
 	demo: 'Ahorn 12 om zelf doorheen te klikken. Niets wordt opgeslagen.',
 	openDemo: 'Open het voorbeeld',
@@ -90,12 +88,10 @@ const en: typeof nl = {
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
 		[
 			'Reporting',
-			'Members report a message or reply on the notice board or a chat message, admins decide and give a reason.'
+			'Members report a message or reply on the notice board or a chat message, admins decide and give a reason. Without an account, use the form under Report.'
 		],
 		['Downloading', 'Everything you filled in, wrote and chose yourself, as a file.']
 	],
-	laterHeading: 'What is not there yet',
-	later: 'Reporting without an account.',
 	demoHeading: 'Example',
 	demo: 'Ahorn 12, to click through yourself. Nothing is stored. The example is in Dutch.',
 	openDemo: 'Open the example',

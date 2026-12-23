@@ -104,3 +104,9 @@ export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);
 export const contactPerIp = new RateLimiter(5, 4 * QUARTER_HOUR);
 /** All contact form messages together: twenty per hour, so that a bot cannot fill the mailbox. */
 export const contactOverall = new RateLimiter(20, 4 * QUARTER_HOUR);
+/** Notices without an account per public IP address: five per hour. */
+export const noticesPerIp = new RateLimiter(5, 4 * QUARTER_HOUR);
+/** All those notices together: thirty per hour. */
+export const noticesOverall = new RateLimiter(30, 4 * QUARTER_HOUR);
+/** Confirmations of a notice per e-mail address: five per day, as anyone can type any address. */
+export const receiptsPerAddress = new RateLimiter(5, 96 * QUARTER_HOUR);

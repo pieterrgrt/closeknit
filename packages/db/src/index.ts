@@ -116,6 +116,21 @@ export {
 	type ReportSubject
 } from './reports.ts';
 export {
+	NOTICE_REASONS,
+	claimOverdueReports,
+	decideNotice,
+	decideOverdueReport,
+	isOperator,
+	listOpenNotices,
+	listOverdueReports,
+	submitNotice,
+	type NewNotice,
+	type NoticeKind,
+	type NoticeReason,
+	type OpenNotice,
+	type OverdueReport
+} from './notices.ts';
+export {
 	PAST_SHOWN,
 	UPCOMING_MAX,
 	cancelEvent,

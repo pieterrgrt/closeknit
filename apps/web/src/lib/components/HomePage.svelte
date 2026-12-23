@@ -52,11 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</dl>
 			</section>
 
-			<section aria-labelledby="later">
-				<h2 id="later">{t.laterHeading}</h2>
-				<p>{t.later}</p>
-			</section>
-
 			<section aria-labelledby="demo">
 				<h2 id="demo">{t.demoHeading}</h2>
 				<div class="with-link">

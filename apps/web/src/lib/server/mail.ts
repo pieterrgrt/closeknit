@@ -6,6 +6,7 @@ import { dev } from '$app/env';
 import { MAIL_FROM, MAIL_LOG_LINKS, SMTP_URL } from '$app/env/private';
 import { urgentMail } from '#lib/i18n/board.js';
 import { loginText, type Lang } from '#lib/i18n/login.js';
+import { decisionMail, operatorMail, receiptMail } from '#lib/i18n/notices.js';
 import { reportMail } from '#lib/i18n/reports.js';
 
 export class MailNotConfiguredError extends Error {
@@ -77,6 +78,25 @@ export function mailReport(to: string[], group: { group: string; link: string })
 /** Tells the members an urgent message is for. */
 export function mailUrgent(to: string[], message: Parameters<typeof urgentMail>[0]): Promise<void> {
 	return sendToEach(to, 'urgent message', urgentMail(message));
+}
+
+/** Confirms a notice to whoever sent it. */
+export function mailReceipt(to: string, lang: Lang, number: string): Promise<void> {
+	return sendToEach([to], 'notice receipt', receiptMail(lang, number));
+}
+
+/** Tells the sender of a notice what was decided. */
+export function mailDecision(
+	to: string,
+	lang: Lang,
+	about: Parameters<typeof decisionMail>[1]
+): Promise<void> {
+	return sendToEach([to], 'notice decision', decisionMail(lang, about));
+}
+
+/** Tells our own address that there is something to review. */
+export function mailOperator(to: string, link: string, overdue = 0): Promise<void> {
+	return sendToEach([to], 'operator', operatorMail(link, overdue));
 }
 
 export interface ContactMessage {

@@ -4,16 +4,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import DecisionForm from '#lib/components/DecisionForm.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
-	import { LIMITS } from '#lib/group-input.js';
+	import { CONTACT } from '#lib/i18n/legal.js';
+	import { noticeText } from '#lib/i18n/notices.js';
 	import { reportText } from '#lib/i18n/reports.js';
-	import type { ReportKind } from '@closeknit/db';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(reportText[data.lang]);
-	const kind = (k: ReportKind) =>
-		({ post: t.kindPost, comment: t.kindComment, message: t.kindMessage })[k];
+	const n = $derived(noticeText[data.lang]);
 	const failed = (id: string) => (form?.id === id ? form : null);
 </script>
 
@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						{@const err = failed(report.id)}
 						<li>
 							<p class="meta">
-								<strong>{kind(report.kind)}</strong> · {t.writtenAt(report.writtenWhen)} ·
+								<strong>{n.kinds[report.kind]}</strong> · {t.writtenAt(report.writtenWhen)} ·
 								{t.reportedAt(report.reportedWhen)}
 							</p>
 							{#if report.text === null}
@@ -54,36 +54,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							</p>
 							{#if report.explanation}<p class="text">{report.explanation}</p>{/if}
 
-							<form method="POST" action="{data.actionQuery}/decide">
-								<input type="hidden" name="id" value={report.id} />
-								{#if err?.error}<p class="error" role="alert">{t.errors[err.error]}</p>{/if}
-								<fieldset>
-									<legend>{t.decision}</legend>
-									<label class="check">
-										<input type="radio" name="decision" value="removed" required />
-										<span>{t.remove}</span>
-									</label>
-									<label class="check">
-										<input type="radio" name="decision" value="kept" required />
-										<span>{t.keep}</span>
-									</label>
-								</fieldset>
-								<p class="hint">{t.removeWarning}</p>
-								<div class="input">
-									<label for="reason-{report.id}">{t.decisionReason}</label>
-									<textarea
-										id="reason-{report.id}"
-										name="reason"
-										class="field"
-										rows="3"
-										required
-										maxlength={LIMITS.decisionReason}
-										aria-describedby="reason-hint-{report.id}"
-										value={err?.typed ?? ''}></textarea>
-									<p id="reason-hint-{report.id}" class="hint">{t.decisionHint}</p>
-								</div>
-								<button type="submit" class="btn btn-primary">{t.decide}</button>
-							</form>
+							<DecisionForm
+								lang={data.lang}
+								action="{data.actionQuery}/decide"
+								id={report.id}
+								hint={t.decisionHint}
+								error={err?.error}
+								typed={err?.typed}
+							/>
 						</li>
 					{/each}
 				</ul>
@@ -101,9 +79,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{#each data.removals as removal, i (i)}
 					<li>
 						<p class="meta">
-							{t.removalLine(kind(removal.kind), removal.writtenWhen, removal.decidedWhen)}
+							{t.removalLine(n.kinds[removal.kind], removal.writtenWhen, removal.decidedWhen)}
 						</p>
-						<p><span class="label">{t.groundLabel}:</span> {t.reasons[removal.reason]}</p>
+						<p>
+							<span class="label">{t.groundLabel}:</span>
+							{{ ...n.reasons, ...t.reasons }[removal.reason]}
+						</p>
+						{#if removal.byOperator}<p class="hint">{t.byOperator(CONTACT)}</p>{/if}
 						<p class="text">{removal.decisionReason}</p>
 					</li>
 				{/each}
@@ -118,7 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{#each data.mine as report (report.id)}
 					<li>
 						<p class="meta">
-							<strong>{kind(report.kind)}</strong>
+							<strong>{n.kinds[report.kind]}</strong>
 							{#if report.postTitle}· {report.postTitle}{/if} · {t.reportedAt(report.reportedWhen)}
 						</p>
 						<p>
@@ -173,23 +155,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		margin: 0;
 		padding-left: 12px;
 		border-left: 2px solid var(--rule);
-	}
-
-	fieldset {
-		margin: 0;
-		padding: 0;
-		border: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	legend {
-		font-weight: 600;
-		margin-bottom: 4px;
-	}
-
-	.check {
-		font-weight: 400;
 	}
 
 	a {

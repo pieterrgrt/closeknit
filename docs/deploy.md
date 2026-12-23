@@ -128,6 +128,17 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
 
 Try a restore on a spare machine before you rely on it. Scheduled backups with monitoring belong to milestone M5; this is the minimum until then.
 
+## Handling reports
+
+Notices from the form at `/melden`, and reports that a group left open for seven days, are decided at `/beheer/meldingen`. That page only exists for operators. Add one by hand, after that person signed in once:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec db \
+  psql -U closeknit -d closeknit -c "insert into operators (user_id) select id from users where email = 'you@example.org'"
+```
+
+It should answer `INSERT 0 1`. An operator sees what was reported in any group, but nothing else of it. E-mails about new notices go to `CONTACT` in `apps/web/src/lib/i18n/legal.ts`.
+
 ## Logs
 
 The privacy statement says that the logs of the app are deleted after 14 days. Docker does not do that by itself: its default `json-file` driver keeps everything until the container is replaced, and can only rotate by size. On closeknit.eu a nightly job outside this repository empties the log files and deletes what is older than 14 days. On your own server, set up something similar, or change the period in `apps/web/src/lib/i18n/legal.ts`.
