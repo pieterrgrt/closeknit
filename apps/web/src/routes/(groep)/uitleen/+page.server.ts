@@ -15,7 +15,8 @@ const parseKind = (value: unknown): ItemKind | null =>
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const { scope } = requireGroup(locals);
 	const kind = parseKind(url.searchParams.get('kind'));
-	return { kind, items: await listItems(getDb(), scope, { kind }) };
+	const mine = url.searchParams.get('kind') === 'mine';
+	return { kind, mine, items: await listItems(getDb(), scope, { kind, mine }) };
 };
 
 export const actions: Actions = {

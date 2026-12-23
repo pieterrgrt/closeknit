@@ -35,7 +35,7 @@ const nl = {
 		['Prikbord', 'Berichten voor het hele gebouw of voor één verdieping, met reacties.'],
 		['Chat', 'Eén voor het hele gebouw en één per verdieping.'],
 		['Agenda', 'Activiteiten, waar je je voor aanmeldt.'],
-		['Peilingen', 'Met een geheime stem: niemand in de groep ziet wat je koos.'],
+		['Peilingen', 'De uitslag toont aantallen, geen namen.'],
 		['Uitleenhoek', 'Spullen om te lenen of weg te geven.'],
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
 		[
@@ -79,7 +79,7 @@ const en: typeof nl = {
 		['Notice board', 'Messages for the whole building or for one floor, with replies.'],
 		['Chat', 'One for the whole building and one for each floor.'],
 		['Calendar', 'Activities you can sign up for.'],
-		['Polls', 'With a secret vote: nobody in the group sees what you chose.'],
+		['Polls', 'The result shows numbers, no names.'],
 		['Lending corner', 'Things to borrow or to give away.'],
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
 		[

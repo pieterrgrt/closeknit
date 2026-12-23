@@ -55,7 +55,7 @@ export interface NewEvent {
 
 /** Most activities in the list of what is to come. */
 export const UPCOMING_MAX = 100;
-/** Past activities below it. */
+/** Past activities per page, below it. */
 export const PAST_SHOWN = 20;
 
 const isPast = sql<boolean>`coalesce(${events.endsAt}, ${events.startsAt}) <= now()`;
@@ -114,30 +114,43 @@ async function selectEvents(
 	});
 }
 
-/** What is to come, soonest first, and the last of what is past, newest first. */
+/**
+ * What is to come, soonest first, and what is past, newest first in pages.
+ * `before` is the last activity of the page before; `next` is the `before` of the
+ * next page, or null at the end.
+ */
 export async function listEvents(
 	db: Db,
 	scope: GroupScope,
-	options: { subgroupId?: string | null } = {}
-): Promise<{ upcoming: CalendarEvent[]; past: CalendarEvent[] }> {
+	options: { subgroupId?: string | null; before?: string | null } = {}
+): Promise<{ upcoming: CalendarEvent[]; past: CalendarEvent[]; next: string | null }> {
+	const { subgroupId, before } = options;
 	return withContext(db, scope, async (tx) => {
 		const shown = and(
 			eq(events.groupId, scope.groupId),
-			options.subgroupId ? eq(events.subgroupId, options.subgroupId) : undefined
+			subgroupId ? eq(events.subgroupId, subgroupId) : undefined
 		);
+		const older = before
+			? sql`(${events.startsAt}, ${events.id}) < (select b.starts_at, b.id from events b where b.id = ${before})`
+			: undefined;
+		const page = await selectEvents(
+			tx,
+			and(shown, isPast, older),
+			[desc(events.startsAt), desc(events.id)],
+			PAST_SHOWN + 1
+		);
+		const past = page.slice(0, PAST_SHOWN);
 		return {
-			upcoming: await selectEvents(
-				tx,
-				and(shown, sql`not (${isPast})`),
-				[asc(events.startsAt), asc(events.id)],
-				UPCOMING_MAX
-			),
-			past: await selectEvents(
-				tx,
-				and(shown, isPast),
-				[desc(events.startsAt), desc(events.id)],
-				PAST_SHOWN
-			)
+			upcoming: before
+				? []
+				: await selectEvents(
+						tx,
+						and(shown, sql`not (${isPast})`),
+						[asc(events.startsAt), asc(events.id)],
+						UPCOMING_MAX
+					),
+			past,
+			next: page.length > PAST_SHOWN ? past.at(-1)!.id : null
 		};
 	});
 }

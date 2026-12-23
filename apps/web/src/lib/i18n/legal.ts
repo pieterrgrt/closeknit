@@ -44,7 +44,7 @@ export const privacyText: Record<
 			{
 				heading: 'Wie het ziet',
 				text: [
-					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat, activiteiten en peilingen van een verdieping alleen de leden van die verdieping. Wie zich aanmeldt voor een activiteit, zien allen die de activiteit zien. Wat je stemt, ziet niemand in de groep; wel hoeveel stemmen elk antwoord kreeg. Een aanvraag in de uitleenhoek ziet alleen de eigenaar van het voorwerp. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
+					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat, activiteiten en peilingen van een verdieping alleen de leden van die verdieping. Wie zich aanmeldt voor een activiteit, zien allen die de activiteit zien. De uitslag van een peiling toont hoeveel stemmen elk antwoord kreeg, niet wie wat stemde; bij weinig stemmers kan uit de aantallen blijken wat iemand koos. Een aanvraag in de uitleenhoek ziet alleen de eigenaar van het voorwerp. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
 				]
 			},
 			{
@@ -103,7 +103,7 @@ export const privacyText: Record<
 			{
 				heading: 'Who sees it',
 				text: [
-					'What you write in a group is seen only by the members of that group; a floor’s chat, activities and polls only by the members of that floor. Everyone who sees an activity sees who signed up for it. Nobody in the group sees what you vote, only how many votes each answer got. A request in the lending corner is seen only by the owner of the thing. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
+					'What you write in a group is seen only by the members of that group; a floor’s chat, activities and polls only by the members of that floor. Everyone who sees an activity sees who signed up for it. The result of a poll shows how many votes each answer got, not who voted what; with few voters the numbers can give away what someone chose. A request in the lending corner is seen only by the owner of the thing. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
 				]
 			},
 			{

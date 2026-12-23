@@ -30,6 +30,7 @@ import {
 	listPolls,
 	listSubgroups,
 	redeemInvite,
+	removeMember,
 	requestItem,
 	schema,
 	setAttendance,
@@ -342,7 +343,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			const id = await createPoll(app.db, noor, poll({ subgroupId: ground }));
 			const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
 			for (const other of [scope, await newGroup()]) {
-				expect(await listPolls(app.db, other)).toEqual({ open: [], closed: [] });
+				expect(await listPolls(app.db, other)).toEqual({ open: [], closed: [], next: null });
 				expect(await vote(app.db, other, id, [friday!])).toBe(false);
 				expect(await closePoll(app.db, other, id)).toBe(false);
 				const results = await withContext(app.db, other, (tx) =>
@@ -351,6 +352,30 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 				expect([...results]).toEqual([]);
 			}
 		});
+	});
+
+	it('pages through past activities and closed polls without doubles or gaps', async () => {
+		const scope = await newGroup();
+		const { groupId } = scope;
+		for (let i = 0; i < 23; i++) {
+			await createEvent(app.db, scope, event({ title: `A${i}`, startsAt: inHours(i + 1) }));
+			await createPoll(app.db, scope, poll({ question: `P${i}` }));
+		}
+		await owner.db
+			.update(events)
+			.set({ startsAt: sql`starts_at - interval '2 days'` })
+			.where(eq(events.groupId, groupId));
+		await owner.db.update(polls).set({ closedAt: new Date() }).where(eq(polls.groupId, groupId));
+		const past = await listEvents(app.db, scope);
+		const earlier = await listEvents(app.db, scope, { before: past.next });
+		const titles = [...past.past, ...earlier.past].map((e) => e.title);
+		expect(titles).toEqual(Array.from({ length: 23 }, (_, i) => `A${22 - i}`));
+		expect([past.past.length, earlier.next]).toEqual([20, null]);
+		const closed = await listPolls(app.db, scope);
+		const older = await listPolls(app.db, scope, { before: closed.next });
+		const questions = [...closed.closed, ...older.closed].map((p) => p.question);
+		expect(questions).toEqual(Array.from({ length: 23 }, (_, i) => `P${22 - i}`));
+		expect([closed.closed.length, older.next]).toEqual([20, null]);
 	});
 
 	describe('lending corner', () => {
@@ -379,6 +404,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 				.set({ updatedAt: inHours(-31 * 24) })
 				.where(eq(items.id, id));
 			expect(await listItems(app.db, noor)).toHaveLength(1);
+			// Off the list, but its owner still finds it and can delete it.
+			expect(await listItems(app.db, noor, { mine: true })).toHaveLength(1);
+			expect(await getItem(app.db, noor, id)).not.toBeNull();
 			await refused(createItem(app.db, noor, { ...drill, title: 'x'.repeat(101) }), '23514');
 			await refused(createItem(app.db, { ...scope, userId: await newUser() }, drill), '42501');
 			expect(await listItems(app.db, await newGroup())).toEqual([]);
@@ -410,6 +438,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect(await withdrawRequest(app.db, sem, id)).toBe(true);
 			expect(await withdrawRequest(app.db, sem, id)).toBe(false);
 			await setItemStatus(app.db, noor, id, 'reserved');
+			expect(await requestItem(app.db, sem, id, '')).toBe(false);
+			// Once gone, only its owner and who asked can open it.
+			await setItemStatus(app.db, noor, id, 'gone');
+			expect(await getItem(app.db, sem, id)).toBeNull();
+			expect(await getItem(app.db, lou, id)).not.toBeNull();
+			await setItemStatus(app.db, noor, id, 'available');
+			// Nobody would read a request to someone who left.
+			await removeMember(app.db, scope, noor.userId);
+			expect((await getItem(app.db, sem, id))!.item.ownerActive).toBe(false);
 			expect(await requestItem(app.db, sem, id, '')).toBe(false);
 			// The owner of the group may delete it, another member may not.
 			expect(await deleteItem(app.db, sem, id)).toBe(false);

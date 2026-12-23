@@ -76,12 +76,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<Filters
 		label={t.filter}
 		options={[
-			{ label: t.all, href: resolve(`/(groep)/uitleen${list('')}`), current: !data.kind },
+			{
+				label: t.all,
+				href: resolve(`/(groep)/uitleen${list('')}`),
+				current: !data.kind && !data.mine
+			},
 			...kinds.map((kind) => ({
 				label: t.kindTags[kind],
 				href: resolve(`/(groep)/uitleen${list(`kind=${kind}`)}`),
 				current: data.kind === kind
-			}))
+			})),
+			{ label: t.mine, href: resolve(`/(groep)/uitleen${list('kind=mine')}`), current: data.mine }
 		]}
 	/>
 

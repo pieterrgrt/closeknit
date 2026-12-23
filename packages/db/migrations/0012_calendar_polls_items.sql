@@ -388,7 +388,18 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- False when it is not available, one's own, or already asked for.
+-- Whether someone is (still) an active member of the current group.
+CREATE FUNCTION app.is_active_actor(p_actor uuid) RETURNS boolean
+	LANGUAGE sql STABLE SECURITY DEFINER
+	SET search_path = pg_catalog, pg_temp
+	AS $$
+	SELECT app.member_role() IS NOT NULL AND EXISTS (
+		SELECT 1 FROM public.actors a JOIN public.memberships m ON m.user_id = a.user_id
+			WHERE a.id = p_actor AND m.group_id = app.current_group_id() AND m.status = 'active')
+$$;
+--> statement-breakpoint
+-- False when it is not available, one's own, already asked for, or its owner has
+-- left the group and would never read it.
 CREATE FUNCTION app.request_item(p_item uuid, p_message text) RETURNS boolean
 	LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 	SET search_path = pg_catalog, pg_temp
@@ -397,7 +408,7 @@ BEGIN
 	PERFORM 1 FROM public.items i
 		WHERE i.id = p_item AND i.group_id = app.current_group_id()
 			AND app.member_role() IS NOT NULL AND i.status = 'available'
-			AND i.owner_actor_id <> app.my_actor()
+			AND i.owner_actor_id <> app.my_actor() AND app.is_active_actor(i.owner_actor_id)
 		FOR SHARE;
 	IF NOT FOUND THEN
 		RETURN false;
@@ -564,6 +575,10 @@ GRANT EXECUTE ON FUNCTION app.create_item(text, text, text) TO closeknit_app;
 REVOKE ALL ON FUNCTION app.set_item_status(uuid, text) FROM PUBLIC;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION app.set_item_status(uuid, text) TO closeknit_app;
+--> statement-breakpoint
+REVOKE ALL ON FUNCTION app.is_active_actor(uuid) FROM PUBLIC;
+--> statement-breakpoint
+GRANT EXECUTE ON FUNCTION app.is_active_actor(uuid) TO closeknit_app;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION app.request_item(uuid, text) FROM PUBLIC;
 --> statement-breakpoint

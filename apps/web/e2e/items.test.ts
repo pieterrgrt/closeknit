@@ -35,7 +35,12 @@ test('a member offers something, another asks, and the owner of it decides', asy
 	await member.getByLabel('Status').selectOption('Gone');
 	await member.getByRole('button', { name: 'Save' }).click();
 	await expect(member.getByText('Gone', { exact: true }).first()).toBeVisible();
-	expect((await owner.reload())?.status()).toBe(404);
+	// Whoever asked can still open it and withdraw; it is off the list.
+	expect((await owner.reload())?.status()).toBe(200);
+	const thing = owner.url();
+	await owner.getByRole('link', { name: 'Back to the lending corner' }).click();
+	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
+	await owner.goto(thing);
 
 	await member.goto(member.url().replace('lang=en', 'lang=nl'));
 	await member.getByLabel('Status').selectOption('Beschikbaar');

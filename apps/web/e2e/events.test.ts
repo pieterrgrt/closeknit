@@ -43,7 +43,7 @@ test('members post activities, sign up and withdraw; the maker calls it off', as
 	await owner.getByRole('button', { name: 'Withdraw' }).click();
 	await expect(owner.getByRole('heading', { name: /^Who is coming/ })).toHaveCount(0);
 
-	await member.getByText('Cancel it').click();
+	await member.locator('summary', { hasText: 'Cancel it' }).click();
 	await member.getByRole('button', { name: 'Cancel it' }).click();
 	await expect(member.getByText('Cancelled', { exact: true })).toBeVisible();
 	await owner.reload();

@@ -80,6 +80,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{#if data.requests[0]?.message}<p class="text">{data.requests[0].message}</p>{/if}
 			<button type="submit" class="btn">{t.withdraw}</button>
 		</form>
+	{:else if !data.item.ownerActive}
+		<p class="hint">{t.ownerLeft}</p>
 	{:else if data.item.status === 'available'}
 		<form method="POST" action="{data.actionQuery}/ask">
 			<h2>{t.ask[data.item.kind]}</h2>

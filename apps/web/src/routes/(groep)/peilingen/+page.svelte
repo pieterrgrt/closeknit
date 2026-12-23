@@ -24,6 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			form.error
 	);
 
+	const floorQuery = $derived(data.floor ? `floor=${data.floor}` : '');
 	const list = (extra: string): '' | `?${string}` => {
 		const query = [data.query.slice(1), extra].filter(Boolean).join('&');
 		return query ? `?${query}` : '';
@@ -207,7 +208,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<ul class="polls" aria-label={t.title}>
 			{#each data.open as poll (poll.id)}{@render card(poll)}{/each}
 		</ul>
-	{:else}
+	{:else if data.firstPage}
 		<p class="hint">{t.empty}</p>
 	{/if}
 
@@ -218,6 +219,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{#each data.closed as poll (poll.id)}{@render card(poll)}{/each}
 			</ul>
 		</section>
+	{/if}
+	{#if data.next}
+		<a
+			class="btn"
+			href={resolve(
+				`/(groep)/peilingen${list([floorQuery, `before=${data.next}`].filter(Boolean).join('&'))}`
+			)}>{t.older}</a
+		>
+	{/if}
+	{#if !data.firstPage}
+		<a href={resolve(`/(groep)/peilingen${list(floorQuery)}`)}>{t.newest}</a>
 	{/if}
 </GroupScreen>
 

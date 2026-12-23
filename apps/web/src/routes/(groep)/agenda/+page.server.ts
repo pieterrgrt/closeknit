@@ -24,13 +24,21 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.filter((f) => f.mine)
 		.map(({ id, name }) => ({ id, name }));
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
-	const { upcoming, past } = await listEvents(getDb(), scope, { subgroupId: floor });
+	const before = parseId(url.searchParams.get('before'));
+	const { upcoming, past, next } = await listEvents(getDb(), scope, { subgroupId: floor, before });
 	const dated = (event: CalendarEvent) => ({
 		...event,
 		when: formatPeriod(event.startsAt, event.endsAt, locals.lang),
 		leaf: dayParts(event.startsAt, locals.lang)
 	});
-	return { floors, floor, upcoming: upcoming.map(dated), past: past.map(dated) };
+	return {
+		floors,
+		floor,
+		firstPage: before === null,
+		upcoming: upcoming.map(dated),
+		past: past.map(dated),
+		next
+	};
 };
 
 export const actions: Actions = {

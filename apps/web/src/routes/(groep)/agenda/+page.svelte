@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let { data, form }: PageProps = $props();
 	const t = $derived(eventText[data.lang]);
 
+	const floorQuery = $derived(data.floor ? `floor=${data.floor}` : '');
 	const list = (extra: string): '' | `?${string}` => {
 		const query = [data.query.slice(1), extra].filter(Boolean).join('&');
 		return query ? `?${query}` : '';
@@ -150,16 +151,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		/>
 	{/if}
 
-	<section class="part" aria-labelledby="upcoming-heading">
-		<h2 id="upcoming-heading">{t.upcoming}</h2>
-		{#if data.upcoming.length}
-			<ul>
-				{#each data.upcoming as event (event.id)}{@render row(event)}{/each}
-			</ul>
-		{:else}
-			<p class="hint">{t.empty}</p>
-		{/if}
-	</section>
+	{#if data.firstPage}
+		<section class="part" aria-labelledby="upcoming-heading">
+			<h2 id="upcoming-heading">{t.upcoming}</h2>
+			{#if data.upcoming.length}
+				<ul>
+					{#each data.upcoming as event (event.id)}{@render row(event)}{/each}
+				</ul>
+			{:else}
+				<p class="hint">{t.empty}</p>
+			{/if}
+		</section>
+	{/if}
 
 	{#if data.past.length}
 		<section class="part" aria-labelledby="past-heading">
@@ -168,6 +171,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{#each data.past as event (event.id)}{@render row(event)}{/each}
 			</ul>
 		</section>
+	{/if}
+	{#if data.next}
+		<a
+			class="btn"
+			href={resolve(
+				`/(groep)/agenda${list([floorQuery, `before=${data.next}`].filter(Boolean).join('&'))}`
+			)}>{t.older}</a
+		>
+	{/if}
+	{#if !data.firstPage}
+		<a href={resolve(`/(groep)/agenda${list(floorQuery)}`)}>{t.newest}</a>
 	{/if}
 </GroupScreen>
 

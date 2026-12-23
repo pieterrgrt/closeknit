@@ -119,20 +119,34 @@ async function selectPolls(tx: Tx, where: SQL | undefined, limit: number): Promi
 	});
 }
 
-/** Open polls and the last closed ones, both newest first. */
+/**
+ * Open polls and the last closed ones, both newest first. `before` is the last
+ * closed poll of the page before; `next` is the `before` of the next page.
+ */
 export async function listPolls(
 	db: Db,
 	scope: GroupScope,
-	options: { subgroupId?: string | null } = {}
-): Promise<{ open: Poll[]; closed: Poll[] }> {
+	options: { subgroupId?: string | null; before?: string | null } = {}
+): Promise<{ open: Poll[]; closed: Poll[]; next: string | null }> {
 	return withContext(db, scope, async (tx) => {
 		const shown = and(
 			eq(polls.groupId, scope.groupId),
 			options.subgroupId ? eq(polls.subgroupId, options.subgroupId) : undefined
 		);
+		const { before } = options;
+		const older = before
+			? sql`(${polls.createdAt}, ${polls.id}) < (select b.created_at, b.id from polls b where b.id = ${before})`
+			: undefined;
+		const page = await selectPolls(
+			tx,
+			and(shown, sql`not ${isOpen}`, older),
+			CLOSED_POLLS_SHOWN + 1
+		);
+		const closed = page.slice(0, CLOSED_POLLS_SHOWN);
 		return {
-			open: await selectPolls(tx, and(shown, isOpen), OPEN_POLLS_MAX),
-			closed: await selectPolls(tx, and(shown, sql`not ${isOpen}`), CLOSED_POLLS_SHOWN)
+			open: before ? [] : await selectPolls(tx, and(shown, isOpen), OPEN_POLLS_MAX),
+			closed,
+			next: page.length > CLOSED_POLLS_SHOWN ? closed.at(-1)!.id : null
 		};
 	});
 }

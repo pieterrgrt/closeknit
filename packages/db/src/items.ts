@@ -28,6 +28,8 @@ export interface Item {
 	title: string;
 	description: string;
 	status: ItemStatus;
+	/** False once the owner has left the group: nobody would read a request. */
+	ownerActive: boolean;
 	createdAt: Date;
 	/** The signed-in user asked for it. */
 	requested: boolean;
@@ -52,8 +54,14 @@ export interface NewItem {
 /** Most things in the list. */
 export const ITEMS_MAX = 200;
 
+/** The policy on `actors` shows only the signed-in user's own. */
+const isOwn = sql`${items.ownerActorId} in (select a.id from actors a)`;
+
 /** Shown in the group; what is gone only to its owner, for thirty days. */
-const listed = sql`(${items.status} <> 'gone' or (${items.ownerActorId} in (select a.id from actors a) and ${items.updatedAt} > now() - interval '30 days'))`;
+const listed = sql`(${items.status} <> 'gone' or (${isOwn} and ${items.updatedAt} > now() - interval '30 days'))`;
+
+/** Its own page stays open to its owner and who asked, so they can still delete and withdraw. */
+const reachable = sql`(${items.status} <> 'gone' or ${isOwn} or exists (select 1 from ${itemRequests} r where r.item_id = ${items.id} and r.requester_actor_id in (select a.id from actors a)))`;
 
 async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promise<Item[]> {
 	const rows = await tx
@@ -64,6 +72,7 @@ async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promi
 			title: items.title,
 			description: items.description,
 			status: items.status,
+			ownerActive: sql<boolean>`app.is_active_actor(${items.ownerActorId})`,
 			createdAt: items.createdAt
 		})
 		.from(items)
@@ -89,18 +98,21 @@ async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promi
 	});
 }
 
-/** What is there to borrow or to have, available first, newest first. */
+/**
+ * What is there to borrow or to have, available first, newest first. With `mine`
+ * everything of the signed-in user, also what has been gone for long.
+ */
 export async function listItems(
 	db: Db,
 	scope: GroupScope,
-	options: { kind?: ItemKind | null } = {}
+	options: { kind?: ItemKind | null; mine?: boolean } = {}
 ): Promise<Item[]> {
 	return withContext(db, scope, (tx) =>
 		selectItems(
 			tx,
 			and(
 				eq(items.groupId, scope.groupId),
-				listed,
+				options.mine ? isOwn : listed,
 				options.kind ? eq(items.kind, options.kind) : undefined
 			),
 			ITEMS_MAX
@@ -109,7 +121,7 @@ export async function listItems(
 }
 
 /**
- * One thing, with the requests the signed-in user may read: all of them for its
+ * One thing, also when it is gone for its owner and who asked for it, with the requests the signed-in user may read: all of them for its
  * owner, otherwise only their own. Null if there is none to see.
  */
 export async function getItem(
@@ -120,7 +132,7 @@ export async function getItem(
 	return withContext(db, scope, async (tx) => {
 		const [item] = await selectItems(
 			tx,
-			and(eq(items.groupId, scope.groupId), eq(items.id, itemId), listed),
+			and(eq(items.groupId, scope.groupId), eq(items.id, itemId), reachable),
 			1
 		);
 		if (!item) return null;

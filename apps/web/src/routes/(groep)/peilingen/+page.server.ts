@@ -27,14 +27,22 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.filter((f) => f.mine)
 		.map(({ id, name }) => ({ id, name }));
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
-	const { open, closed } = await listPolls(getDb(), scope, { subgroupId: floor });
+	const before = parseId(url.searchParams.get('before'));
+	const { open, closed, next } = await listPolls(getDb(), scope, { subgroupId: floor, before });
 	const dated = (poll: Poll) => ({
 		...poll,
 		when: formatMoment(poll.createdAt, locals.lang),
 		closes: poll.closesAt && formatMoment(poll.closesAt, locals.lang),
 		manageable: poll.mine || isAdmin
 	});
-	return { floors, floor, open: open.map(dated), closed: closed.map(dated) };
+	return {
+		floors,
+		floor,
+		firstPage: before === null,
+		open: open.map(dated),
+		closed: closed.map(dated),
+		next
+	};
 };
 
 /** The poll a form is about; its errors are shown there. */

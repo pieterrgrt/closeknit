@@ -71,6 +71,25 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 	await page.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
 	const message = page.url();
 
+	await check(page, [
+		`${site}/inloggen?lang=en`,
+		`${site}/groepen?lang=en`,
+		`${site}/groepen/nieuw?lang=en`,
+		`${group}/?lang=en`,
+		`${group}/prikbord?lang=en`,
+		message,
+		`${group}/chat?lang=en`,
+		`${group}/leden?lang=en`,
+		`${group}/uitnodigen?lang=en`,
+		`${group}/meldingen?lang=en`
+	]);
+});
+
+test('the calendar, polls and lending corner of a group', async ({ browser }) => {
+	const page = await signIn(browser, 'toegankelijk-samen');
+	const group = `http://samen-${run}.closeknit.localhost:4173`;
+	await createGroup(page, `Samen ${run}`, false);
+
 	const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 	await page.goto(`${group}/agenda?lang=en`);
 	await page.getByText('Add an activity').click();
@@ -89,7 +108,7 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		await page.getByRole('button', { name: 'Post' }).click();
 		await expect(page.getByRole('heading', { name: question })).toBeVisible();
 	}
-	await page.getByLabel('One').first().check();
+	await page.getByRole('radio', { name: 'One' }).first().check();
 	await page.getByRole('button', { name: 'Vote' }).first().click();
 	await expect(page.getByText('1 person voted')).toBeVisible();
 
@@ -102,20 +121,10 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 	const thing = page.url();
 
 	await check(page, [
-		`${site}/inloggen?lang=en`,
-		`${site}/groepen?lang=en`,
-		`${site}/groepen/nieuw?lang=en`,
-		`${group}/?lang=en`,
-		`${group}/prikbord?lang=en`,
-		message,
-		`${group}/chat?lang=en`,
 		`${group}/agenda?lang=en`,
 		activity,
 		`${group}/peilingen?lang=en`,
 		`${group}/uitleen?lang=en`,
-		thing,
-		`${group}/leden?lang=en`,
-		`${group}/uitnodigen?lang=en`,
-		`${group}/meldingen?lang=en`
+		thing
 	]);
 });
