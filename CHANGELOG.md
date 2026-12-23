@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
+
 ### Added
 
 - Installing on a phone: the web app manifest has a `maskable` icon, and `/` sends whoever is signed in on to their groups, so the installed app opens there. No service worker, so nothing works offline.
