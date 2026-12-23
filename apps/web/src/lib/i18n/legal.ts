@@ -63,6 +63,12 @@ export const privacyText: Record<
 				]
 			},
 			{
+				heading: 'Als je ons schrijft',
+				text: [
+					'Wat je op het contactformulier invult (je e-mailadres, je naam als je die geeft en je bericht), komt per mail bij ons aan, via onze eigen mailserver. We gebruiken het alleen om je te antwoorden (art. 6 lid 1 sub f AVG; bij vragen over je account sub b) en wissen het als het daarvoor niet meer nodig is. De app slaat het niet op. Om misbruik te beperken tellen we berichten per IP-adres in het werkgeheugen; dat adres verdwijnt daar binnen ruim twee uur.'
+				]
+			},
+			{
 				heading: 'Cookies',
 				text: [
 					'Eén cookie om je 30 dagen ingelogd te houden en, als je een passkey gebruikt, een tweede die na 5 minuten vervalt. Beide zijn nodig voor de dienst; daarvoor is geen toestemming nodig (§ 25 lid 2 nr. 2 TDDDG). Het voorbeeld onder /demo onthoudt je kleur en thema in je browser. Geen cookies van anderen, geen statistieken.'
@@ -122,6 +128,12 @@ export const privacyText: Record<
 				]
 			},
 			{
+				heading: 'When you write to us',
+				text: [
+					'What you fill in on the contact form (your e-mail address, your name if you give it, and your message) reaches us by e-mail, through our own mail server. We only use it to answer you (Art. 6(1)(f) GDPR; for questions about your account, point (b)) and delete it once it is no longer needed for that. The app does not store it. To limit abuse we count messages per IP address in the server’s memory; that address is removed from it within a little over two hours.'
+				]
+			},
+			{
 				heading: 'Cookies',
 				text: [
 					'One cookie to keep you signed in for 30 days and, if you use a passkey, a second one that expires after 5 minutes. Both are needed for the service, so no consent is required (§ 25(2) no. 2 TDDDG). The example under /demo remembers your colour and theme in your browser. No third-party cookies, no statistics.'
@@ -144,6 +156,7 @@ export const impressumGerman = {
 	intro: 'Angaben gemäß § 5 DDG',
 	address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Deutschland'],
 	contact: 'Kontakt',
+	form: 'Kontaktformular',
 	dsa: 'Kontaktstelle nach Art. 11 und 12 DSA',
 	languages: 'Sprachen: Deutsch, Englisch, Niederländisch.'
 };
@@ -158,6 +171,7 @@ export const impressumTranslation: Record<
 		intro: 'Gegevens volgens § 5 DDG',
 		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlijn', 'Duitsland'],
 		contact: 'Contact',
+		form: 'contactformulier',
 		dsa: 'Contactpunt volgens art. 11 en 12 DSA',
 		languages: 'Talen: Duits, Engels, Nederlands.'
 	},
@@ -167,6 +181,7 @@ export const impressumTranslation: Record<
 		intro: 'Information under § 5 DDG',
 		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Germany'],
 		contact: 'Contact',
+		form: 'contact form',
 		dsa: 'Point of contact under Art. 11 and 12 DSA',
 		languages: 'Languages: German, English, Dutch.'
 	}

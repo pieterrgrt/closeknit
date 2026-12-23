@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Contact form at `/contact`, in Dutch and English, linked from the footer and the legal notice: a second quick way to reach us next to e-mail (§ 5 DDG). The message goes to our own address by e-mail and is not stored. At most five messages per hour per IP address and twenty together.
 - Calendar (M4): at `/agenda` members post activities with a start, an optional end, place and description, for the whole group or for their own floor, and answer "I'm coming" or "Maybe". What is to come stands first, below it what is past, in pages of twenty. The maker, owners and admins call an activity off (it stays, marked) or delete it. Tables `events` and `event_attendees`.
 - Polls (M4): at `/peilingen` a question with two to eight answers, one or several to choose, with an optional closing time. Votes are secret: the app role cannot read who voted what, and the count shows only after voting or closing. The maker, owners and admins close and delete. Tables `polls`, `poll_options` and `poll_votes`.
 - Lending corner (M4): at `/uitleen` members offer things to borrow or to have, and ask for them with an optional message. Only the owner of a thing reads the requests and changes its status, not the admins. What is gone leaves the list for everyone else at once, for its owner after thirty days; under "Mine" the owner keeps all of it. Tables `items` and `item_requests`.
