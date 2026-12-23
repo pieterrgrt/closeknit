@@ -15,6 +15,18 @@ describe('RateLimiter', () => {
 		now = 1000;
 		expect(limiter.take('a')).toBe(true);
 	});
+
+	it('forgets only counters whose window is over', () => {
+		let now = 0;
+		const limiter = new RateLimiter(1, 1000, () => now);
+		limiter.take('old');
+		now = 500;
+		limiter.take('new');
+		now = 1000;
+		limiter.prune();
+		expect(limiter.size).toBe(1);
+		expect(limiter.take('new')).toBe(false);
+	});
 });
 
 describe('isPrivateAddress', () => {

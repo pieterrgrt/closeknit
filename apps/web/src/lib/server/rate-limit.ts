@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+/** Every limiter there is, so that `pruneLimiters()` misses none. */
+const limiters: RateLimiter[] = [];
+
 /**
  * A fixed-window counter kept in memory. Enough for one app process; the
  * counts reset when the app restarts.
@@ -12,12 +15,14 @@ export class RateLimiter {
 		readonly limit: number,
 		readonly windowMs: number,
 		readonly now: () => number = Date.now
-	) {}
+	) {
+		limiters.push(this);
+	}
 
 	/** Counts one attempt for `key`; returns false once the limit is reached. */
 	take(key: string): boolean {
 		const now = this.now();
-		if (this.#hits.size > 10_000) this.#prune(now);
+		if (this.#hits.size > 10_000) this.prune();
 		const entry = this.#hits.get(key);
 		if (!entry || entry.resetAt <= now) {
 			this.#hits.set(key, { count: 1, resetAt: now + this.windowMs });
@@ -28,9 +33,21 @@ export class RateLimiter {
 		return true;
 	}
 
-	#prune(now: number): void {
+	/** The number of counters in memory. */
+	get size(): number {
+		return this.#hits.size;
+	}
+
+	/** Forgets every counter whose window is over. */
+	prune(): void {
+		const now = this.now();
 		for (const [key, entry] of this.#hits) if (entry.resetAt <= now) this.#hits.delete(key);
 	}
+}
+
+/** Forgets the counters of every limiter whose window is over: the keys are addresses and user ids. */
+export function pruneLimiters(): void {
+	for (const limiter of limiters) limiter.prune();
 }
 
 /**

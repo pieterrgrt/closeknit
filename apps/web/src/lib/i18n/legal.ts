@@ -32,7 +32,7 @@ export const privacyText: Record<
 					'Je e-mailadres, om je een inloglink te sturen; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
 					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Meldingen die je doet of die over jouw berichten gaan.',
-					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres kan daar blijven staan tot de app opnieuw start.'
+					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
 				]
 			},
 			{
@@ -57,8 +57,8 @@ export const privacyText: Record<
 				heading: 'Hoe lang',
 				text: [
 					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
-					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie worden nog niet automatisch gewist.',
-					'Meldingen worden nog niet automatisch gewist; ze blijven bewaard zolang de groep bestaat, of tot het account wordt verwijderd van wie de melding deed of over wie ze gaat.',
+					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie wissen we binnen een uur.',
+					'Een melding wissen we zes maanden na de beslissing, of eerder als de groep verdwijnt of het account wordt verwijderd van wie de melding deed of over wie ze gaat. Een melding waarover nog niet is beslist, blijft staan.',
 					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
 				]
 			},
@@ -91,7 +91,7 @@ export const privacyText: Record<
 					'Your e-mail address, to send you a sign-in link; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
 					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Reports you make or that concern your messages.',
-					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address can stay there until the app restarts.'
+					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
 				]
 			},
 			{
@@ -116,8 +116,8 @@ export const privacyText: Record<
 				heading: 'How long',
 				text: [
 					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
-					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; the record of an expired session is not yet deleted automatically.',
-					'Reports are not yet deleted automatically; they are kept as long as the group exists, or until the account of the person who made the report, or whom it concerns, is deleted.',
+					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; we delete the record of an expired session within an hour.',
+					'We delete a report six months after the decision, or earlier if the group or the account of the person who made the report, or whom it concerns, is deleted. A report that has not been decided yet stays.',
 					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
 				]
 			},
