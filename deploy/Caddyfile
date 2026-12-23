@@ -4,13 +4,17 @@
 {
 	email {$ACME_EMAIL}
 
-	# Errors are logged without the visitor's address.
+	# Errors are logged without the visitor's address, and without the parts of a
+	# request that can carry a secret: the query string, the referring page and
+	# the code in an invitation address.
 	log default {
 		format filter {
 			wrap json
 			request>remote_ip delete
 			request>remote_port delete
 			request>client_ip delete
+			request>uri regexp "(\?|/uitnodiging/).*" "${1}REDACTED"
+			request>headers>Referer delete
 		}
 	}
 

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
+
 ### Added
 
 - Contact form at `/contact`, in Dutch and English, linked from the footer and the legal notice: a second quick way to reach us next to e-mail (§ 5 DDG). The message goes to our own address by e-mail and is not stored. At most five messages per hour per IP address and twenty together.
