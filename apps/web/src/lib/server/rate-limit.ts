@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+/** Every limiter there is, so that `pruneLimiters()` misses none. */
+const limiters: RateLimiter[] = [];
+
 /**
  * A fixed-window counter kept in memory. Enough for one app process; the
  * counts reset when the app restarts.
@@ -12,7 +15,9 @@ export class RateLimiter {
 		readonly limit: number,
 		readonly windowMs: number,
 		readonly now: () => number = Date.now
-	) {}
+	) {
+		limiters.push(this);
+	}
 
 	/** Counts one attempt for `key`; returns false once the limit is reached. */
 	take(key: string): boolean {
@@ -38,6 +43,11 @@ export class RateLimiter {
 		const now = this.now();
 		for (const [key, entry] of this.#hits) if (entry.resetAt <= now) this.#hits.delete(key);
 	}
+}
+
+/** Forgets the counters of every limiter whose window is over: the keys are addresses and user ids. */
+export function pruneLimiters(): void {
+	for (const limiter of limiters) limiter.prune();
 }
 
 /**
@@ -72,14 +82,3 @@ export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
 /** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
 export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);
-
-/** Every limiter above, for `prune()` once in a while: the keys are addresses and user ids. */
-export const limiters = [
-	linksPerEmail,
-	linksPerIp,
-	linksOverall,
-	passkeyAttemptsPerIp,
-	writesPerUser,
-	chatPerUser,
-	deletesPerUser
-];

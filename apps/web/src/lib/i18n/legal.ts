@@ -32,7 +32,7 @@ export const privacyText: Record<
 					'Je e-mailadres, om je een inloglink te sturen; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
 					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Meldingen die je doet of die over jouw berichten gaan.',
-					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres kan daar blijven staan tot de app opnieuw start.'
+					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
 				]
 			},
 			{
@@ -91,7 +91,7 @@ export const privacyText: Record<
 					'Your e-mail address, to send you a sign-in link; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
 					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Reports you make or that concern your messages.',
-					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address can stay there until the app restarts.'
+					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
 				]
 			},
 			{

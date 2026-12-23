@@ -3,13 +3,13 @@
 
 import { purgeExpired } from '@closeknit/db';
 import { getDb } from '#lib/server/db.js';
-import { limiters } from '#lib/server/rate-limit.js';
+import { pruneLimiters } from '#lib/server/rate-limit.js';
 
 const HOUR = 60 * 60 * 1000;
 
 /** Deletes what is past its period. A failure is logged and tried again an hour later. */
 export async function cleanUp(purge = () => purgeExpired(getDb())): Promise<void> {
-	for (const limiter of limiters) limiter.prune();
+	pruneLimiters();
 	try {
 		const { sessions, reports } = await purge();
 		if (sessions || reports)
