@@ -59,6 +59,7 @@ export {
 	type Subgroup
 } from './groups.ts';
 export { deleteAccount, deleteGroup, transferOwnership } from './deleting.ts';
+export { purgeExpired } from './retention.ts';
 export {
 	exportAccount,
 	exportGroup,
