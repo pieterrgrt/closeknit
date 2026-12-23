@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
 ALTER TABLE "posts" ADD COLUMN "urgent" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "posts" ADD COLUMN "urgent_mailed_at" timestamp with time zone;--> statement-breakpoint
 -- The addresses an urgent message goes to: the other active members of the group,
