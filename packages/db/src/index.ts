@@ -83,6 +83,7 @@ export {
 } from './export.ts';
 export {
 	BOARD_PAGE,
+	claimUrgentMail,
 	createComment,
 	createPost,
 	deleteComment,
@@ -98,6 +99,8 @@ export {
 export { CHAT_PAGE, deleteMessage, listMessages, sendMessage, type ChatMessage } from './chat.ts';
 export {
 	REPORT_REASONS,
+	claimReportMail,
+	createMessageReport,
 	createReport,
 	decideReport,
 	listMyRemovals,
@@ -107,6 +110,7 @@ export {
 	type MyReport,
 	type OpenReport,
 	type Removal,
+	type ReportKind,
 	type ReportReason,
 	type ReportStatus,
 	type ReportSubject

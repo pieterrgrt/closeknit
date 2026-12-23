@@ -25,7 +25,7 @@ import {
 import type { Attendance } from './events.ts';
 import type { ItemKind, ItemStatus } from './items.ts';
 import { pollAnswers } from './polls.ts';
-import type { ReportReason, ReportStatus } from './reports.ts';
+import type { ReportKind, ReportReason, ReportStatus } from './reports.ts';
 import {
 	actors,
 	comments,
@@ -63,6 +63,7 @@ export interface AccountPost {
 	title: string;
 	body: string;
 	pinned: boolean;
+	urgent: boolean;
 	floor: string | null;
 	createdAt: Date;
 }
@@ -85,7 +86,7 @@ export interface AccountMessage {
 /** A report this person made. The text it is about is not kept with it. */
 export interface AccountReport {
 	id: string;
-	kind: 'post' | 'comment';
+	kind: ReportKind;
 	reason: ReportReason;
 	explanation: string;
 	status: ReportStatus;
@@ -174,6 +175,7 @@ export interface GroupMessage extends AccountMessage {
 export interface GroupReport extends AccountReport {
 	postId: string | null;
 	commentId: string | null;
+	messageId: string | null;
 	subjectCreatedAt: Date;
 }
 
@@ -255,6 +257,7 @@ async function selectPosts(tx: Tx, groupId: string, actorId?: string): Promise<P
 			title: posts.title,
 			body: posts.body,
 			pinned: posts.pinned,
+			urgent: posts.urgent,
 			floor: subgroups.name,
 			createdAt: posts.createdAt
 		})
@@ -311,6 +314,7 @@ async function selectReports(tx: Tx, groupId: string, which?: SQL): Promise<Grou
 			kind: reports.subjectKind,
 			postId: reports.postId,
 			commentId: reports.commentId,
+			messageId: reports.messageId,
 			subjectCreatedAt: reports.subjectCreatedAt,
 			reason: reports.reason,
 			explanation: reports.explanation,
@@ -382,11 +386,12 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 			...activity!.data,
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
-			posts: postRows.map(({ id, title, body, pinned, floor, createdAt }) => ({
+			posts: postRows.map(({ id, title, body, pinned, urgent, floor, createdAt }) => ({
 				id,
 				title,
 				body,
 				pinned,
+				urgent,
 				floor,
 				createdAt
 			})),

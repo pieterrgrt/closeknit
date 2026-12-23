@@ -5,6 +5,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
 	BOARD_PAGE,
+	claimUrgentMail,
 	consumeLoginToken,
 	createComment,
 	createDb,
@@ -21,6 +22,7 @@ import {
 	redeemInvite,
 	removeMember,
 	schema,
+	setMyFloor,
 	setPinned,
 	withContext,
 	type Database,
@@ -28,7 +30,7 @@ import {
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { actors, comments, posts } = schema;
+const { actors, comments, posts, users } = schema;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 	let testDb: TestDatabase;
@@ -215,6 +217,70 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		await expect(
 			withContext(app.db, noor, (tx) => tx.insert(actors).values({ userId: scope.userId }))
 		).rejects.toThrow();
+	});
+
+	it('hands out the addresses for an urgent message once, to its author, without their own', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const email = async ({ userId }: GroupScope) =>
+			(await owner.db.select().from(users).where(eq(users.id, userId)))[0]!.email;
+		const id = await createPost(app.db, noor, { ...note('Lekkage'), urgent: true });
+		expect((await getPost(app.db, sam, id))!.post.urgent).toBe(true);
+
+		// Nobody but the author, not even the owner of the group.
+		expect(await claimUrgentMail(app.db, scope, id)).toEqual([]);
+		expect(await claimUrgentMail(app.db, sam, id)).toEqual([]);
+		expect(await claimUrgentMail(app.db, noor, id)).toEqual(
+			[await email(scope), await email(sam)].sort()
+		);
+		expect(await claimUrgentMail(app.db, noor, id)).toEqual([]);
+
+		// Not for a message that is not urgent, and it cannot become so.
+		const plain = await createPost(app.db, noor, note('Gewoon'));
+		expect(await claimUrgentMail(app.db, noor, plain)).toEqual([]);
+		for (const values of [{ urgent: true }, { urgentMailedAt: null }]) {
+			await expect(
+				withContext(app.db, scope, (tx) => tx.update(posts).set(values))
+			).rejects.toThrow();
+		}
+	});
+
+	it('mails an urgent message for a floor only to that floor', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await listSubgroups(app.db, scope);
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		await setMyFloor(app.db, noor, ground!.id);
+		await setMyFloor(app.db, sam, first!.id);
+		const id = await createPost(app.db, scope, { ...note('Stroom', ground!.id), urgent: true });
+		const [row] = await owner.db.select().from(users).where(eq(users.id, noor.userId));
+		expect(await claimUrgentMail(app.db, scope, id)).toEqual([row!.email]);
+	});
+
+	it('gives no addresses to or of people who wait, left, or are in another group', async () => {
+		const scope = await newGroup(true);
+		await join(scope, 'Wacht');
+		const id = await createPost(app.db, scope, { ...note('Dringend'), urgent: true });
+		// The same person, asking from another group of theirs.
+		const elsewhere = await createGroup(app.db, scope.userId, {
+			slug: `elders-${++count}`,
+			name: 'Elders',
+			type: 'building',
+			requireApproval: false,
+			floors: []
+		});
+		const there = { groupId: elsewhere, userId: scope.userId };
+		await join(there, 'Kim');
+		expect(await claimUrgentMail(app.db, there, id)).toEqual([]);
+		// Someone waiting is not a member yet.
+		expect(await claimUrgentMail(app.db, scope, id)).toEqual([]);
+
+		const open = await newGroup();
+		const noor = await join(open, 'Noor');
+		const left = await createPost(app.db, noor, { ...note('Weg'), urgent: true });
+		await removeMember(app.db, noor, noor.userId);
+		expect(await claimUrgentMail(app.db, noor, left)).toEqual([]);
 	});
 
 	it('gives names only of people who wrote in this group', async () => {

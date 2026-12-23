@@ -30,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		{#if data.post.pinned}
 			<p class="pin"><Icon name="pin" size={14} /> {t.pinned}</p>
 		{/if}
+		{#if data.post.urgent}<p class="urgent">{t.urgent}</p>{/if}
 		<h1>{data.post.title}</h1>
 		<Byline
 			lang={data.lang}
@@ -92,7 +93,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								lang={data.lang}
 								action={reportAction}
 								label={r.reportComment(comment.author.name ?? t.noName)}
-								commentId={comment.id}
+								subjectId={comment.id}
 								error={reportError(comment.id)}
 								sent={reported === comment.id}
 							/>
@@ -144,6 +145,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
+	}
+
+	.urgent {
+		align-self: flex-start;
+		padding: 2px 8px;
+		border: var(--line);
+		font-size: var(--text-s);
+		font-weight: 700;
+		color: var(--ink);
 	}
 
 	.pin {

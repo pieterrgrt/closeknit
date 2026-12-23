@@ -29,6 +29,7 @@ export interface Post {
 	title: string;
 	body: string;
 	pinned: boolean;
+	urgent: boolean;
 	/** The floor it is for, or null for the whole group. */
 	subgroup: string | null;
 	createdAt: Date;
@@ -47,6 +48,8 @@ export interface NewPost {
 	title: string;
 	body: string;
 	subgroupId: string | null;
+	/** Whoever it is for gets an e-mail at once; see `claimUrgentMail()`. */
+	urgent?: boolean;
 }
 
 /** Messages per page of the board. */
@@ -88,6 +91,7 @@ async function selectPosts(tx: Tx, where: SQL | undefined, limit: number): Promi
 			title: posts.title,
 			body: posts.body,
 			pinned: posts.pinned,
+			urgent: posts.urgent,
 			subgroup: subgroups.name,
 			createdAt: posts.createdAt
 		})
@@ -183,6 +187,24 @@ export async function createPost(db: Db, scope: GroupScope, post: NewPost): Prom
 			.values({ ...post, groupId: scope.groupId, authorActorId: await myActor(tx) })
 			.returning({ id: posts.id });
 		return rows[0]!.id;
+	});
+}
+
+/**
+ * The e-mail addresses an urgent message of the signed-in user goes to: the other
+ * active members, or those of the floor it is for. Hands them out once; empty the
+ * second time, and for anything that is not one's own urgent message.
+ */
+export async function claimUrgentMail(
+	db: Db,
+	scope: GroupScope,
+	postId: string
+): Promise<string[]> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx.execute<{ email: string }>(
+			sql`select email from app.claim_urgent_mail(${postId}::uuid)`
+		);
+		return rows.map((r) => r.email);
 	});
 }
 

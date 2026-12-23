@@ -19,16 +19,16 @@ export const variables = defineEnvVars({
 	},
 	SMTP_URL: {
 		description:
-			'Outgoing mail server for sign-in links, e.g. smtps://user:password@mail.example.eu:465.',
+			'Outgoing mail server for sign-in links and urgent messages, e.g. smtps://user:password@mail.example.eu:465.',
 		schema: optional
 	},
 	MAIL_FROM: {
-		description: 'Sender of sign-in links, e.g. "Closeknit <noreply@closeknit.eu>".',
+		description: 'Sender of all e-mail, e.g. "Closeknit <noreply@closeknit.eu>".',
 		schema: optional
 	},
 	MAIL_LOG_LINKS: {
 		description:
-			'Set to "true" to write sign-in links to the log instead of mailing them when SMTP_URL is empty. Development and tests only.',
+			'Set to "true" to write sign-in links and a line per other e-mail to the log instead of sending them when SMTP_URL is empty. Development and tests only.',
 		schema: (value) => value === 'true'
 	}
 });

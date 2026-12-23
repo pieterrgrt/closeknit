@@ -4,8 +4,8 @@
 /**
  * Reporting a message or reply, and deciding on it (DSA art. 16 and 17).
  *
- * Members report through `app.report()`, owners and admins decide through
- * `app.decide_report()`; the app role cannot write to `reports` itself. Who
+ * Members report through `app.report()` and `app.report_message()`, owners and
+ * admins decide through `app.decide_report()`; the app role cannot write to `reports` itself. Who
  * reported something is never shown, not even to admins.
  */
 
@@ -18,6 +18,8 @@ import { comments, posts, reports } from './schema.ts';
 export const REPORT_REASONS = ['illegal', 'harassment', 'privacy', 'spam', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export type ReportStatus = 'open' | 'removed' | 'kept';
+/** A message on the notice board, a reply to one, or a chat message. */
+export type ReportKind = 'post' | 'comment' | 'message';
 export type Decision = Exclude<ReportStatus, 'open'>;
 
 /** What a report is about: a message, or a reply to one. */
@@ -29,7 +31,7 @@ export interface ReportSubject {
 /** A report as an owner or admin sees it. */
 export interface OpenReport {
 	id: string;
-	kind: 'post' | 'comment';
+	kind: ReportKind;
 	reason: ReportReason;
 	explanation: string;
 	createdAt: Date;
@@ -44,7 +46,7 @@ export interface OpenReport {
 /** A report as the member who made it sees it. */
 export interface MyReport {
 	id: string;
-	kind: 'post' | 'comment';
+	kind: ReportKind;
 	reason: ReportReason;
 	status: ReportStatus;
 	decisionReason: string | null;
@@ -56,7 +58,7 @@ export interface MyReport {
 
 /** Something of the signed-in member that was removed after a report. */
 export interface Removal {
-	kind: 'post' | 'comment';
+	kind: ReportKind;
 	subjectCreatedAt: Date;
 	reason: ReportReason;
 	decisionReason: string;
@@ -79,6 +81,42 @@ export async function createReport(
 			sql`select app.report(${subject.postId}::uuid, ${subject.commentId}::uuid, ${reason}, ${explanation}) as id`
 		);
 		return rows[0]!.id;
+	});
+}
+
+/**
+ * Reports a chat message. Throws P0002 if it is not in a chat this member can
+ * read, 22023 for one's own, 42501 for someone who is not an active member.
+ */
+export async function createMessageReport(
+	db: Db,
+	scope: GroupScope,
+	messageId: string,
+	reason: ReportReason,
+	explanation: string
+): Promise<string> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx.execute<{ id: string }>(
+			sql`select app.report_message(${messageId}::uuid, ${reason}, ${explanation}) as id`
+		);
+		return rows[0]!.id;
+	});
+}
+
+/**
+ * The addresses of the owners and admins a new report goes to, without that of the
+ * reporter. Only for who made the report, and once per report.
+ */
+export async function claimReportMail(
+	db: Db,
+	scope: GroupScope,
+	reportId: string
+): Promise<string[]> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx.execute<{ email: string }>(
+			sql`select email from app.claim_report_mail(${reportId}::uuid)`
+		);
+		return rows.map((r) => r.email);
 	});
 }
 
@@ -109,16 +147,24 @@ export async function listOpenReports(db: Db, scope: GroupScope): Promise<OpenRe
 				)
 			)
 			.orderBy(reports.createdAt, reports.id);
+		// Not read from `messages`: an admin sees no chat of a floor they are not on,
+		// only what was reported in it.
+		const chat = await tx.execute<{ report_id: string; body: string }>(
+			sql`select report_id, body from app.reported_messages()`
+		);
+		const said = new Map(chat.map((m) => [m.report_id, m.body]));
 		return rows.map(({ postBody, commentBody, ...r }) => ({
 			...r,
 			kind: r.kind as OpenReport['kind'],
 			reason: r.reason as ReportReason,
 			text:
-				r.kind === 'comment'
-					? commentBody
-					: r.postTitle === null
-						? null
-						: [r.postTitle, postBody].filter(Boolean).join('\n\n')
+				r.kind === 'message'
+					? (said.get(r.id) ?? null)
+					: r.kind === 'comment'
+						? commentBody
+						: r.postTitle === null
+							? null
+							: [r.postTitle, postBody].filter(Boolean).join('\n\n')
 		}));
 	});
 }
@@ -173,7 +219,7 @@ export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal
 }
 
 /**
- * Decides on an open report. 'removed' deletes the message or reply for good.
+ * Decides on an open report. 'removed' deletes what was reported for good.
  * False if there is no open report or no right to decide.
  */
 export async function decideReport(

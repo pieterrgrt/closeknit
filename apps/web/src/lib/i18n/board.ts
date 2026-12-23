@@ -14,6 +14,10 @@ const nl = {
 	audience: 'Voor',
 	everyone: 'Hele groep',
 	audienceHint: 'Iedereen in de groep kan het lezen, ook als het voor één verdieping is.',
+	urgent: 'Dringend',
+	urgentLabel: 'Dringend: stuur meteen een e-mail',
+	urgentHint:
+		'Iedereen voor wie het bericht is, krijgt meteen een e-mail met je naam en de titel. Alleen voor wat niet kan wachten, zoals een lekkage. Hooguit drie keer per dag.',
 	publish: 'Plaatsen',
 	filter: 'Laat zien',
 	all: 'Alles',
@@ -41,6 +45,8 @@ const nl = {
 		title: 'Vul een titel in van hooguit 120 tekens.',
 		body: 'Het bericht mag hooguit 5000 tekens zijn.',
 		comment: 'Vul een reactie in van hooguit 2000 tekens.',
+		tooUrgent:
+			'Er is vandaag al te vaak iets dringends geplaatst. Zet het vinkje bij Dringend uit om het bericht zonder e-mail te plaatsen.',
 		tooFast: 'Je hebt veel geplaatst in korte tijd. Probeer het over een kwartier opnieuw.',
 		notAllowed: 'Dat kan niet (meer).'
 	}
@@ -55,6 +61,10 @@ const en: typeof nl = {
 	audience: 'For',
 	everyone: 'Whole group',
 	audienceHint: 'Everyone in the group can read it, also when it is for one floor.',
+	urgent: 'Urgent',
+	urgentLabel: 'Urgent: send an e-mail at once',
+	urgentHint:
+		'Everyone the message is for gets an e-mail at once, with your name and the title. Only for what cannot wait, such as a leak. At most three times a day.',
 	publish: 'Post',
 	filter: 'Show',
 	all: 'Everything',
@@ -82,9 +92,38 @@ const en: typeof nl = {
 		title: 'Enter a title of at most 120 characters.',
 		body: 'The message can be at most 5000 characters.',
 		comment: 'Enter a reply of at most 2000 characters.',
+		tooUrgent:
+			'Too much was marked urgent today. Clear the box at Urgent to post the message without an e-mail.',
 		tooFast: 'You posted a lot in a short time. Try again in a quarter of an hour.',
 		notAllowed: 'That is not possible (any more).'
 	}
 };
 
 export const boardText: Record<Lang, typeof nl> = { nl, en };
+
+/**
+ * The e-mail about an urgent message, in both languages: nobody chose theirs yet.
+ * It has the title but not the text, which stays in the group.
+ */
+export function urgentMail(message: {
+	group: string;
+	author: string | null;
+	title: string;
+	link: string;
+}): { subject: string; text: string } {
+	const { group, author, title, link } = message;
+	return {
+		subject: `Dringend / Urgent: ${title}`,
+		text: [
+			`${author ?? 'Iemand'} plaatste iets dringends op het prikbord van ${group}:`,
+			title,
+			`Lees het bericht:\n${link}`,
+			'Je krijgt deze e-mail omdat je lid bent van deze groep.',
+			'--',
+			`${author ?? 'Someone'} posted something urgent on the notice board of ${group}:`,
+			title,
+			`Read the message:\n${link}`,
+			'You get this e-mail because you are a member of this group.'
+		].join('\n\n')
+	};
+}

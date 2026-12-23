@@ -32,7 +32,10 @@ const nl = {
 	lead: 'Closeknit is een besloten plek voor de mensen in één gebouw, met een prikbord en een chat per verdieping. Alleen leden zien wat er staat.',
 	worksHeading: 'Wat er werkt',
 	works: [
-		['Prikbord', 'Berichten voor het hele gebouw of voor één verdieping, met reacties.'],
+		[
+			'Prikbord',
+			'Berichten voor het hele gebouw of voor één verdieping, met reacties. Bij iets dringends ook een e-mail.'
+		],
 		['Chat', 'Eén voor het hele gebouw en één per verdieping.'],
 		['Agenda', 'Activiteiten, waar je je voor aanmeldt.'],
 		['Peilingen', 'De uitslag toont aantallen, geen namen.'],
@@ -40,12 +43,12 @@ const nl = {
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
 		[
 			'Melden',
-			'Leden melden een bericht of reactie op het prikbord, beheerders beslissen en geven een reden.'
+			'Leden melden een bericht of reactie op het prikbord of een chatbericht, beheerders beslissen en geven een reden.'
 		],
 		['Downloaden', 'Alles wat je zelf invulde, schreef en koos, als bestand.']
 	],
 	laterHeading: 'Wat er nog niet is',
-	later: 'Een e-mail bij iets dringends, en melden zonder account.',
+	later: 'Melden zonder account.',
 	demoHeading: 'Voorbeeld',
 	demo: 'Ahorn 12 om zelf doorheen te klikken. Niets wordt opgeslagen.',
 	openDemo: 'Open het voorbeeld',
@@ -76,7 +79,10 @@ const en: typeof nl = {
 	lead: 'Closeknit is a private place for the people in one building, with a notice board and a chat for each floor. Only members see what is there.',
 	worksHeading: 'What works',
 	works: [
-		['Notice board', 'Messages for the whole building or for one floor, with replies.'],
+		[
+			'Notice board',
+			'Messages for the whole building or for one floor, with replies. When it is urgent, also an e-mail.'
+		],
 		['Chat', 'One for the whole building and one for each floor.'],
 		['Calendar', 'Activities you can sign up for.'],
 		['Polls', 'The result shows numbers, no names.'],
@@ -84,12 +90,12 @@ const en: typeof nl = {
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
 		[
 			'Reporting',
-			'Members report a message or reply on the notice board, admins decide and give a reason.'
+			'Members report a message or reply on the notice board or a chat message, admins decide and give a reason.'
 		],
 		['Downloading', 'Everything you filled in, wrote and chose yourself, as a file.']
 	],
 	laterHeading: 'What is not there yet',
-	later: 'An e-mail when something is urgent, and reporting without an account.',
+	later: 'Reporting without an account.',
 	demoHeading: 'Example',
 	demo: 'Ahorn 12, to click through yourself. Nothing is stored. The example is in Dutch.',
 	openDemo: 'Open the example',

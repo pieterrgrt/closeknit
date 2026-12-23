@@ -9,14 +9,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import { chatText } from '#lib/i18n/chat.js';
+	import { reportText } from '#lib/i18n/reports.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(chatText[data.lang]);
 	const b = $derived(boardText[data.lang]);
+	const r = $derived(reportText[data.lang]);
+	// Back to the same page of the chat, so the answer is next to the message.
+	const reportAction = $derived(
+		`${data.actionQuery}${data.before ? `before=${data.before}&` : ''}/report`
+	);
+	const reported = $derived(form && 'reported' in form ? form.reported : null);
+	const reportError = (id: string) =>
+		form && 'reportError' in form && form.target === id ? form.reportError : null;
 	const name = $derived(data.floorName ?? t.wholeGroup);
 	const here = $derived(resolve('/(groep)/chat/[kanaal]', { kanaal: data.kanaal }));
 	const query = (extra: string) => {
@@ -31,8 +41,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	};
 
 	onMount(() => {
+		// After reporting, the answer stands with the message, not at the end.
+		const target = form && 'target' in form ? form.target : reported;
+		const message = target && document.getElementById(`message-${target}`);
+		if (message) message.scrollIntoView({ block: 'start' });
 		if (!data.firstPage) return;
-		toEnd();
+		if (!message) toEnd();
 		// New messages from the neighbours, while the page is in view.
 		const timer = setInterval(() => {
 			if (document.visibilityState === 'visible') invalidateAll();
@@ -55,13 +69,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if data.messages.length}
 		<ol class="messages" aria-label={name}>
 			{#each data.messages as message (message.id)}
-				<li class="message" class:mine={message.mine}>
+				<li id="message-{message.id}" class="message" class:mine={message.mine}>
 					<p class="meta">
 						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
 						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
 						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
 					</p>
 					<p class="bubble">{message.body}</p>
+					{#if !message.mine}
+						<ReportForm
+							lang={data.lang}
+							action={reportAction}
+							label={r.reportMessage(message.author.name ?? b.noName)}
+							subjectId={message.id}
+							note={data.floorName ? r.reportFloorLead : null}
+							error={reportError(message.id)}
+							sent={reported === message.id}
+						/>
+					{/if}
 					{#if message.removable}
 						<form method="POST" action="{data.actionQuery}/remove">
 							<input type="hidden" name="id" value={message.id} />
