@@ -1,0 +1,208 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * The calendar: activities, and who comes.
+ *
+ * Reading is limited by the policies in schema.ts, writing goes through functions
+ * in the database that check membership, role and floor.
+ */
+
+import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import type { Db, Tx } from './client.ts';
+import { callInContext as call, withContext } from './context.ts';
+import { withAuthors, type Author } from './board.ts';
+import type { GroupScope } from './groups.ts';
+import { eventAttendees, events, subgroups } from './schema.ts';
+
+export type Attendance = 'going' | 'maybe';
+
+export interface CalendarEvent {
+	id: string;
+	author: Author;
+	/** Made by the signed-in user. */
+	mine: boolean;
+	title: string;
+	description: string;
+	location: string;
+	startsAt: Date;
+	endsAt: Date | null;
+	canceled: boolean;
+	past: boolean;
+	/** The floor it is for, or null for the whole group. */
+	subgroup: string | null;
+	createdAt: Date;
+	going: number;
+	maybe: number;
+	/** What the signed-in user answered. */
+	attendance: Attendance | null;
+}
+
+export interface Attendee {
+	author: Author;
+	mine: boolean;
+	status: Attendance;
+}
+
+export interface NewEvent {
+	title: string;
+	description: string;
+	location: string;
+	startsAt: Date;
+	endsAt: Date | null;
+	subgroupId: string | null;
+}
+
+/** Most activities in the list of what is to come. */
+export const UPCOMING_MAX = 100;
+/** Past activities below it. */
+export const PAST_SHOWN = 20;
+
+const isPast = sql<boolean>`coalesce(${events.endsAt}, ${events.startsAt}) <= now()`;
+
+async function selectEvents(
+	tx: Tx,
+	where: SQL | undefined,
+	order: SQL[],
+	limit: number
+): Promise<CalendarEvent[]> {
+	const rows = await tx
+		.select({
+			id: events.id,
+			actorId: events.authorActorId,
+			title: events.title,
+			description: events.description,
+			location: events.location,
+			startsAt: events.startsAt,
+			endsAt: events.endsAt,
+			canceled: sql<boolean>`${events.canceledAt} is not null`,
+			past: isPast,
+			subgroup: subgroups.name,
+			createdAt: events.createdAt
+		})
+		.from(events)
+		.leftJoin(subgroups, eq(subgroups.id, events.subgroupId))
+		.where(where)
+		.orderBy(...order)
+		.limit(limit);
+	if (!rows.length) return [];
+	const counts = await tx
+		.select({
+			eventId: eventAttendees.eventId,
+			going: sql<number>`count(*) filter (where ${eventAttendees.status} = 'going')::int`,
+			maybe: sql<number>`count(*) filter (where ${eventAttendees.status} = 'maybe')::int`,
+			// The policy on `actors` shows only the signed-in user's own.
+			own: sql<Attendance | null>`max(${eventAttendees.status}) filter (where ${eventAttendees.actorId} in (select a.id from actors a))`
+		})
+		.from(eventAttendees)
+		.where(
+			inArray(
+				eventAttendees.eventId,
+				rows.map((r) => r.id)
+			)
+		)
+		.groupBy(eventAttendees.eventId);
+	const perEvent = new Map(counts.map((c) => [c.eventId, c]));
+	return (await withAuthors(tx, rows)).map((event) => {
+		const count = perEvent.get(event.id);
+		return {
+			...event,
+			going: count?.going ?? 0,
+			maybe: count?.maybe ?? 0,
+			attendance: count?.own ?? null
+		};
+	});
+}
+
+/** What is to come, soonest first, and the last of what is past, newest first. */
+export async function listEvents(
+	db: Db,
+	scope: GroupScope,
+	options: { subgroupId?: string | null } = {}
+): Promise<{ upcoming: CalendarEvent[]; past: CalendarEvent[] }> {
+	return withContext(db, scope, async (tx) => {
+		const shown = and(
+			eq(events.groupId, scope.groupId),
+			options.subgroupId ? eq(events.subgroupId, options.subgroupId) : undefined
+		);
+		return {
+			upcoming: await selectEvents(
+				tx,
+				and(shown, sql`not (${isPast})`),
+				[asc(events.startsAt), asc(events.id)],
+				UPCOMING_MAX
+			),
+			past: await selectEvents(
+				tx,
+				and(shown, isPast),
+				[desc(events.startsAt), desc(events.id)],
+				PAST_SHOWN
+			)
+		};
+	});
+}
+
+/** One activity with who answered, in the order they did; null if there is none to see. */
+export async function getEvent(
+	db: Db,
+	scope: GroupScope,
+	eventId: string
+): Promise<{ event: CalendarEvent; attendees: Attendee[] } | null> {
+	return withContext(db, scope, async (tx) => {
+		const [event] = await selectEvents(
+			tx,
+			and(eq(events.groupId, scope.groupId), eq(events.id, eventId)),
+			[asc(events.id)],
+			1
+		);
+		if (!event) return null;
+		const rows = await tx
+			.select({ actorId: eventAttendees.actorId, status: eventAttendees.status })
+			.from(eventAttendees)
+			.where(and(eq(eventAttendees.groupId, scope.groupId), eq(eventAttendees.eventId, eventId)))
+			.orderBy(asc(eventAttendees.createdAt), asc(eventAttendees.actorId));
+		return { event, attendees: await withAuthors(tx, rows) };
+	});
+}
+
+/**
+ * Puts an activity in the calendar. Throws 42501 without the right to (or a floor
+ * one is not on), 22023 if it starts in the past or more than a year ahead, and
+ * 23514 if it ends before it starts or a text is too long.
+ */
+export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): Promise<string> {
+	const rows = await withContext(db, scope, (tx) =>
+		tx.execute<{
+			id: string;
+		}>(sql`select app.create_event(${event.subgroupId}::uuid, ${event.title},
+			${event.description}, ${event.location}, ${event.startsAt.toISOString()}::timestamptz,
+			${event.endsAt?.toISOString() ?? null}::timestamptz) as id`)
+	);
+	return rows[0]!.id;
+}
+
+/** Marks an activity as cancelled; it stays in the calendar. False without the right to. */
+export function cancelEvent(db: Db, scope: GroupScope, eventId: string): Promise<boolean> {
+	return call(db, scope, sql`app.cancel_event(${eventId}::uuid)`);
+}
+
+/** Deletes an activity with its answers, for good. False without the right to. */
+export function deleteEvent(db: Db, scope: GroupScope, eventId: string): Promise<boolean> {
+	return call(db, scope, sql`app.delete_event(${eventId}::uuid)`);
+}
+
+/** Says whether one comes; null takes the answer back. False if that is not possible (any more). */
+export function setAttendance(
+	db: Db,
+	scope: GroupScope,
+	eventId: string,
+	status: Attendance | null
+): Promise<boolean> {
+	return call(
+		db,
+		scope,
+		status === null
+			? sql`app.clear_attendance(${eventId}::uuid)`
+			: sql`app.set_attendance(${eventId}::uuid, ${status})`
+	);
+}

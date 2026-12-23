@@ -80,5 +80,17 @@ export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
 export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
 /** Chat messages per user, over all groups: 120 per quarter of an hour. */
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
+/** New activities per user: twenty per quarter of an hour. */
+export const eventsPerUser = new RateLimiter(20, QUARTER_HOUR);
+/** Answers to activities per user: sixty per quarter of an hour. */
+export const attendancePerUser = new RateLimiter(60, QUARTER_HOUR);
+/** New polls per user: ten per quarter of an hour. */
+export const pollsPerUser = new RateLimiter(10, QUARTER_HOUR);
+/** Votes per user: sixty per quarter of an hour. */
+export const votesPerUser = new RateLimiter(60, QUARTER_HOUR);
+/** New things in the lending corner per user: twenty per quarter of an hour. */
+export const itemsPerUser = new RateLimiter(20, QUARTER_HOUR);
+/** Requests for things per user: forty per quarter of an hour. */
+export const requestsPerUser = new RateLimiter(40, QUARTER_HOUR);
 /** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
 export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);

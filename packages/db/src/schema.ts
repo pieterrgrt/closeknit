@@ -12,8 +12,9 @@
  * M0 contains `groups`, the anchor for every tenant. M1 adds the global account
  * tables (`users`, `login_tokens`, `sessions`, `passkeys`). M2 adds who is in a
  * group (`memberships`, `subgroups`, `subgroup_members`, `invites`). M3 starts with
- * the notice board (`actors`, `posts`, `comments`), `reports` and the chat (`messages`). The full data model is proposed
- * in `docs/data-model.md` and lands in later milestones.
+ * the notice board (`actors`, `posts`, `comments`), `reports` and the chat (`messages`).
+ * M4: the calendar (`events`, `event_attendees`), `polls` and the lending corner
+ * (`items`, `item_requests`). The full data model is in `docs/data-model.md`.
  */
 
 import { sql } from 'drizzle-orm';
@@ -575,6 +576,255 @@ export const messages = pgTable(
 		pgPolicy('messages_delete', {
 			for: 'delete',
 			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.subgroupId} is null or exists (select 1 from subgroup_members sm where sm.subgroup_id = ${t.subgroupId} and sm.user_id = app.current_user_id())) and (app.member_role() in ('owner', 'admin') or ${t.authorActorId} in (select a.id from actors a where a.user_id = app.current_user_id()))`
+		})
+	]
+).enableRLS();
+
+/** The signed-in user's own actor; the policy on `actors` shows no other. */
+const ownActor = sql.raw('(select a.id from actors a where a.user_id = app.current_user_id())');
+
+/**
+ * The calendar. An activity is for the whole group, or for one floor and then only
+ * its members see it. The app role only reads; writing goes through functions such
+ * as `app.create_event()`, which check membership, role and floor.
+ */
+export const events = pgTable(
+	'events',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		/** Null: for the whole group. */
+		subgroupId: uuid('subgroup_id'),
+		authorActorId: uuid('author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		description: text('description').notNull().default(''),
+		location: text('location').notNull().default(''),
+		startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+		endsAt: timestamp('ends_at', { withTimezone: true }),
+		canceledAt: timestamp('canceled_at', { withTimezone: true }),
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		unique('events_group_id_id_unique').on(t.groupId, t.id),
+		index('events_calendar_idx').on(t.groupId, t.startsAt, t.id),
+		index('events_author_idx').on(t.authorActorId),
+		index('events_subgroup_idx').on(t.groupId, t.subgroupId),
+		foreignKey({
+			name: 'events_subgroup_fk',
+			columns: [t.groupId, t.subgroupId],
+			foreignColumns: [subgroups.groupId, subgroups.id]
+		}).onDelete('cascade'),
+		check('events_title_length', sql`char_length(${t.title}) between 1 and 120`),
+		check('events_description_length', sql`char_length(${t.description}) <= 2000`),
+		check('events_location_length', sql`char_length(${t.location}) <= 120`),
+		check('events_end_after_start', sql`${t.endsAt} is null or ${t.endsAt} > ${t.startsAt}`),
+		pgPolicy('events_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.sees_floor(${t.subgroupId})`
+		})
+	]
+).enableRLS();
+
+/** Who comes to an activity, or may come. Whoever sees the activity sees them. */
+export const eventAttendees = pgTable(
+	'event_attendees',
+	{
+		eventId: uuid('event_id').notNull(),
+		groupId: uuid('group_id').notNull(),
+		actorId: uuid('actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		status: text('status', { enum: ['going', 'maybe'] }).notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.eventId, t.actorId] }),
+		index('event_attendees_actor_idx').on(t.actorId),
+		foreignKey({
+			name: 'event_attendees_event_fk',
+			columns: [t.groupId, t.eventId],
+			foreignColumns: [events.groupId, events.id]
+		}).onDelete('cascade'),
+		check('event_attendees_status', sql`${t.status} in ('going', 'maybe')`),
+		// The policy on `events` applies inside this one.
+		pgPolicy('event_attendees_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.eventId} in (select e.id from events e)`
+		})
+	]
+).enableRLS();
+
+/** Polls, for the whole group or for one floor. Written only through functions. */
+export const polls = pgTable(
+	'polls',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		/** Null: for the whole group. */
+		subgroupId: uuid('subgroup_id'),
+		authorActorId: uuid('author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		question: text('question').notNull(),
+		/** More than one answer allowed. */
+		multiple: boolean('multiple').notNull().default(false),
+		closesAt: timestamp('closes_at', { withTimezone: true }),
+		/** Closed by hand, before `closes_at`. */
+		closedAt: timestamp('closed_at', { withTimezone: true }),
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		unique('polls_group_id_id_unique').on(t.groupId, t.id),
+		index('polls_list_idx').on(t.groupId, t.createdAt, t.id),
+		index('polls_author_idx').on(t.authorActorId),
+		index('polls_subgroup_idx').on(t.groupId, t.subgroupId),
+		foreignKey({
+			name: 'polls_subgroup_fk',
+			columns: [t.groupId, t.subgroupId],
+			foreignColumns: [subgroups.groupId, subgroups.id]
+		}).onDelete('cascade'),
+		check('polls_question_length', sql`char_length(${t.question}) between 1 and 200`),
+		pgPolicy('polls_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.sees_floor(${t.subgroupId})`
+		})
+	]
+).enableRLS();
+
+export const pollOptions = pgTable(
+	'poll_options',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		pollId: uuid('poll_id').notNull(),
+		position: integer('position').notNull(),
+		label: text('label').notNull()
+	},
+	(t) => [
+		// The target of the composite key in `poll_votes`.
+		unique('poll_options_poll_id_id_unique').on(t.pollId, t.id),
+		unique('poll_options_label_unique').on(t.pollId, t.label),
+		index('poll_options_poll_idx').on(t.groupId, t.pollId),
+		foreignKey({
+			name: 'poll_options_poll_fk',
+			columns: [t.groupId, t.pollId],
+			foreignColumns: [polls.groupId, polls.id]
+		}).onDelete('cascade'),
+		check('poll_options_label_length', sql`char_length(${t.label}) between 1 and 80`),
+		pgPolicy('poll_options_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.pollId} in (select p.id from polls p)`
+		})
+	]
+).enableRLS();
+
+/**
+ * Votes are secret: the app role reads only the signed-in user's own rows. Counts
+ * come from `app.poll_results()`, which never says who voted what.
+ */
+export const pollVotes = pgTable(
+	'poll_votes',
+	{
+		pollId: uuid('poll_id').notNull(),
+		optionId: uuid('option_id').notNull(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		actorId: uuid('actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		primaryKey({ columns: [t.optionId, t.actorId] }),
+		index('poll_votes_poll_idx').on(t.pollId, t.actorId),
+		index('poll_votes_actor_idx').on(t.actorId),
+		index('poll_votes_group_idx').on(t.groupId),
+		foreignKey({
+			name: 'poll_votes_option_fk',
+			columns: [t.pollId, t.optionId],
+			foreignColumns: [pollOptions.pollId, pollOptions.id]
+		}).onDelete('cascade'),
+		pgPolicy('poll_votes_own', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and ${t.actorId} in ${ownActor}`
+		})
+	]
+).enableRLS();
+
+/** The lending corner: things to borrow or to have. Written only through functions. */
+export const items = pgTable(
+	'items',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		ownerActorId: uuid('owner_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['lend', 'give'] }).notNull(),
+		title: text('title').notNull(),
+		description: text('description').notNull().default(''),
+		status: text('status', { enum: ['available', 'reserved', 'lent', 'gone'] })
+			.notNull()
+			.default('available'),
+		apId: text('ap_id').unique(),
+		originServer: text('origin_server'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		/** When the status last changed. */
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		unique('items_group_id_id_unique').on(t.groupId, t.id),
+		index('items_list_idx').on(t.groupId, t.createdAt, t.id),
+		index('items_owner_idx').on(t.ownerActorId),
+		check('items_kind', sql`${t.kind} in ('lend', 'give')`),
+		check('items_status', sql`${t.status} in ('available', 'reserved', 'lent', 'gone')`),
+		check('items_title_length', sql`char_length(${t.title}) between 1 and 100`),
+		check('items_description_length', sql`char_length(${t.description}) <= 1000`),
+		pgPolicy('items_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
+		})
+	]
+).enableRLS();
+
+/** Who asked for a thing. Only the owner of it and who asked can read this, not the admins. */
+export const itemRequests = pgTable(
+	'item_requests',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		itemId: uuid('item_id').notNull(),
+		requesterActorId: uuid('requester_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		message: text('message').notNull().default(''),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		unique('item_requests_item_requester_unique').on(t.itemId, t.requesterActorId),
+		index('item_requests_requester_idx').on(t.requesterActorId),
+		index('item_requests_item_idx').on(t.groupId, t.itemId),
+		foreignKey({
+			name: 'item_requests_item_fk',
+			columns: [t.groupId, t.itemId],
+			foreignColumns: [items.groupId, items.id]
+		}).onDelete('cascade'),
+		check('item_requests_message_length', sql`char_length(${t.message}) <= 300`),
+		pgPolicy('item_requests_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.requesterActorId} in ${ownActor} or ${t.itemId} in (select i.id from items i where i.owner_actor_id in ${ownActor}))`
 		})
 	]
 ).enableRLS();

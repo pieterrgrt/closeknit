@@ -1,0 +1,146 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** Texts for the calendar, in Dutch and English; see login.ts. */
+
+import type { Lang } from './login.js';
+
+const nl = {
+	title: 'Agenda',
+	write: 'Activiteit toevoegen',
+	eventTitle: 'Titel',
+	starts: 'Begin',
+	ends: 'Einde',
+	timeHint: 'Tijden in Nederland en Duitsland.',
+	location: 'Plek',
+	description: 'Beschrijving',
+	optional: 'mag leeg blijven',
+	audience: 'Voor',
+	everyone: 'Hele groep',
+	audienceHint: 'Een activiteit voor je verdieping zien alleen de leden van die verdieping.',
+	publish: 'Plaatsen',
+	filter: 'Laat zien',
+	all: 'Alles',
+	upcoming: 'Komend',
+	past: 'Verleden',
+	empty: 'Er staat niets in de agenda.',
+	back: 'Terug naar de agenda',
+	canceled: 'Gaat niet door',
+	by: 'Geplaatst door',
+	counts: (going: number, maybe: number) =>
+		[
+			going === 0 ? 'Nog niemand aangemeld' : going === 1 ? '1 komt' : `${going} komen`,
+			maybe ? `${maybe} misschien` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	yourAnswer: { going: 'Je komt.', maybe: 'Je komt misschien.' },
+	attendance: 'Kom je?',
+	going: 'Ik kom',
+	maybe: 'Misschien',
+	withdraw: 'Afmelden',
+	who: 'Wie er komt',
+	maybeWho: 'Misschien',
+	you: 'jij',
+	cancel: 'Afgelasten',
+	cancelWarning: 'De activiteit blijft in de agenda staan als afgelast. Terugdraaien kan niet.',
+	remove: 'Verwijderen',
+	removeEvent: 'Activiteit verwijderen',
+	removeWarning: 'De activiteit en de aanmeldingen zijn dan weg. Terughalen kan niet.',
+	errors: {
+		title: 'Vul een titel in van hooguit 120 tekens.',
+		starts: 'Kies een begin dat nog moet komen en hooguit een jaar vooruit ligt.',
+		ends: 'Het einde moet na het begin liggen.',
+		location: 'De plek mag hooguit 120 tekens zijn.',
+		description: 'De beschrijving mag hooguit 2000 tekens zijn.',
+		tooFast: 'Dat waren er veel in korte tijd. Probeer het over een kwartier opnieuw.',
+		notAllowed: 'Dat kan niet (meer).'
+	}
+};
+
+const en: typeof nl = {
+	title: 'Calendar',
+	write: 'Add an activity',
+	eventTitle: 'Title',
+	starts: 'Start',
+	ends: 'End',
+	timeHint: 'Times in the Netherlands and Germany.',
+	location: 'Place',
+	description: 'Description',
+	optional: 'may be left empty',
+	audience: 'For',
+	everyone: 'Whole group',
+	audienceHint: 'An activity for your floor is seen only by the members of that floor.',
+	publish: 'Post',
+	filter: 'Show',
+	all: 'Everything',
+	upcoming: 'Upcoming',
+	past: 'Past',
+	empty: 'There is nothing in the calendar.',
+	back: 'Back to the calendar',
+	canceled: 'Cancelled',
+	by: 'Posted by',
+	counts: (going, maybe) =>
+		[
+			going === 0
+				? 'Nobody has signed up yet'
+				: going === 1
+					? '1 is coming'
+					: `${going} are coming`,
+			maybe ? `${maybe} maybe` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	yourAnswer: { going: 'You are coming.', maybe: 'You may come.' },
+	attendance: 'Are you coming?',
+	going: 'I’m coming',
+	maybe: 'Maybe',
+	withdraw: 'Withdraw',
+	who: 'Who is coming',
+	maybeWho: 'Maybe',
+	you: 'you',
+	cancel: 'Cancel it',
+	cancelWarning: 'The activity stays in the calendar as cancelled. This cannot be undone.',
+	remove: 'Delete',
+	removeEvent: 'Delete activity',
+	removeWarning: 'The activity and the answers will be gone. This cannot be undone.',
+	errors: {
+		title: 'Enter a title of at most 120 characters.',
+		starts: 'Choose a start that is still to come and at most a year ahead.',
+		ends: 'The end must be after the start.',
+		location: 'The place can be at most 120 characters.',
+		description: 'The description can be at most 2000 characters.',
+		tooFast: 'That was a lot in a short time. Try again in a quarter of an hour.',
+		notAllowed: 'That is not possible (any more).'
+	}
+};
+
+export const eventText: Record<Lang, typeof nl> = { nl, en };
+
+const format = (lang: Lang, options: Intl.DateTimeFormatOptions) =>
+	new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+		...options,
+		timeZone: 'Europe/Amsterdam'
+	});
+
+/** From when to when, such as vr 15 jan 2027, 19:00 – 21:00. */
+export function formatPeriod(startsAt: Date, endsAt: Date | null, lang: Lang): string {
+	const full = format(lang, {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit'
+	});
+	return endsAt ? full.formatRange(startsAt, endsAt) : full.format(startsAt);
+}
+
+/** The three lines of a leaf of the calendar. */
+export function dayParts(date: Date, lang: Lang): { weekday: string; day: string; month: string } {
+	return {
+		weekday: format(lang, { weekday: 'short' }).format(date),
+		day: format(lang, { day: 'numeric' }).format(date),
+		month: format(lang, { month: 'short' }).format(date)
+	};
+}

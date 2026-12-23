@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 
 export interface RequestContext {
@@ -38,4 +38,12 @@ export async function resolveGroupSlug(db: Db, slug: string): Promise<string | n
 		sql`select app.resolve_group_slug(${slug}) as id`
 	);
 	return rows[0]?.id ?? null;
+}
+
+/** Runs one of the `app.` functions that answer whether something was done. */
+export async function callInContext(db: Db, context: RequestContext, fn: SQL): Promise<boolean> {
+	const rows = await withContext(db, context, (tx) =>
+		tx.execute<{ done: boolean }>(sql`select ${fn} as done`)
+	);
+	return rows[0]!.done;
 }

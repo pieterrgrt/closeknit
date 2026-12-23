@@ -35,15 +35,18 @@ const nl = {
 	works: [
 		['Prikbord', 'Berichten voor het hele gebouw of voor één verdieping, met reacties.'],
 		['Chat', 'Eén voor het hele gebouw en één per verdieping.'],
+		['Agenda', 'Activiteiten, waar je je voor aanmeldt.'],
+		['Peilingen', 'Met een geheime stem: niemand in de groep ziet wat je koos.'],
+		['Uitleenhoek', 'Spullen om te lenen of weg te geven.'],
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
 		[
 			'Melden',
 			'Leden melden een bericht of reactie op het prikbord, beheerders beslissen en geven een reden.'
 		],
-		['Downloaden', 'Je eigen gegevens, berichten, chat en meldingen, als bestand.']
+		['Downloaden', 'Alles wat je zelf invulde, schreef en koos, als bestand.']
 	],
 	laterHeading: 'Wat er nog niet is',
-	later: 'Een agenda, een uitleenhoek en peilingen. In het voorbeeld zijn ze al te zien.',
+	later: 'Een e-mail bij iets dringends, en melden zonder account.',
 	demoHeading: 'Voorbeeld',
 	demo: 'Ahorn 12 om zelf doorheen te klikken. Niets wordt opgeslagen.',
 	openDemo: 'Open het voorbeeld',
@@ -77,15 +80,18 @@ const en: typeof nl = {
 	works: [
 		['Notice board', 'Messages for the whole building or for one floor, with replies.'],
 		['Chat', 'One for the whole building and one for each floor.'],
+		['Calendar', 'Activities you can sign up for.'],
+		['Polls', 'With a secret vote: nobody in the group sees what you chose.'],
+		['Lending corner', 'Things to borrow or to give away.'],
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
 		[
 			'Reporting',
 			'Members report a message or reply on the notice board, admins decide and give a reason.'
 		],
-		['Downloading', 'Your own details, messages, chat and reports, as a file.']
+		['Downloading', 'Everything you filled in, wrote and chose yourself, as a file.']
 	],
 	laterHeading: 'What is not there yet',
-	later: 'A calendar, a lending corner and polls. The example already shows them.',
+	later: 'An e-mail when something is urgent, and reporting without an account.',
 	demoHeading: 'Example',
 	demo: 'Ahorn 12, to click through yourself. Nothing is stored. The example is in Dutch.',
 	openDemo: 'Open the example',
