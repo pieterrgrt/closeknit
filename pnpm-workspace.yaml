@@ -7,3 +7,7 @@ packages:
 
 onlyBuiltDependencies:
   - esbuild
+
+overrides:
+  # drizzle-kit still loads its config through the abandoned @esbuild-kit, which asks for esbuild 0.18.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.4
