@@ -128,6 +128,10 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
 
 Try a restore on a spare machine before you rely on it. Scheduled backups with monitoring belong to milestone M5; this is the minimum until then.
 
+## Logs
+
+The privacy statement says that the logs of the app are deleted after 14 days. Docker does not do that by itself: its default `json-file` driver keeps everything until the container is replaced, and can only rotate by size. On closeknit.eu a nightly job outside this repository empties the log files and deletes what is older than 14 days. On your own server, set up something similar, or change the period in `apps/web/src/lib/i18n/legal.ts`.
+
 ## Behind an existing nginx
 
 If nginx on the same server already uses ports 80 and 443, nginx keeps those ports and passes Closeknit's TLS traffic to Caddy **without decrypting it**, so Caddy keeps handling its own certificates (including the wildcard). nginx looks at the domain name in the TLS handshake (SNI) and chooses: Closeknit names go to Caddy, everything else goes to your existing sites.

@@ -23,7 +23,9 @@ export const LIMITS = {
 	pollOptions: 8,
 	itemTitle: 100,
 	itemDescription: 1000,
-	itemMessage: 300
+	itemMessage: 300,
+	contactName: 100,
+	contactMessage: 5000
 } as const;
 
 /** Addresses that are ours, or that people would take for ours. */

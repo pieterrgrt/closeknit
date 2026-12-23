@@ -8,7 +8,7 @@ import { loginText, type Lang } from '#lib/i18n/login.js';
 
 export class MailNotConfiguredError extends Error {
 	constructor() {
-		super('SMTP_URL and MAIL_FROM are not set, so sign-in links cannot be sent');
+		super('SMTP_URL and MAIL_FROM are not set, so mail cannot be sent');
 	}
 }
 
@@ -29,6 +29,33 @@ export async function sendLoginLink(to: string, link: string, lang: Lang): Promi
 	}
 	if (dev || MAIL_LOG_LINKS) {
 		console.info(`[mail] sign-in link for ${to}: ${link}`);
+		return;
+	}
+	throw new MailNotConfiguredError();
+}
+
+export interface ContactMessage {
+	name: string;
+	email: string;
+	message: string;
+}
+
+/** Sends a message from the contact form to our own address, as plain text; replying answers the visitor. */
+export async function sendContactMessage(to: string, from: ContactMessage): Promise<void> {
+	const text = `From: ${from.name || '(no name)'} <${from.email}>\n\n${from.message}\n`;
+	if (SMTP_URL && MAIL_FROM) {
+		transport ??= createTransport(SMTP_URL);
+		await transport.sendMail({
+			from: MAIL_FROM,
+			to,
+			replyTo: from.email,
+			subject: 'Contact form Closeknit',
+			text
+		});
+		return;
+	}
+	if (dev || MAIL_LOG_LINKS) {
+		console.info(`[mail] contact message for ${to}:\n${text}`);
 		return;
 	}
 	throw new MailNotConfiguredError();

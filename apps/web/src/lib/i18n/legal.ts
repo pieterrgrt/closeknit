@@ -59,7 +59,13 @@ export const privacyText: Record<
 					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten, reacties, activiteiten, peilingen en spullen kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook als die ze kan zien. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
 					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie wissen we binnen een uur.',
 					'Een melding wissen we zes maanden na de beslissing, of eerder als de groep verdwijnt of het account wordt verwijderd van wie de melding deed of over wie ze gaat. Een melding waarover nog niet is beslist, blijft staan.',
-					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
+					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten, en onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat. Ook die logboeken wissen we na 14 dagen.'
+				]
+			},
+			{
+				heading: 'Als je ons schrijft',
+				text: [
+					'Wat je op het contactformulier invult (je e-mailadres, je naam als je die geeft en je bericht), komt per mail bij ons aan, via onze eigen mailserver. We gebruiken het alleen om je te antwoorden (art. 6 lid 1 sub f AVG; bij vragen over je account sub b) en wissen het als het daarvoor niet meer nodig is. De app slaat het niet op. Om misbruik te beperken tellen we berichten per IP-adres in het werkgeheugen; dat adres verdwijnt daar binnen ruim twee uur.'
 				]
 			},
 			{
@@ -118,7 +124,13 @@ export const privacyText: Record<
 					'We keep your account and your data until they are deleted. You can delete your messages, replies, activities, polls and things yourself while you are a member, and so can your group’s admin if they can see them. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat, activities, sign-ups, polls, votes, things, requests and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
 					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; we delete the record of an expired session within an hour.',
 					'We delete a report six months after the decision, or earlier if the group or the account of the person who made the report, or whom it concerns, is deleted. A report that has not been decided yet stays.',
-					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
+					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails, and our mail server records in its log which address each sign-in e-mail goes to. We delete those logs after 14 days as well.'
+				]
+			},
+			{
+				heading: 'When you write to us',
+				text: [
+					'What you fill in on the contact form (your e-mail address, your name if you give it, and your message) reaches us by e-mail, through our own mail server. We only use it to answer you (Art. 6(1)(f) GDPR; for questions about your account, point (b)) and delete it once it is no longer needed for that. The app does not store it. To limit abuse we count messages per IP address in the server’s memory; that address is removed from it within a little over two hours.'
 				]
 			},
 			{
@@ -144,6 +156,7 @@ export const impressumGerman = {
 	intro: 'Angaben gemäß § 5 DDG',
 	address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Deutschland'],
 	contact: 'Kontakt',
+	form: 'Kontaktformular',
 	dsa: 'Kontaktstelle nach Art. 11 und 12 DSA',
 	languages: 'Sprachen: Deutsch, Englisch, Niederländisch.'
 };
@@ -158,6 +171,7 @@ export const impressumTranslation: Record<
 		intro: 'Gegevens volgens § 5 DDG',
 		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlijn', 'Duitsland'],
 		contact: 'Contact',
+		form: 'contactformulier',
 		dsa: 'Contactpunt volgens art. 11 en 12 DSA',
 		languages: 'Talen: Duits, Engels, Nederlands.'
 	},
@@ -167,6 +181,7 @@ export const impressumTranslation: Record<
 		intro: 'Information under § 5 DDG',
 		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Germany'],
 		contact: 'Contact',
+		form: 'contact form',
 		dsa: 'Point of contact under Art. 11 and 12 DSA',
 		languages: 'Languages: German, English, Dutch.'
 	}
