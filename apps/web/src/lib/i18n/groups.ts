@@ -42,7 +42,10 @@ const nl = {
 		floor: 'Vul een naam in van hooguit 60 tekens.',
 		floorExists: 'Deze verdieping staat er al.',
 		invite: 'Kies een geldigheid en een aantal tussen 1 en 1000.',
-		notAllowed: 'Dat kan niet (meer).'
+		notAllowed: 'Dat kan niet (meer).',
+		groupNameMismatch: 'De naam klopt niet. Typ de naam van de groep precies over.',
+		ownsTooMany: 'Deze persoon beheert al tien groepen. Kies iemand anders.',
+		tooManyAttempts: 'Te veel pogingen. Probeer het over een kwartier opnieuw.'
 	},
 
 	navHome: 'Groep',
@@ -79,6 +82,15 @@ const nl = {
 	leave: 'Groep verlaten',
 	leaveWarning: 'Je kunt daarna niet meer bij de groep. Terugkomen kan met een nieuwe uitnodiging.',
 	left: (name: string) => `Je zit niet meer in ${name}.`,
+	makeOwner: 'Eigenaar maken',
+	makeOwnerLabel: (name: string) => `${name} eigenaar maken`,
+	makeOwnerWarning: (name: string) =>
+		`${name} wordt eigenaar en jij beheerder. Alleen ${name} kan dat daarna terugdraaien.`,
+	deleteGroup: 'Groep verwijderen',
+	deleteGroupWarning:
+		'Alles in de groep gaat weg, voor iedereen: leden, prikbord, chat en meldingen. Dit is niet terug te draaien. De groepsgegevens kun je eerst downloaden op de pagina Groep.',
+	deleteGroupName: (name: string) => `Typ ter bevestiging de naam van de groep: ${name}`,
+	deletedGroup: (name: string) => `${name} is verwijderd.`,
 
 	invite: 'Uitnodigen',
 	inviteLead: 'Wie de link of QR-code heeft, kan lid worden.',
@@ -156,7 +168,10 @@ const en: typeof nl = {
 		floor: 'Enter a name of at most 60 characters.',
 		floorExists: 'This floor is already there.',
 		invite: 'Choose how long it is valid and a number between 1 and 1000.',
-		notAllowed: 'That is not possible (any more).'
+		notAllowed: 'That is not possible (any more).',
+		groupNameMismatch: 'The name does not match. Type the name of the group exactly.',
+		ownsTooMany: 'This person already runs ten groups. Choose someone else.',
+		tooManyAttempts: 'Too many attempts. Try again in a quarter of an hour.'
 	},
 
 	navHome: 'Group',
@@ -193,6 +208,15 @@ const en: typeof nl = {
 	leave: 'Leave group',
 	leaveWarning: 'You can no longer open the group after this. A new invitation lets you back in.',
 	left: (name) => `You are no longer in ${name}.`,
+	makeOwner: 'Make owner',
+	makeOwnerLabel: (name) => `Make ${name} the owner`,
+	makeOwnerWarning: (name) =>
+		`${name} becomes the owner and you an admin. Only ${name} can undo that afterwards.`,
+	deleteGroup: 'Delete group',
+	deleteGroupWarning:
+		'Everything in the group goes, for everyone: members, notice board, chat and reports. It cannot be undone. You can download the group data first, on the Group page.',
+	deleteGroupName: (name) => `To confirm, type the name of the group: ${name}`,
+	deletedGroup: (name) => `${name} has been deleted.`,
 
 	invite: 'Invite',
 	inviteLead: 'Anyone with the link or QR code can join.',

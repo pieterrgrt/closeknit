@@ -69,6 +69,6 @@ This is the proposed data model for milestones M1 to M4. It follows the first dr
 
 3. **What RLS enforces.** Option A (built in M0): RLS isolates groups; the app checks membership and role, then sets the group context. Option B: RLS also checks that `app.current_user_id()` is an active member of the group, which doubles the protection but makes every query join on `memberships` and complicates joining and invite flows. **Chosen: A**; B can still be added for the most sensitive tables (messages, members). _M2:_ writes to `memberships`, `subgroups` and `invites`, and reading `invites`, check the role of the signed-in user with `app.member_role()`; members join only through `app.redeem_invite()`.
 
-4. **Deleting.** Content is deleted for real (hard delete), plus a small `tombstones` row with only the `ap_id` for federation. No hidden "soft delete" that keeps the text. **Chosen.**
+4. **Deleting.** Content is deleted for real (hard delete), plus a small `tombstones` row with only the `ap_id` for federation. No hidden "soft delete" that keeps the text. **Chosen.** _M3:_ `app.delete_account()` and `app.delete_group()` delete the row in `users` or `groups` and the foreign keys take the rest along. An account that owns a group stays until the group is handed over (`app.transfer_ownership()`) or deleted. The downloads contain chat and reports, never who reported.
 
 5. **Names.** `display_name` is global; `real_name` is optional and shown only in groups that require real names. A group that requires real names asks for it on joining. **Chosen.**

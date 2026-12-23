@@ -56,7 +56,7 @@ export const privacyText: Record<
 			{
 				heading: 'Hoe lang',
 				text: [
-					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan. Je account verwijderen kan nog niet in de app: mail ons.',
+					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
 					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie worden nog niet automatisch gewist.',
 					'Meldingen worden nog niet automatisch gewist; ze blijven bewaard zolang de groep bestaat, of tot het account wordt verwijderd van wie de melding deed of over wie ze gaat.',
 					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
@@ -71,12 +71,12 @@ export const privacyText: Record<
 			{
 				heading: 'Je rechten',
 				text: [
-					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten en reacties downloaden. Voor de rest, zoals chat en meldingen, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
+					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten, reacties, chatberichten en de meldingen die je deed downloaden. Voor de rest, zoals wat je schreef in een groep die je hebt verlaten en meldingen over jou, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
 					`Mail daarvoor naar ${CONTACT}. Je kunt ook een klacht indienen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit, of bij de toezichthouder in je eigen land.`
 				]
 			}
 		],
-		updated: 'Stand: 22 december 2026.'
+		updated: 'Stand: 23 december 2026.'
 	},
 	en: {
 		title: 'Privacy',
@@ -115,7 +115,7 @@ export const privacyText: Record<
 			{
 				heading: 'How long',
 				text: [
-					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then. Deleting your account is not yet possible in the app: e-mail us.',
+					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
 					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; the record of an expired session is not yet deleted automatically.',
 					'Reports are not yet deleted automatically; they are kept as long as the group exists, or until the account of the person who made the report, or whom it concerns, is deleted.',
 					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
@@ -130,12 +130,12 @@ export const privacyText: Record<
 			{
 				heading: 'Your rights',
 				text: [
-					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages and replies. For the rest, such as chat and reports, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
+					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages, replies, chat messages and the reports you made. For the rest, such as what you wrote in a group you have left and reports about you, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
 					`E-mail ${CONTACT} for this. You can also complain to the Berliner Beauftragte für Datenschutz und Informationsfreiheit, or to the supervisory authority in your own country.`
 				]
 			}
 		],
-		updated: 'Last updated: 22 December 2026.'
+		updated: 'Last updated: 23 December 2026.'
 	}
 };
 

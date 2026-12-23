@@ -15,9 +15,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		[...m.floors, m.unit ? t.unitShort(m.unit) : ''].filter(Boolean).join(', ');
 </script>
 
-{#if form && 'left' in form}
-	<AuthScreen lang={data.lang} title={t.leave}>
-		<h1>{t.left(data.groupName)}</h1>
+{#if form && ('left' in form || 'deletedGroup' in form)}
+	{@const deleted = 'deletedGroup' in form}
+	<AuthScreen lang={data.lang} title={deleted ? t.deleteGroup : t.leave}>
+		<h1>{deleted ? t.deletedGroup(data.groupName) : t.left(data.groupName)}</h1>
 		<!-- The list of groups is on the site, outside this subdomain. -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 		<a class="btn big" href={data.groupsUrl}>{t.allGroups}</a>
@@ -71,6 +72,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<span class="meta">{place(member)}</span>
 					</div>
 					{#if member.role !== 'member'}<span class="tag">{t.roles[member.role]}</span>{/if}
+					{#if data.isOwner && !member.me}
+						<details>
+							<summary aria-label={t.makeOwnerLabel(name)}>{t.makeOwner}</summary>
+							<form method="POST" action="{data.actionQuery}/makeOwner">
+								<p>{t.makeOwnerWarning(name)}</p>
+								<input type="hidden" name="id" value={member.id} />
+								<button type="submit" class="btn btn-small">{t.makeOwnerLabel(name)}</button>
+							</form>
+						</details>
+					{/if}
 					{#if member.removable}
 						<details>
 							<summary aria-label={t.removeMemberLabel(name)}>{t.remove}</summary>
@@ -85,7 +96,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/each}
 		</ul>
 
-		{#if data.canLeave}
+		{#if data.isOwner}
+			<section class="part" id="delete-group" aria-labelledby="delete-group-heading">
+				<h2 id="delete-group-heading">{t.deleteGroup}</h2>
+				<p>{t.deleteGroupWarning}</p>
+				<form method="POST" action="{data.actionQuery}/deleteGroup">
+					<label for="delete-group-name">{t.deleteGroupName(data.groupName)}</label>
+					<input
+						id="delete-group-name"
+						name="name"
+						class="field"
+						type="text"
+						autocomplete="off"
+						required
+						aria-invalid={form && 'deleteError' in form ? 'true' : undefined}
+						aria-describedby={form && 'deleteError' in form ? 'delete-group-error' : undefined}
+					/>
+					{#if form && 'deleteError' in form && form.deleteError}
+						<p id="delete-group-error" class="error" role="alert">{t.errors[form.deleteError]}</p>
+					{/if}
+					<button type="submit" class="btn">{t.deleteGroup}</button>
+				</form>
+			</section>
+		{:else}
 			<details>
 				<summary>{t.leave}</summary>
 				<form method="POST" action="{data.actionQuery}/leave">

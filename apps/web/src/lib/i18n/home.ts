@@ -40,7 +40,7 @@ const nl = {
 			'Melden',
 			'Leden melden een bericht of reactie op het prikbord, beheerders beslissen en geven een reden.'
 		],
-		['Downloaden', 'Je eigen gegevens en je berichten op het prikbord, als bestand.']
+		['Downloaden', 'Je eigen gegevens, berichten, chat en meldingen, als bestand.']
 	],
 	laterHeading: 'Wat er nog niet is',
 	later: 'Een agenda, een uitleenhoek en peilingen. In het voorbeeld zijn ze al te zien.',
@@ -82,7 +82,7 @@ const en: typeof nl = {
 			'Reporting',
 			'Members report a message or reply on the notice board, admins decide and give a reason.'
 		],
-		['Downloading', 'Your own details and your messages on the notice board, as a file.']
+		['Downloading', 'Your own details, messages, chat and reports, as a file.']
 	],
 	laterHeading: 'What is not there yet',
 	later: 'A calendar, a lending corner and polls. The example already shows them.',
