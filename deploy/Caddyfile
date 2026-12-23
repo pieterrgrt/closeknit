@@ -4,6 +4,16 @@
 {
 	email {$ACME_EMAIL}
 
+	# Errors are logged without the visitor's address.
+	log default {
+		format filter {
+			wrap json
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+		}
+	}
+
 	# Behind nginx (docs/deploy.md) the visitor's address arrives in a PROXY
 	# protocol header. Only TRUSTED_PROXY may set it; anyone else could fake it.
 	servers :443 {

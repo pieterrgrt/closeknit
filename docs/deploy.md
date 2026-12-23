@@ -203,7 +203,12 @@ sudo tail -n 3 /var/log/nginx/access.log           # visitor addresses, not 127.
 
 **Known cost:** HTTP/3 does not pass through.
 
-**Upgrading from the version with a hop on 8446:** set `TRUSTED_PROXY`, recreate Caddy (`up -d --force-recreate caddy`), and only then replace `stream.conf` and reload nginx. The other way round, Caddy refuses the connections.
+**Upgrading from the version with a hop on 8446:**
+
+1. Pull the new version, set `TRUSTED_PROXY` in `.env` and recreate Caddy (`up -d --force-recreate caddy`).
+2. Only then edit the installed `/etc/nginx/stream.d/closeknit.conf`: point `upstream closeknit` to `127.0.0.1:18443` and delete the `server` block on 8446. Do not copy the file over it if you added routes of your own. Then `sudo nginx -t && sudo systemctl reload nginx`.
+
+In the other order Caddy refuses the connections. To go back to an older version, restore the hop on 8446 in nginx first.
 
 ## Troubleshooting the certificate
 
