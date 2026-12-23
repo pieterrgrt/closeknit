@@ -87,6 +87,7 @@ test('an urgent message says so, and three a day is the most', async ({ browser 
 	await owner.reload();
 	await expect(owner.getByText('Urgent', { exact: true })).toHaveCount(3);
 	await owner.getByRole('link', { name: 'Lekkage', exact: true }).click();
+	await owner.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
 	await expect(owner.getByText('Urgent', { exact: true })).toBeVisible();
 });
 
