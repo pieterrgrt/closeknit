@@ -45,7 +45,7 @@ test('someone without an account reports, Closeknit decides, the writer sees why
 	await expect(page.getByLabel('It is a crime or otherwise unlawful')).toBeChecked();
 	await page.getByLabel('Name', { exact: true }).fill('Ada');
 	await page.getByLabel('E-mail address').fill('ada@example.org');
-	await page.getByLabel(/^I believe in good faith/).check();
+	await page.getByRole('checkbox').check();
 	await page.getByRole('button', { name: 'Send report' }).click();
 	await expect(page.getByRole('status')).toHaveText(
 		/^Your report has arrived, number [0-9a-f]{8}\./
@@ -78,7 +78,7 @@ test('sexual abuse of children can be reported without a name', async ({ page })
 	await page.getByLabel('Waar staat het?').fill('Prikbord van een groep');
 	await page.getByLabel('Seksueel misbruik van kinderen').check();
 	await page.getByLabel('Toelichting').fill('Toelichting');
-	await page.getByLabel(/^Ik ben er te goeder trouw/).check();
+	await page.getByRole('checkbox').check();
 	await page.getByRole('button', { name: 'Melding versturen' }).click();
 	await expect(page.getByRole('status')).toHaveText(/geen e-mailadres/);
 });
