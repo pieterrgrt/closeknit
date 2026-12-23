@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Retention: every hour the app deletes expired sessions, and reports six months after they were decided (`app.purge_expired()`), and forgets rate limit counters whose window is over. Open reports stay. The privacy statement says so.
 - Deleting and handing over: people delete their account at `/inloggen`, with everything of theirs; an owner first makes another active member the owner, or deletes the group, at `/leden`. Deleting is for real and at once. The rights are checked in the database (`app.transfer_ownership()`, `app.delete_group()`, `app.delete_account()`). At most ten attempts per person per quarter of an hour.
 - Downloads now include chat and reports: the account download has the person's own chat messages and the reports they made; the group download has the chat of the whole group, that of the floors the owner or admin is on, and the reports without who made them.
 - Privacy statement at `/privacy` and legal notice (§ 5 DDG, DSA art. 11 and 12) at `/impressum`, in Dutch and English, linked from the footer and the sign-in form. The German notice is the binding one.

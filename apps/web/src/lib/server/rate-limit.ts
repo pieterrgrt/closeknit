@@ -17,7 +17,7 @@ export class RateLimiter {
 	/** Counts one attempt for `key`; returns false once the limit is reached. */
 	take(key: string): boolean {
 		const now = this.now();
-		if (this.#hits.size > 10_000) this.#prune(now);
+		if (this.#hits.size > 10_000) this.prune();
 		const entry = this.#hits.get(key);
 		if (!entry || entry.resetAt <= now) {
 			this.#hits.set(key, { count: 1, resetAt: now + this.windowMs });
@@ -28,7 +28,14 @@ export class RateLimiter {
 		return true;
 	}
 
-	#prune(now: number): void {
+	/** The number of counters in memory. */
+	get size(): number {
+		return this.#hits.size;
+	}
+
+	/** Forgets every counter whose window is over. */
+	prune(): void {
+		const now = this.now();
 		for (const [key, entry] of this.#hits) if (entry.resetAt <= now) this.#hits.delete(key);
 	}
 }
@@ -65,3 +72,14 @@ export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
 /** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
 export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);
+
+/** Every limiter above, for `prune()` once in a while: the keys are addresses and user ids. */
+export const limiters = [
+	linksPerEmail,
+	linksPerIp,
+	linksOverall,
+	passkeyAttemptsPerIp,
+	writesPerUser,
+	chatPerUser,
+	deletesPerUser
+];

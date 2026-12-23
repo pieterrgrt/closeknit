@@ -7,11 +7,14 @@ import { building } from '$app/env';
 import { checkDatabase, getDb } from '#lib/server/db.js';
 import { enterGroup } from '#lib/server/group.js';
 import { applySecurityHeaders } from '#lib/server/headers.js';
+import { startCleaning } from '#lib/server/retention.js';
 import { SESSION_COOKIE } from '#lib/server/session.js';
 import { pickLang } from '#lib/i18n/login.js';
 
 export const init: ServerInit = async () => {
-	if (!building) await checkDatabase();
+	if (building) return;
+	await checkDatabase();
+	startCleaning();
 };
 
 /** The user behind a session cookie; a database error counts as signed out. */
