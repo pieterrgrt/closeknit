@@ -48,6 +48,8 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
       DNS_PROVIDER: ${DNS_PROVIDER:?set DNS_PROVIDER in .env (infomaniak or hetzner)}
       DNS_API_TOKEN: ${DNS_API_TOKEN:?set DNS_API_TOKEN in .env}
+      # Who may pass on the visitor's address in a PROXY protocol header; nobody outside the container by default.
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-127.0.0.1/32}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       # The certificates live here; losing them means asking Let's Encrypt again.
