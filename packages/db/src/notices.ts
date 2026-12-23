@@ -126,7 +126,8 @@ export async function listOverdueReports(db: Db, userId: string): Promise<Overdu
 
 /**
  * Decides on a notice; 'removed' deletes what it is about, if that is known. Null if there
- * is no such open notice or no right to decide; otherwise whom to tell, if an address was given.
+ * is no such open notice or no right to decide; otherwise whom to tell, if an address was given,
+ * and whether something was deleted.
  */
 export async function decideNotice(
 	db: Db,
@@ -134,12 +135,14 @@ export async function decideNotice(
 	noticeId: string,
 	decision: Decision,
 	reason: string
-): Promise<{ email: string | null; lang: 'nl' | 'en' } | null> {
+): Promise<{ email: string | null; lang: 'nl' | 'en'; deleted: boolean } | null> {
 	return withContext(db, { userId }, async (tx) => {
-		const rows = await tx.execute<{ email: string | null; locale: 'nl' | 'en' }>(
+		const rows = await tx.execute<{ email: string | null; locale: 'nl' | 'en'; deleted: boolean }>(
 			sql`select * from app.operator_decide_notice(${noticeId}::uuid, ${decision}, ${reason})`
 		);
-		return rows[0] ? { email: rows[0].email, lang: rows[0].locale } : null;
+		return rows[0]
+			? { email: rows[0].email, lang: rows[0].locale, deleted: rows[0].deleted }
+			: null;
 	});
 }
 

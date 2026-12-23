@@ -17,6 +17,7 @@ import {
 	decideNotice,
 	decideOverdueReport,
 	decideReport,
+	deletePost,
 	getPost,
 	isOperator,
 	listMyRemovals,
@@ -137,7 +138,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 
 		expect(await decideNotice(app.db, operator, sent, 'removed', 'Oplichting')).toEqual({
 			email: 'ada@example.org',
-			lang: 'en'
+			lang: 'en',
+			deleted: true
 		});
 		expect(await decideNotice(app.db, operator, sent, 'kept', 'Toch niet')).toBeNull();
 		expect(await getPost(app.db, olga, id)).toBeNull();
@@ -146,6 +148,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 			{ kind: 'post', decisionReason: 'Oplichting', byOperator: true }
 		]);
 		expect(await listMyRemovals(app.db, olga)).toEqual([]);
+	});
+
+	it('does not say that Closeknit deleted what was gone already', async () => {
+		const { slug, noor } = await newGroup();
+		const id = await createPost(app.db, noor, post);
+		const sent = await submitNotice(app.db, notice({ slug, kind: 'post', id }));
+		await deletePost(app.db, noor, id);
+		expect(await decideNotice(app.db, operator, sent, 'removed', 'Weg')).toMatchObject({
+			deleted: false
+		});
+		expect(await listMyRemovals(app.db, noor)).toEqual([]);
 	});
 
 	it('removes activities and things, and leaves them when the notice is turned down', async () => {
@@ -192,7 +205,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 		const sent = await submitNotice(app.db, notice(null, { ...nobody, reason: 'child_abuse' }));
 		expect(await decideNotice(app.db, operator, sent, 'kept', 'Niets gevonden')).toEqual({
 			email: null,
-			lang: 'nl'
+			lang: 'nl',
+			deleted: false
 		});
 	});
 

@@ -66,13 +66,15 @@ export const actions: Actions = {
 			const tell = await decideNotice(getDb(), userId, id, decision, reason);
 			if (!tell) return fail(400, { error: 'notAllowed' as const, id, typed });
 			if (tell.email) {
-				const about = {
-					decision: decision as Decision,
+				const sent = await mailDecision(tell.email, tell.lang, {
 					number: noticeNumber(id),
+					decision: decision as Decision,
+					deleted: tell.deleted,
 					reason,
 					contact: CONTACT
-				};
-				void mailDecision(tell.email, tell.lang, about);
+				});
+				// The notice is off the list now, so say it here.
+				if (!sent) return { notMailed: { number: noticeNumber(id), email: tell.email } };
 			}
 		}
 		redirect(303, `/beheer/meldingen${langQuery(url)}`);

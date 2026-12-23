@@ -137,7 +137,9 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec db \
   psql -U closeknit -d closeknit -c "insert into operators (user_id) select id from users where email = 'you@example.org'"
 ```
 
-It should answer `INSERT 0 1`. An operator sees what was reported in any group, but nothing else of it. E-mails about new notices go to `CONTACT` in `apps/web/src/lib/i18n/legal.ts`.
+It should answer `INSERT 0 1`. Replies, chat messages and polls have no address that the form recognises. The decision is then recorded, but deleting is up to you: find the row by its text in `comments`, `messages` or `polls` with `psql` as above, check that it is the right one, and delete it by its `id`.
+
+An operator sees what was reported in any group, but nothing else of it. E-mails about new notices go to `CONTACT` in `apps/web/src/lib/i18n/legal.ts`.
 
 ## Logs
 

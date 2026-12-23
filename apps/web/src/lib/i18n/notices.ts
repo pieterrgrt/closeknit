@@ -63,7 +63,9 @@ const nl = {
 		item: 'Spullen'
 	},
 	notFound:
-		'Niet gevonden via het opgegeven adres, of al weg. Verwijderen legt dan alleen het besluit vast.',
+		'Niet gevonden via het opgegeven adres, of al weg. Verwijderen legt dan alleen het besluit vast. Staat het er nog, haal het dan met de hand weg.',
+	notMailed: (number: string, address: string) =>
+		`Het besluit over ${number} is opgeslagen, maar de e-mail aan ${address} is niet verstuurd. Mail het besluit en de reden zelf.`,
 	decisionHint:
 		'De melder krijgt deze tekst, en de schrijver ook als het weg gaat. Noem de melder niet.'
 };
@@ -123,7 +125,9 @@ const en: typeof nl = {
 		item: 'Things'
 	},
 	notFound:
-		'Not found through the address given, or already gone. Deleting then only records the decision.',
+		'Not found through the address given, or already gone. Deleting then only records the decision. If it is still there, delete it by hand.',
+	notMailed: (number, address) =>
+		`The decision on ${number} was saved, but the e-mail to ${address} was not sent. E-mail the decision and the reasons yourself.`,
 	decisionHint:
 		'The reporter gets this text, and so does the writer if it goes. Do not name the reporter.'
 };
@@ -152,16 +156,25 @@ export function receiptMail(lang: Lang, number: string): { subject: string; text
 /** Tells the notifier what was decided, why, and what they can do about it. */
 export function decisionMail(
 	lang: Lang,
-	about: { number: string; decision: Decision; reason: string; contact: string }
+	about: {
+		number: string;
+		decision: Decision;
+		/** Whether the decision deleted something; if not, that is up to a person. */
+		deleted: boolean;
+		reason: string;
+		contact: string;
+	}
 ): { subject: string; text: string } {
-	const { number, decision, reason, contact } = about;
+	const { number, decision, deleted, reason, contact } = about;
 	const removed = decision === 'removed';
 	return lang === 'nl'
 		? {
 				subject: `Besluit over je melding bij Closeknit (${number})`,
 				text: [
 					removed
-						? `We gaven je melding ${number} gelijk: wat je meldde, is of wordt verwijderd.`
+						? deleted
+							? `We gaven je melding ${number} gelijk: wat je meldde, is verwijderd.`
+							: `We gaven je melding ${number} gelijk. Staat het er nog, dan halen we het met de hand weg.`
 						: `Wat je meldde (nummer ${number}), blijft staan.`,
 					`De reden:\n${reason}`,
 					'Een mens nam dit besluit.',
@@ -172,7 +185,9 @@ export function decisionMail(
 				subject: `Decision on your report to Closeknit (${number})`,
 				text: [
 					removed
-						? `We agreed with your report ${number}: what you reported has been or will be deleted.`
+						? deleted
+							? `We agreed with your report ${number}: what you reported has been deleted.`
+							: `We agreed with your report ${number}. If it is still there, we will delete it by hand.`
 						: `What you reported (number ${number}) stays up.`,
 					`The reasons:\n${reason}`,
 					'A person made this decision.',

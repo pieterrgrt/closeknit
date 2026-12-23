@@ -14,13 +14,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const t = $derived(noticeText[data.lang]);
 	const r = $derived(reportText[data.lang]);
 	const action = $derived(`${data.actionQuery}/decide`);
-	const failed = (id: string) => (form?.id === id ? form : null);
+	const problem = $derived(form && 'error' in form ? form : null);
+	const failed = (id: string) => (problem?.id === id ? problem : null);
+	const notMailed = $derived(form && 'notMailed' in form ? form.notMailed : null);
 </script>
 
 <AuthScreen lang={data.lang} title={t.adminTitle} top>
 	<h1>{t.adminTitle}</h1>
-	{#if form?.error && ![...data.notices, ...data.overdue].some((x) => x.id === form.id)}
-		<p class="error" role="alert">{r.errors[form.error]}</p>
+	{#if notMailed}
+		<p class="error" role="alert">{t.notMailed(notMailed.number, notMailed.email)}</p>
+	{/if}
+	{#if problem?.error && ![...data.notices, ...data.overdue].some((x) => x.id === problem.id)}
+		<p class="error" role="alert">{r.errors[problem.error]}</p>
 	{/if}
 
 	<section aria-labelledby="notices-heading">

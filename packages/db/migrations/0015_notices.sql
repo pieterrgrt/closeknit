@@ -223,15 +223,17 @@ END
 $$;
 --> statement-breakpoint
 -- An operator decides on a notice. 'removed' deletes what it is about, if that is
--- known, and closes the open reports about it. Returns whom to tell: no row if there
--- is no such open notice or no right to decide, and no address if none was given.
+-- known, and closes the open reports about it. Returns whom to tell, and whether
+-- something was deleted: no row if there is no such open notice or no right to decide,
+-- and no address if none was given.
 CREATE FUNCTION app.operator_decide_notice(p_notice uuid, p_decision text, p_reason text)
-	RETURNS TABLE (email text, locale text)
+	RETURNS TABLE (email text, locale text, deleted boolean)
 	LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 	SET search_path = pg_catalog, pg_temp
 	AS $$
 DECLARE
 	v_notice public.notices;
+	v_count integer := 0;
 BEGIN
 	IF NOT app.is_operator() THEN
 		RETURN;
@@ -257,13 +259,20 @@ BEGIN
 				SET status = 'removed', decision_reason = p_reason, by_operator = true, decided_at = now()
 				WHERE r.group_id = v_notice.group_id AND r.post_id = v_notice.subject_id AND r.status = 'open';
 			DELETE FROM public.posts WHERE id = v_notice.subject_id AND group_id = v_notice.group_id;
+			GET DIAGNOSTICS v_count = ROW_COUNT;
 		ELSIF v_notice.subject_kind = 'event' THEN
 			DELETE FROM public.events WHERE id = v_notice.subject_id AND group_id = v_notice.group_id;
+			GET DIAGNOSTICS v_count = ROW_COUNT;
 		ELSIF v_notice.subject_kind = 'item' THEN
 			DELETE FROM public.items WHERE id = v_notice.subject_id AND group_id = v_notice.group_id;
+			GET DIAGNOSTICS v_count = ROW_COUNT;
+		END IF;
+		IF v_count = 0 THEN
+			-- It was gone already: the writer is not told that Closeknit deleted it.
+			UPDATE public.notices SET subject_author_actor_id = NULL WHERE id = v_notice.id;
 		END IF;
 	END IF;
-	RETURN QUERY SELECT v_notice.notifier_email, v_notice.locale;
+	RETURN QUERY SELECT v_notice.notifier_email, v_notice.locale, v_count > 0;
 END
 $$;
 --> statement-breakpoint

@@ -29,7 +29,7 @@ describe('passOnOverdue', () => {
 
 	it('tells only when there is something, and survives a database that fails', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const tell = vi.fn(() => Promise.resolve());
+		const tell = vi.fn(() => Promise.resolve(0));
 		await passOnOverdue(() => Promise.resolve(0), tell);
 		expect(tell).not.toHaveBeenCalled();
 		await passOnOverdue(() => Promise.resolve(2), tell);
