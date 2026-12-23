@@ -83,6 +83,7 @@ export {
 } from './export.ts';
 export {
 	BOARD_PAGE,
+	claimUrgentMail,
 	createComment,
 	createPost,
 	deleteComment,

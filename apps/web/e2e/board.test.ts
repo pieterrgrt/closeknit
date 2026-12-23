@@ -65,6 +65,31 @@ test('members write, reply and delete; the owner pins', async ({ browser }) => {
 	expect((await owner.goto(address))?.status()).toBe(404);
 });
 
+test('an urgent message says so, and three a day is the most', async ({ browser }) => {
+	const [owner, member] = await boardWithTwo(browser, 'spoed');
+	const urgent = async (title: string) => {
+		await member.getByText('Write a message').click();
+		await member.getByLabel('Title').fill(title);
+		await member.getByLabel('Urgent: send an e-mail at once').check();
+		await member.getByRole('button', { name: 'Post' }).click();
+	};
+	for (const title of ['Lekkage', 'Gaslucht', 'Lift vast']) {
+		await urgent(title);
+		await expect(member.getByRole('heading', { level: 2, name: title })).toBeVisible();
+	}
+	await urgent('Vierde');
+	await expect(member.getByRole('alert')).toHaveText(/Too much was marked urgent today/);
+	await expect(member.getByLabel('Title')).toHaveValue('Vierde');
+	await member.getByLabel('Urgent: send an e-mail at once').uncheck();
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 2, name: 'Vierde' })).toBeVisible();
+
+	await owner.reload();
+	await expect(owner.getByText('Urgent', { exact: true })).toHaveCount(3);
+	await owner.getByRole('link', { name: 'Lekkage', exact: true }).click();
+	await expect(owner.getByText('Urgent', { exact: true })).toBeVisible();
+});
+
 test('a message is text, never markup, and an empty title is refused', async ({ browser }) => {
 	const [, member] = await boardWithTwo(browser, 'tekst');
 	await write(member, '<b>Vet</b>', '<img src=x onerror=alert(1)>');

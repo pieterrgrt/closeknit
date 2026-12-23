@@ -29,6 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		{#if post.pinned}
 			<p class="pin"><Icon name="pin" size={14} /> {t.pinned}</p>
 		{/if}
+		{#if post.urgent}<p class="urgent">{t.urgent}</p>{/if}
 		<h2>
 			<a href={resolve('/(groep)/prikbord/[id]', { id: post.id }) + data.query}>{post.title}</a>
 		</h2>
@@ -96,6 +97,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<p class="hint" id="post-floor-hint">{t.audienceHint}</p>
 				</div>
 			{/if}
+			<div class="input">
+				<label class="check">
+					<input
+						type="checkbox"
+						name="urgent"
+						checked={form?.typed.urgent ?? false}
+						aria-describedby="post-urgent-hint"
+					/>
+					<span>{t.urgentLabel}</span>
+				</label>
+				<p class="hint" id="post-urgent-hint">{t.urgentHint}</p>
+			</div>
 			<button type="submit" class="btn btn-primary">{t.publish}</button>
 		</form>
 	</details>
@@ -172,6 +185,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		padding: 16px 18px 8px;
 		border: var(--line);
 		background: var(--soft);
+	}
+
+	.urgent {
+		align-self: flex-start;
+		padding: 2px 8px;
+		border: var(--line);
+		font-size: var(--text-s);
+		font-weight: 700;
+		color: var(--ink);
 	}
 
 	.pin {

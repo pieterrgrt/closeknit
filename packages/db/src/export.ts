@@ -63,6 +63,7 @@ export interface AccountPost {
 	title: string;
 	body: string;
 	pinned: boolean;
+	urgent: boolean;
 	floor: string | null;
 	createdAt: Date;
 }
@@ -255,6 +256,7 @@ async function selectPosts(tx: Tx, groupId: string, actorId?: string): Promise<P
 			title: posts.title,
 			body: posts.body,
 			pinned: posts.pinned,
+			urgent: posts.urgent,
 			floor: subgroups.name,
 			createdAt: posts.createdAt
 		})
@@ -382,11 +384,12 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 			...activity!.data,
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
-			posts: postRows.map(({ id, title, body, pinned, floor, createdAt }) => ({
+			posts: postRows.map(({ id, title, body, pinned, urgent, floor, createdAt }) => ({
 				id,
 				title,
 				body,
 				pinned,
+				urgent,
 				floor,
 				createdAt
 			})),

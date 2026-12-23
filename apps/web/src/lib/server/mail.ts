@@ -4,32 +4,70 @@
 import { createTransport, type Transporter } from 'nodemailer';
 import { dev } from '$app/env';
 import { MAIL_FROM, MAIL_LOG_LINKS, SMTP_URL } from '$app/env/private';
+import { urgentMail } from '#lib/i18n/board.js';
 import { loginText, type Lang } from '#lib/i18n/login.js';
 
 export class MailNotConfiguredError extends Error {
 	constructor() {
-		super('SMTP_URL and MAIL_FROM are not set, so sign-in links cannot be sent');
+		super('SMTP_URL and MAIL_FROM are not set, so no e-mail can be sent');
 	}
 }
 
 let transport: Transporter | undefined;
 
-/** Sends a sign-in link. Without SMTP it logs the link in development, and refuses otherwise. */
-export async function sendLoginLink(to: string, link: string, lang: Lang): Promise<void> {
-	const t = loginText[lang];
+interface Mail {
+	to: string;
+	subject: string;
+	text: string;
+}
+
+/** Sends one e-mail. Without SMTP it logs `summary` in development, and refuses otherwise. */
+async function send(mail: Mail, summary: string): Promise<void> {
 	if (SMTP_URL && MAIL_FROM) {
 		transport ??= createTransport(SMTP_URL);
-		await transport.sendMail({
-			from: MAIL_FROM,
-			to,
-			subject: t.mailSubject,
-			text: t.mailBody(link)
-		});
+		await transport.sendMail({ from: MAIL_FROM, ...mail });
 		return;
 	}
 	if (dev || MAIL_LOG_LINKS) {
-		console.info(`[mail] sign-in link for ${to}: ${link}`);
+		console.info(`[mail] ${summary}`);
 		return;
 	}
 	throw new MailNotConfiguredError();
+}
+
+export async function sendLoginLink(to: string, link: string, lang: Lang): Promise<void> {
+	const t = loginText[lang];
+	await send(
+		{ to, subject: t.mailSubject, text: t.mailBody(link) },
+		`sign-in link for ${to}: ${link}`
+	);
+}
+
+/**
+ * Sends each address an e-mail of its own, so nobody sees the others'. One that
+ * fails does not stop the rest. Never throws; the log has no addresses.
+ */
+export async function sendToEach(
+	to: string[],
+	kind: string,
+	mail: { subject: string; text: string },
+	deliver: typeof send = send
+): Promise<void> {
+	let failed = 0;
+	for (const address of to) {
+		try {
+			await deliver({ to: address, ...mail }, `${kind}: ${mail.subject}`);
+		} catch (error) {
+			failed++;
+			// Not the error itself: what a mail server answers often has the address in it.
+			const code = (error as { code?: unknown }).code;
+			console.error(`[mail] ${kind} failed:`, code ?? (error as Error).name);
+		}
+	}
+	if (failed) console.error(`[mail] ${kind}: ${failed} of ${to.length} not sent`);
+}
+
+/** Tells the members an urgent message is for. */
+export function mailUrgent(to: string[], message: Parameters<typeof urgentMail>[0]): Promise<void> {
+	return sendToEach(to, 'urgent message', urgentMail(message));
 }

@@ -67,6 +67,7 @@ export function isPrivateAddress(address: string): boolean {
 }
 
 const QUARTER_HOUR = 15 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
 
 /** Sign-in links per e-mail address: three per quarter of an hour. */
 export const linksPerEmail = new RateLimiter(3, QUARTER_HOUR);
@@ -78,6 +79,9 @@ export const linksOverall = new RateLimiter(200, QUARTER_HOUR);
 export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
 /** Messages and replies per user, over all groups: thirty per quarter of an hour. */
 export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
+/** Urgent messages, each an e-mail to many: three per user per day, and ten per group. */
+export const urgentPerUser = new RateLimiter(3, DAY);
+export const urgentPerGroup = new RateLimiter(10, DAY);
 /** Chat messages per user, over all groups: 120 per quarter of an hour. */
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
 /** New activities per user: twenty per quarter of an hour. */

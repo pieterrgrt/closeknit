@@ -385,6 +385,10 @@ export const posts = pgTable(
 		title: text('title').notNull(),
 		body: text('body').notNull().default(''),
 		pinned: boolean('pinned').notNull().default(false),
+		/** Mailed to whoever it is for at once; set when it is written, never later. */
+		urgent: boolean('urgent').notNull().default(false),
+		/** When `app.claim_urgent_mail()` handed out the addresses: once per message. */
+		urgentMailedAt: timestamp('urgent_mailed_at', { withTimezone: true }),
 		/** The global ActivityPub URI and the server it came from; both null for now. */
 		apId: text('ap_id').unique(),
 		originServer: text('origin_server'),
