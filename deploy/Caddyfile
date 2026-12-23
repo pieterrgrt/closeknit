@@ -3,6 +3,18 @@
 
 {
 	email {$ACME_EMAIL}
+
+	# Behind nginx (docs/deploy.md) the visitor's address arrives in a PROXY
+	# protocol header. Only TRUSTED_PROXY may set it; anyone else could fake it.
+	servers :443 {
+		listener_wrappers {
+			proxy_protocol {
+				timeout 5s
+				allow {$TRUSTED_PROXY:127.0.0.1/32}
+			}
+			tls
+		}
+	}
 }
 
 # The app: the apex and one subdomain per group (ahorn12.closeknit.eu).
