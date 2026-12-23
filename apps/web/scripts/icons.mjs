@@ -3,8 +3,8 @@
 
 /**
  * Generates the images in static/ from the letters in src/lib/brand: favicon.svg,
- * favicon.ico (16, 32, 48), apple-touch-icon.png (180), icon-192/512.png and the
- * share image og.png (1200 x 630).
+ * favicon.ico (16, 32, 48), apple-touch-icon.png (180), icon-192/512.png,
+ * icon-maskable-512.png and the share image og.png (1200 x 630).
  * Run after changing the brand: `node scripts/icons.mjs` (uses Playwright's Chromium).
  */
 
@@ -39,6 +39,20 @@ function tile({ frame, stroke }) {
 		`<rect width="100" height="100" fill="${INK}"/>` +
 		`<rect x="${frame}" y="${frame}" width="${100 - 2 * frame}" height="${100 - 2 * frame}" fill="${GREEN}"/>` +
 		`<path d="${d}" transform="translate(${50 - (width * 1.25) / 2} 82) scale(1.25)" fill="#fff" stroke="#fff" stroke-width="${stroke}" stroke-linejoin="round"/>` +
+		`</svg>`
+	);
+}
+
+/**
+ * The tile for launchers that cut their own shape (`maskable`): green up to the
+ * edges, the c small enough to stay inside the circle of 40% that is always kept.
+ */
+function maskable() {
+	const { d, width } = letters[0];
+	return (
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+		`<rect width="100" height="100" fill="${GREEN}"/>` +
+		`<path d="${d}" transform="translate(${50 - width / 2} 75.6)" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>` +
 		`</svg>`
 	);
 }
@@ -123,6 +137,7 @@ writeFileSync(out('favicon.ico'), ico(small));
 writeFileSync(out('apple-touch-icon.png'), await png(tile({ frame: 0, stroke: 1.5 }), 180));
 writeFileSync(out('icon-192.png'), await png(tile({ frame: 6, stroke: 1.5 }), 192));
 writeFileSync(out('icon-512.png'), await png(tile({ frame: 6, stroke: 1.5 }), 512));
+writeFileSync(out('icon-maskable-512.png'), await png(maskable(), 512));
 writeFileSync(out('og.png'), await png(shareImage(), 1200, 630));
 
 await browser.close();

@@ -12,7 +12,6 @@ import type { Lang } from './login.js';
 const nl = {
 	description: 'Een besloten, open-source ontmoetingsplek voor je gebouw, gehost in Europa.',
 	signIn: 'Inloggen',
-	yourGroups: 'Je groepen',
 	windows: 'Ramen van een voorbeeldhuis',
 	example: 'Voorbeeld',
 	house: 'Ahorn 12',
@@ -55,7 +54,6 @@ const nl = {
 const en: typeof nl = {
 	description: 'A private, open-source meeting place for your building, hosted in Europe.',
 	signIn: 'Sign in',
-	yourGroups: 'Your groups',
 	windows: 'Windows of an example house',
 	example: 'Example',
 	house: 'Ahorn 12',

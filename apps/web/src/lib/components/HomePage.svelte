@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { homeText } from '#lib/i18n/home.js';
 	import type { Lang, LangQuery } from '#lib/i18n/login.js';
 
-	let { data }: { data: { lang: Lang; query: LangQuery; signedIn: boolean } } = $props();
+	let { data }: { data: { lang: Lang; query: LangQuery } } = $props();
 	const t = $derived(homeText[data.lang]);
 </script>
 
@@ -30,11 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <header>
 	<LangSwitch lang={data.lang} />
-	{#if data.signedIn}
-		<a href={resolve(`/groepen${data.query}`)}>{t.yourGroups}</a>
-	{:else}
-		<a href={resolve(`/inloggen${data.query}`)}>{t.signIn}</a>
-	{/if}
+	<a href={resolve(`/inloggen${data.query}`)}>{t.signIn}</a>
 </header>
 
 <main>
