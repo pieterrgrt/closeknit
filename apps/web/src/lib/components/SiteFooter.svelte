@@ -21,6 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<nav aria-label={lang === 'nl' ? 'Juridisch' : 'Legal'}>
 		<a href={resolve(`/privacy?lang=${lang}`)}>Privacy</a>
 		<a href={resolve(`/impressum?lang=${lang}`)}>Impressum</a>
+		<a href={resolve(`/contact?lang=${lang}`)}>Contact</a>
 	</nav>
 </footer>
 
