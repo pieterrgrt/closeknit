@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The privacy statement gives a period for the logs of the app and the mail server: 14 days. That is a setting of the server closeknit.eu runs on, not of the app; `docs/deploy.md` says what to do on your own server.
 - Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
 
 ### Added
