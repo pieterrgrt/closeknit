@@ -75,7 +75,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <AuthScreen lang={data.lang} title={t.title} top={Boolean(data.email)}>
-	{#if data.email}
+	{#if form && 'deleted' in form}
+		<section class="panel" role="status">
+			<h1>{t.deletedHeading}</h1>
+			<p>{t.deletedLead}</p>
+			<a class="btn" href={resolve(`/${langQuery}`)}>{t.toHome}</a>
+		</section>
+	{:else if data.email}
 		<h1>{t.signedInHeading}</h1>
 		<p class="lead">{t.signedInAs} <strong>{data.email}</strong></p>
 
@@ -168,6 +174,49 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<form method="POST" action="/uitloggen{langQuery}">
 			<button type="submit" class="btn big">{t.signOut}</button>
 		</form>
+
+		<section class="part" aria-labelledby="delete-heading">
+			<h2 id="delete-heading">{t.deleteHeading}</h2>
+			{#if data.owned.length}
+				<p>{t.deleteOwner}</p>
+				<ul class="rows">
+					{#each data.owned as group (group.url)}
+						<li>
+							<strong>{group.name}</strong>
+							<span class="links">
+								<!-- The group is on its own subdomain. -->
+								<!-- eslint-disable svelte/no-navigation-without-resolve -->
+								<a href={group.url} aria-label={t.deleteTransferLabel(group.name)}
+									>{t.deleteTransfer}</a
+								>
+								<a href="{group.url}#delete-group" aria-label={t.deleteGroupLabel(group.name)}
+									>{t.deleteGroup}</a
+								>
+								<!-- eslint-enable svelte/no-navigation-without-resolve -->
+							</span>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t.deleteLead}</p>
+				<form method="POST" action="{actionQuery}/deleteAccount">
+					<label class="check">
+						<input
+							type="checkbox"
+							name="understood"
+							value="yes"
+							required
+							aria-describedby={form && 'deleteError' in form ? 'delete-error' : undefined}
+						/>
+						{t.deleteConfirm}
+					</label>
+					{#if form && 'deleteError' in form && form.deleteError}
+						<p id="delete-error" class="error" role="alert">{t[form.deleteError]}</p>
+					{/if}
+					<button type="submit" class="btn big">{t.deleteAccount}</button>
+				</form>
+			{/if}
+		</section>
 	{:else if form?.sent}
 		<section class="panel" aria-live="polite">
 			<h1>{t.sentHeading}</h1>
@@ -221,6 +270,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 2px;
 		min-width: 0;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 16px;
+	}
+
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap);
 	}
 
 	.or {

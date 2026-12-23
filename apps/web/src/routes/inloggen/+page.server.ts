@@ -4,7 +4,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import {
 	createLoginToken,
+	deleteAccount,
 	deleteOtherSessions,
+	listMyGroups,
 	listPasskeys,
 	normalizeEmail,
 	schema,
@@ -19,8 +21,10 @@ import { getDb } from '#lib/server/db.js';
 import { langQuery, requireUser } from '#lib/server/group.js';
 import { MailNotConfiguredError, sendLoginLink } from '#lib/server/mail.js';
 import { safeNext } from '#lib/server/next.js';
-import { SESSION_COOKIE } from '#lib/server/session.js';
+import { clearSessionCookie, SESSION_COOKIE } from '#lib/server/session.js';
+import { groupUrl, siteRoot } from '#lib/server/site.js';
 import {
+	deletesPerUser,
 	isPrivateAddress,
 	linksOverall,
 	linksPerEmail,
@@ -35,6 +39,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	let email: string | null = null;
 	let displayName: string | null = null;
 	let passkeys: PasskeySummary[] = [];
+	// The account cannot go while one of these is left; see `deleteAccount`.
+	let owned: { name: string; url: string }[] = [];
 	if (locals.userId) {
 		const userId = locals.userId;
 		const rows = await withContext(getDb(), { userId }, (tx) =>
@@ -46,8 +52,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		email = rows[0]?.email ?? null;
 		displayName = rows[0]?.displayName ?? null;
 		passkeys = await listPasskeys(getDb(), userId);
+		const root = siteRoot(url, ORIGIN);
+		owned = (await listMyGroups(getDb(), userId))
+			.filter((group) => group.role === 'owner')
+			.map(({ name, slug }) => ({ name, url: groupUrl(root, slug, `/leden${langQuery(url)}`) }));
 	}
-	return { lang: locals.lang, email, displayName, passkeys, next };
+	return { lang: locals.lang, email, displayName, passkeys, owned, next };
 };
 
 export const actions: Actions = {
@@ -104,5 +114,20 @@ export const actions: Actions = {
 		if (!token) redirect(303, `/inloggen${langQuery(url)}`);
 		await deleteOtherSessions(getDb(), userId, token);
 		return { signedOutElsewhere: true as const };
+	},
+	deleteAccount: async ({ request, cookies, locals, url }) => {
+		const userId = requireUser(locals, url);
+		if ((await request.formData()).get('understood') !== 'yes') {
+			return fail(400, { deleteError: 'deleteNotConfirmed' as const });
+		}
+		if (!deletesPerUser.take(userId)) {
+			return fail(429, { deleteError: 'deleteTooMany' as const });
+		}
+		if (!(await deleteAccount(getDb(), userId))) {
+			return fail(409, { deleteError: 'deleteOwner' as const });
+		}
+		clearSessionCookie(cookies, url);
+		locals.userId = null;
+		return { deleted: true as const };
 	}
 };

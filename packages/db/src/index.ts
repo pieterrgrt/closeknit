@@ -58,18 +58,23 @@ export {
 	type Role,
 	type Subgroup
 } from './groups.ts';
+export { deleteAccount, deleteGroup, transferOwnership } from './deleting.ts';
 export {
 	exportAccount,
 	exportGroup,
 	type AccountComment,
 	type AccountExport,
 	type AccountGroup,
+	type AccountMessage,
 	type AccountPasskey,
 	type AccountPost,
 	type AccountProfile,
+	type AccountReport,
 	type GroupComment,
 	type GroupExport,
-	type GroupPost
+	type GroupMessage,
+	type GroupPost,
+	type GroupReport
 } from './export.ts';
 export {
 	BOARD_PAGE,

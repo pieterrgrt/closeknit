@@ -63,3 +63,5 @@ export const passkeyAttemptsPerIp = new RateLimiter(30, QUARTER_HOUR);
 export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
 /** Chat messages per user, over all groups: 120 per quarter of an hour. */
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
+/** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
+export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);

@@ -9,7 +9,7 @@
  * user is an active owner or admin.
  */
 
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 import { withContext } from './context.ts';
 import { listPasskeys } from './passkeys.ts';
@@ -22,11 +22,14 @@ import {
 	type Role,
 	type GroupScope
 } from './groups.ts';
+import type { ReportReason, ReportStatus } from './reports.ts';
 import {
 	actors,
 	comments,
 	memberships,
+	messages,
 	posts,
+	reports,
 	subgroupMembers,
 	subgroups,
 	users,
@@ -64,6 +67,26 @@ export interface AccountComment {
 	createdAt: Date;
 }
 
+/** A chat message; `floor` is null in the chat of the whole group. */
+export interface AccountMessage {
+	id: string;
+	floor: string | null;
+	body: string;
+	createdAt: Date;
+}
+
+/** A report this person made. The text it is about is not kept with it. */
+export interface AccountReport {
+	id: string;
+	kind: 'post' | 'comment';
+	reason: ReportReason;
+	explanation: string;
+	status: ReportStatus;
+	decisionReason: string | null;
+	createdAt: Date;
+	decidedAt: Date | null;
+}
+
 export interface AccountGroup {
 	name: string;
 	slug: string;
@@ -74,6 +97,8 @@ export interface AccountGroup {
 	floor?: string | null;
 	posts?: AccountPost[];
 	comments?: AccountComment[];
+	messages?: AccountMessage[];
+	reports?: AccountReport[];
 }
 
 export interface AccountExport {
@@ -90,6 +115,17 @@ export interface GroupComment extends AccountComment {
 	authorName: string | null;
 }
 
+export interface GroupMessage extends AccountMessage {
+	authorName: string | null;
+}
+
+/** A report in the group, without who made it: that stays secret. */
+export interface GroupReport extends AccountReport {
+	postId: string | null;
+	commentId: string | null;
+	subjectCreatedAt: Date;
+}
+
 export interface GroupExport {
 	group: {
 		name: string;
@@ -101,6 +137,9 @@ export interface GroupExport {
 	members: Member[];
 	posts: GroupPost[];
 	comments: GroupComment[];
+	/** The chat of the whole group, and of the floors this owner or admin is on. */
+	messages: GroupMessage[];
+	reports: GroupReport[];
 }
 
 interface PostRow extends AccountPost {
@@ -152,6 +191,48 @@ async function selectComments(tx: Tx, groupId: string, actorId?: string): Promis
 		.orderBy(asc(comments.createdAt), asc(comments.id));
 }
 
+async function selectMyMessages(tx: Tx): Promise<AccountMessage[]> {
+	const rows = await tx.execute<{
+		id: string;
+		floor: string | null;
+		body: string;
+		created_at: string | Date;
+	}>(sql`select id, floor, body, created_at from app.my_messages()`);
+	return rows.map(({ id, floor, body, created_at }) => ({
+		id,
+		floor,
+		body,
+		createdAt: new Date(created_at)
+	}));
+}
+
+/** Never selects who reported; the app role may not read that column. */
+async function selectReports(tx: Tx, groupId: string, which?: SQL): Promise<GroupReport[]> {
+	const rows = await tx
+		.select({
+			id: reports.id,
+			kind: reports.subjectKind,
+			postId: reports.postId,
+			commentId: reports.commentId,
+			subjectCreatedAt: reports.subjectCreatedAt,
+			reason: reports.reason,
+			explanation: reports.explanation,
+			status: reports.status,
+			decisionReason: reports.decisionReason,
+			createdAt: reports.createdAt,
+			decidedAt: reports.decidedAt
+		})
+		.from(reports)
+		.where(and(eq(reports.groupId, groupId), which))
+		.orderBy(asc(reports.createdAt), asc(reports.id));
+	return rows.map((row) => ({
+		...row,
+		kind: row.kind as GroupReport['kind'],
+		reason: row.reason as ReportReason,
+		status: row.status as ReportStatus
+	}));
+}
+
 async function authorNames(tx: Tx, actorIds: string[]): Promise<Map<string, string | null>> {
 	if (!actorIds.length) return new Map();
 	const ids = JSON.stringify([...new Set(actorIds)]);
@@ -195,6 +276,7 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 			.where(eq(actors.userId, userId));
 		const postRows = actor ? await selectPosts(tx, group.id, actor.id) : [];
 		const commentRows = actor ? await selectComments(tx, group.id, actor.id) : [];
+		const reportRows = await selectReports(tx, group.id, sql`app.reported_by_me(${reports.id})`);
 		return {
 			...base,
 			unit: membership.unit,
@@ -212,7 +294,20 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 				postId,
 				body,
 				createdAt
-			}))
+			})),
+			messages: await selectMyMessages(tx),
+			reports: reportRows.map(
+				({ id, kind, reason, explanation, status, decisionReason, createdAt, decidedAt }) => ({
+					id,
+					kind,
+					reason,
+					explanation,
+					status,
+					decisionReason,
+					createdAt,
+					decidedAt
+				})
+			)
 		};
 	});
 }
@@ -295,10 +390,23 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 		}));
 		const postRows = await selectPosts(tx, scope.groupId);
 		const commentRows = await selectComments(tx, scope.groupId);
-		const names = await authorNames(tx, [
-			...postRows.map((row) => row.actorId),
-			...commentRows.map((row) => row.actorId)
-		]);
+		// Row Level Security leaves out the chats of floors this person is not on.
+		const messageRows = await tx
+			.select({
+				id: messages.id,
+				actorId: messages.authorActorId,
+				floor: subgroups.name,
+				body: messages.body,
+				createdAt: messages.createdAt
+			})
+			.from(messages)
+			.leftJoin(subgroups, eq(subgroups.id, messages.subgroupId))
+			.where(eq(messages.groupId, scope.groupId))
+			.orderBy(asc(messages.createdAt), asc(messages.id));
+		const names = await authorNames(
+			tx,
+			[...postRows, ...commentRows, ...messageRows].map((row) => row.actorId)
+		);
 		return {
 			group,
 			floors,
@@ -310,7 +418,12 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 			comments: commentRows.map(({ actorId, ...row }) => ({
 				...row,
 				authorName: names.get(actorId) ?? null
-			}))
+			})),
+			messages: messageRows.map(({ actorId, ...row }) => ({
+				...row,
+				authorName: names.get(actorId) ?? null
+			})),
+			reports: await selectReports(tx, scope.groupId)
 		};
 	});
 }

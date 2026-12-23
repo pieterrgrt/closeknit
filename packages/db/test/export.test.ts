@@ -12,10 +12,13 @@ import {
 	createInvite,
 	createLoginToken,
 	createPost,
+	createReport,
+	decideReport,
 	exportAccount,
 	exportGroup,
 	listSubgroups,
 	redeemInvite,
+	sendMessage,
 	schema,
 	setDisplayName,
 	setMyFloor,
@@ -25,7 +28,7 @@ import {
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { memberships, users } = schema;
+const { actors, memberships, users } = schema;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () => {
 	let testDb: TestDatabase;
@@ -248,5 +251,74 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		const json = JSON.stringify(exported);
 		expect(json).not.toContain('@example.eu');
 		expect(json).not.toContain('token');
+	});
+
+	it('has the own chat and reports in the account download, and never who reported in that of the group', async () => {
+		const groupOwner = await newUser('chateigenaar');
+		await setDisplayName(app.db, groupOwner.id, 'Olga');
+		const scope = await newGroup(groupOwner.id, 'chatexport');
+		const [ground, first] = await listSubgroups(app.db, scope);
+		const member = await join(scope, 'Noor');
+		const asMember = { groupId: scope.groupId, userId: member };
+		await sendMessage(app.db, scope, null, 'Olga aan iedereen');
+		await sendMessage(app.db, asMember, null, 'Noor aan iedereen');
+		await setMyFloor(app.db, asMember, first!.id);
+		await sendMessage(app.db, asMember, first!.id, 'Noor aan de eerste');
+		await setMyFloor(app.db, asMember, ground!.id);
+		const post = await createPost(app.db, scope, {
+			title: 'Van de eigenaar',
+			body: 'De gemelde tekst',
+			subgroupId: null
+		});
+		const report = await createReport(
+			app.db,
+			asMember,
+			{ postId: post, commentId: null },
+			'privacy',
+			'Er staat een nummer in'
+		);
+		await decideReport(app.db, scope, report, 'removed', 'Het nummer hoort hier niet');
+
+		const mine = (await exportAccount(app.db, member)).groups[0]!;
+		// Also what was written on a floor they have left since.
+		expect(mine.messages!.map((m) => [m.floor, m.body])).toEqual([
+			[null, 'Noor aan iedereen'],
+			['Eerste verdieping', 'Noor aan de eerste']
+		]);
+		expect(mine.reports).toEqual([
+			{
+				id: report,
+				kind: 'post',
+				reason: 'privacy',
+				explanation: 'Er staat een nummer in',
+				status: 'removed',
+				decisionReason: 'Het nummer hoort hier niet',
+				createdAt: expect.any(Date),
+				decidedAt: expect.any(Date)
+			}
+		]);
+		const olga = (await exportAccount(app.db, groupOwner.id)).groups[0]!;
+		expect(olga.messages!.map((m) => m.body)).toEqual(['Olga aan iedereen']);
+		expect(olga.reports).toEqual([]);
+
+		const exported = (await exportGroup(app.db, scope))!;
+		// Not the chat of a floor the owner is not on.
+		expect(exported.messages.map((m) => [m.authorName, m.body])).toEqual([
+			['Olga', 'Olga aan iedereen'],
+			['Noor', 'Noor aan iedereen']
+		]);
+		expect(exported.reports).toEqual([
+			expect.objectContaining({ id: report, status: 'removed', postId: null })
+		]);
+		const [reporter] = await owner.db
+			.select({ id: actors.id })
+			.from(actors)
+			.where(eq(actors.userId, member));
+		expect(JSON.stringify(exported)).not.toContain(reporter!.id);
+		expect(Object.keys(exported.reports[0]!).join()).not.toMatch(/reporter/i);
+		await setMyFloor(app.db, scope, first!.id);
+		expect((await exportGroup(app.db, scope))!.messages.map((m) => m.body)).toContain(
+			'Noor aan de eerste'
+		);
 	});
 });
