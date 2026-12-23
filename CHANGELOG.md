@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
+
 ### Added
 
 - Urgent messages (M3): a message on the notice board can be marked urgent when it is written. Whoever it is for, the group or one floor, gets an e-mail at once, each their own, with the name of the writer, the title and a link, not the text. Once per message, at most three per person and ten per group a day. The app role gets the addresses only through `app.claim_urgent_mail()`. Column `urgent` on `posts`.
