@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
+
 ### Added
 
 - Calendar (M4): at `/agenda` members post activities with a start, an optional end, place and description, for the whole group or for their own floor, and answer "I'm coming" or "Maybe". What is to come stands first, below it what is past, in pages of twenty. The maker, owners and admins call an activity off (it stays, marked) or delete it. Tables `events` and `event_attendees`.
