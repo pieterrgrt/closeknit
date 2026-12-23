@@ -31,7 +31,8 @@ import {
 	text,
 	timestamp,
 	unique,
-	uuid
+	uuid,
+	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
 
 export const groups = pgTable(
@@ -470,9 +471,9 @@ export const comments = pgTable(
 ).enableRLS();
 
 /**
- * Reports of a message or reply, and how an owner or admin of the group decided
- * (DSA art. 16 and 17). Members report and admins decide through `app.report()` and
- * `app.decide_report()`; the app role only reads. A report keeps no copy of the
+ * Reports of a message, reply or chat message, and how an owner or admin of the group decided
+ * (DSA art. 16 and 17). Members report and admins decide through `app.report()`,
+ * `app.report_message()` and `app.decide_report()`; the app role only reads. A report keeps no copy of the
  * text: once the message or reply is deleted, its id becomes null and the report
  * keeps only whose it was, of when, and why it went.
  */
@@ -487,6 +488,10 @@ export const reports = pgTable(
 		/** The message, or for a reply the message it belongs to. */
 		postId: uuid('post_id'),
 		commentId: uuid('comment_id').references(() => comments.id, { onDelete: 'set null' }),
+		/** A chat message; then `post_id` and `comment_id` are null. */
+		messageId: uuid('message_id').references((): AnyPgColumn => messages.id, {
+			onDelete: 'set null'
+		}),
 		subjectAuthorActorId: uuid('subject_author_actor_id')
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),
@@ -502,12 +507,15 @@ export const reports = pgTable(
 			onDelete: 'set null'
 		}),
 		decidedAt: timestamp('decided_at', { withTimezone: true }),
+		/** When `app.claim_report_mail()` handed out the addresses: once per report. */
+		mailedAt: timestamp('mailed_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [
 		index('reports_group_idx').on(t.groupId, t.status, t.createdAt),
 		index('reports_post_idx').on(t.postId),
 		index('reports_comment_idx').on(t.commentId),
+		index('reports_message_idx').on(t.messageId),
 		index('reports_reporter_idx').on(t.reporterActorId),
 		index('reports_subject_author_idx').on(t.subjectAuthorActorId),
 		// In the migration: ON DELETE SET NULL (post_id), so `group_id` stays.
@@ -516,7 +524,7 @@ export const reports = pgTable(
 			columns: [t.groupId, t.postId],
 			foreignColumns: [posts.groupId, posts.id]
 		}).onDelete('set null'),
-		check('reports_subject_kind', sql`${t.subjectKind} in ('post', 'comment')`),
+		check('reports_subject_kind', sql`${t.subjectKind} in ('post', 'comment', 'message')`),
 		check(
 			'reports_reason',
 			sql`${t.reason} in ('illegal', 'harassment', 'privacy', 'spam', 'other')`

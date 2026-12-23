@@ -93,7 +93,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								lang={data.lang}
 								action={reportAction}
 								label={r.reportComment(comment.author.name ?? t.noName)}
-								commentId={comment.id}
+								subjectId={comment.id}
 								error={reportError(comment.id)}
 								sent={reported === comment.id}
 							/>

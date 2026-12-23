@@ -43,7 +43,7 @@ const nl = {
 		['Uitnodigen', 'Met een link of een QR-code. Een beheerder kan nieuwe leden eerst goedkeuren.'],
 		[
 			'Melden',
-			'Leden melden een bericht of reactie op het prikbord, beheerders beslissen en geven een reden.'
+			'Leden melden een bericht of reactie op het prikbord of een chatbericht, beheerders beslissen en geven een reden.'
 		],
 		['Downloaden', 'Alles wat je zelf invulde, schreef en koos, als bestand.']
 	],
@@ -90,7 +90,7 @@ const en: typeof nl = {
 		['Inviting', 'With a link or a QR code. An admin can approve new members first.'],
 		[
 			'Reporting',
-			'Members report a message or reply on the notice board, admins decide and give a reason.'
+			'Members report a message or reply on the notice board or a chat message, admins decide and give a reason.'
 		],
 		['Downloading', 'Everything you filled in, wrote and chose yourself, as a file.']
 	],

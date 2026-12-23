@@ -13,7 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		lang,
 		action,
 		label,
-		commentId = null,
+		subjectId = null,
+		note = null,
 		error = null,
 		sent = false
 	}: {
@@ -22,13 +23,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		action: string;
 		/** Says what is reported, for screen readers. */
 		label: string;
-		commentId?: string | null;
+		/** The reply or chat message; null for the message the page is about. */
+		subjectId?: string | null;
+		/** What else to know before reporting. */
+		note?: string | null;
 		/** An error for this form, from the last try. */
 		error?: keyof (typeof reportText)['nl']['errors'] | null;
 		sent?: boolean;
 	} = $props();
 	const t = $derived(reportText[lang]);
-	const key = $derived(commentId ?? 'post');
+	const key = $derived(subjectId ?? 'post');
 	const reasons = $derived(Object.entries(t.reasons) as [ReportReason, string][]);
 </script>
 
@@ -38,8 +42,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<details class="report" open={!!error}>
 		<summary aria-label={label}>{t.report}</summary>
 		<form method="POST" {action}>
-			<input type="hidden" name="comment" value={commentId ?? ''} />
-			<p class="hint">{t.reportLead}</p>
+			<input type="hidden" name="subject" value={subjectId ?? ''} />
+			<p class="hint">{t.reportLead}{note ? ` ${note}` : ''}</p>
 			{#if error}<p class="error" role="alert">{t.errors[error]}</p>{/if}
 			<fieldset>
 				<legend>{t.why}</legend>

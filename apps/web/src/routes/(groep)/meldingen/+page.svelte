@@ -7,11 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { reportText } from '#lib/i18n/reports.js';
+	import type { ReportKind } from '@closeknit/db';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(reportText[data.lang]);
-	const kind = (k: 'post' | 'comment') => (k === 'post' ? t.kindPost : t.kindComment);
+	const kind = (k: ReportKind) =>
+		({ post: t.kindPost, comment: t.kindComment, message: t.kindMessage })[k];
 	const failed = (id: string) => (form?.id === id ? form : null);
 </script>
 

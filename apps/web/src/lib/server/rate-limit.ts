@@ -82,6 +82,8 @@ export const writesPerUser = new RateLimiter(30, QUARTER_HOUR);
 /** Urgent messages, each an e-mail to many: three per user per day, and ten per group. */
 export const urgentPerUser = new RateLimiter(3, DAY);
 export const urgentPerGroup = new RateLimiter(10, DAY);
+/** E-mails to the admins about new reports: ten rounds per group per quarter of an hour. */
+export const reportMailsPerGroup = new RateLimiter(10, QUARTER_HOUR);
 /** Chat messages per user, over all groups: 120 per quarter of an hour. */
 export const chatPerUser = new RateLimiter(120, QUARTER_HOUR);
 /** New activities per user: twenty per quarter of an hour. */
