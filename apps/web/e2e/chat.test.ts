@@ -69,9 +69,11 @@ test('a neighbour reports a floor message; the owner sees only that one and remo
 	await noor.getByRole('link', { name: /^First floor/ }).click();
 	await send(noor, 'Rot toch op');
 	await send(noor, 'Iets anders');
+	await send(noor, 'Een lang verhaal. '.repeat(100).trim());
 	// No report button on one's own messages.
 	await expect(noor.locator('summary', { hasText: 'Report' })).toHaveCount(0);
 
+	await sam.setViewportSize({ width: 390, height: 844 });
 	await sam.goto(noor.url());
 	const said = sam.getByRole('listitem').filter({ hasText: 'Rot toch op' });
 	await said.locator('summary').click();
@@ -79,6 +81,7 @@ test('a neighbour reports a floor message; the owner sees only that one and remo
 	await said.getByLabel('It insults, threatens or bullies someone').check();
 	await said.getByRole('button', { name: 'Send report' }).click();
 	await expect(said.getByRole('status')).toHaveText(/^Reported\./);
+	await expect(said.getByRole('status')).toBeInViewport();
 
 	// The owner is not on that floor.
 	expect((await owner.goto(noor.url()))?.status()).toBe(404);

@@ -63,9 +63,11 @@ export async function takeReport(
 		if (hasSqlState(cause, '22023')) return fail(400, { reportError: 'own' as const, target });
 		throw cause;
 	}
-	if (reportMailsPerGroup.take(scope.groupId)) {
+	// Empty for a report that was mailed before, which then does not count for the limit.
+	const to = await claimReportMail(getDb(), scope, report);
+	if (to.length && reportMailsPerGroup.take(scope.groupId)) {
 		// Not awaited: the report is in, whatever the mail server does.
-		void mailReport(await claimReportMail(getDb(), scope, report), {
+		void mailReport(to, {
 			group: group.name,
 			link: groupUrl(siteRoot(url, ORIGIN), group.slug, '/meldingen')
 		});

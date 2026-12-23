@@ -41,8 +41,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	};
 
 	onMount(() => {
+		// After reporting, the answer stands with the message, not at the end.
+		const target = form && 'target' in form ? form.target : reported;
+		const message = target && document.getElementById(`message-${target}`);
+		if (message) message.scrollIntoView({ block: 'start' });
 		if (!data.firstPage) return;
-		toEnd();
+		if (!message) toEnd();
 		// New messages from the neighbours, while the page is in view.
 		const timer = setInterval(() => {
 			if (document.visibilityState === 'visible') invalidateAll();
@@ -65,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if data.messages.length}
 		<ol class="messages" aria-label={name}>
 			{#each data.messages as message (message.id)}
-				<li class="message" class:mine={message.mine}>
+				<li id="message-{message.id}" class="message" class:mine={message.mine}>
 					<p class="meta">
 						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
 						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
