@@ -1,0 +1,237 @@
+<!--
+SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import Filters from '#lib/components/Filters.svelte';
+	import GroupScreen from '#lib/components/GroupScreen.svelte';
+	import { LIMITS } from '#lib/group-input.js';
+	import { eventText } from '#lib/i18n/events.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const t = $derived(eventText[data.lang]);
+
+	const floorQuery = $derived(data.floor ? `floor=${data.floor}` : '');
+	const list = (extra: string): '' | `?${string}` => {
+		const query = [data.query.slice(1), extra].filter(Boolean).join('&');
+		return query ? `?${query}` : '';
+	};
+</script>
+
+{#snippet row(event: (typeof data.upcoming)[number])}
+	<li class="event">
+		<div class="date" aria-hidden="true">
+			<span>{event.leaf.weekday}</span>
+			<span class="day">{event.leaf.day}</span>
+			<span>{event.leaf.month}</span>
+		</div>
+		<div class="body">
+			<h3>
+				<!-- resolve() takes no query with a route that has a parameter. -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={resolve('/(groep)/agenda/[id]', { id: event.id }) + data.query}>{event.title}</a>
+			</h3>
+			{#if event.canceled}<p><span class="tag">{t.canceled}</span></p>{/if}
+			<p class="meta">
+				<time datetime={event.startsAt.toISOString()}>{event.when}</time>
+				{#if event.location}· {event.location}{/if}
+				{#if event.subgroup}· {event.subgroup}{/if}
+			</p>
+			{#if !event.canceled}
+				<p class="meta">
+					{t.counts(event.going, event.maybe)}{#if event.attendance}. {t.yourAnswer[
+							event.attendance
+						]}{/if}
+				</p>
+			{/if}
+		</div>
+	</li>
+{/snippet}
+
+<GroupScreen {data} title={t.title}>
+	<h1>{t.title}</h1>
+
+	<details open={!!form?.error}>
+		<summary>{t.write}</summary>
+		<form method="POST" action="{data.actionQuery}/add">
+			{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
+			<div class="input">
+				<label for="event-title">{t.eventTitle}</label>
+				<input
+					id="event-title"
+					name="title"
+					class="field"
+					required
+					maxlength={LIMITS.eventTitle}
+					value={form?.typed.title ?? ''}
+					autocomplete="off"
+				/>
+			</div>
+			<div class="input">
+				<label for="event-starts">{t.starts}</label>
+				<input
+					id="event-starts"
+					name="starts"
+					type="datetime-local"
+					class="field"
+					required
+					value={form?.typed.starts ?? ''}
+					aria-describedby="event-time-hint"
+				/>
+				<p class="hint" id="event-time-hint">{t.timeHint}</p>
+			</div>
+			<div class="input">
+				<label for="event-ends">{t.ends} <span class="hint">({t.optional})</span></label>
+				<input
+					id="event-ends"
+					name="ends"
+					type="datetime-local"
+					class="field"
+					value={form?.typed.ends ?? ''}
+				/>
+			</div>
+			<div class="input">
+				<label for="event-location">{t.location} <span class="hint">({t.optional})</span></label>
+				<input
+					id="event-location"
+					name="location"
+					class="field"
+					maxlength={LIMITS.eventLocation}
+					value={form?.typed.location ?? ''}
+					autocomplete="off"
+				/>
+			</div>
+			<div class="input">
+				<label for="event-description"
+					>{t.description} <span class="hint">({t.optional})</span></label
+				>
+				<textarea
+					id="event-description"
+					name="description"
+					class="field"
+					rows="3"
+					maxlength={LIMITS.eventDescription}
+					value={form?.typed.description ?? ''}></textarea>
+			</div>
+			{#if data.floors.length}
+				<div class="input">
+					<label for="event-floor">{t.audience}</label>
+					<select
+						id="event-floor"
+						name="floor"
+						class="field"
+						aria-describedby="event-floor-hint"
+						value={form?.typed.floor ?? data.floor ?? ''}
+					>
+						<option value="">{t.everyone}</option>
+						{#each data.floors as floor (floor.id)}
+							<option value={floor.id}>{floor.name}</option>
+						{/each}
+					</select>
+					<p class="hint" id="event-floor-hint">{t.audienceHint}</p>
+				</div>
+			{/if}
+			<button type="submit" class="btn btn-primary">{t.publish}</button>
+		</form>
+	</details>
+
+	{#if data.floors.length}
+		<Filters
+			label={t.filter}
+			options={[
+				{ label: t.all, href: resolve(`/(groep)/agenda${list('')}`), current: !data.floor },
+				...data.floors.map((f) => ({
+					label: f.name,
+					href: resolve(`/(groep)/agenda${list(`floor=${f.id}`)}`),
+					current: data.floor === f.id
+				}))
+			]}
+		/>
+	{/if}
+
+	{#if data.firstPage}
+		<section class="part" aria-labelledby="upcoming-heading">
+			<h2 id="upcoming-heading">{t.upcoming}</h2>
+			{#if data.upcoming.length}
+				<ul>
+					{#each data.upcoming as event (event.id)}{@render row(event)}{/each}
+				</ul>
+			{:else}
+				<p class="hint">{t.empty}</p>
+			{/if}
+		</section>
+	{/if}
+
+	{#if data.past.length}
+		<section class="part" aria-labelledby="past-heading">
+			<h2 id="past-heading">{t.past}</h2>
+			<ul>
+				{#each data.past as event (event.id)}{@render row(event)}{/each}
+			</ul>
+		</section>
+	{/if}
+	{#if data.next}
+		<a
+			class="btn"
+			href={resolve(
+				`/(groep)/agenda${list([floorQuery, `before=${data.next}`].filter(Boolean).join('&'))}`
+			)}>{t.older}</a
+		>
+	{/if}
+	{#if !data.firstPage}
+		<a href={resolve(`/(groep)/agenda${list(floorQuery)}`)}>{t.newest}</a>
+	{/if}
+</GroupScreen>
+
+<style>
+	details[open] summary {
+		margin-bottom: 8px;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.event {
+		display: flex;
+		gap: 16px;
+		align-items: flex-start;
+		padding: 14px 0;
+		border-bottom: var(--hairline);
+	}
+
+	.date {
+		width: 60px;
+		flex-shrink: 0;
+		padding: 7px 0 8px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		border: var(--line);
+		background: var(--surface);
+		font-size: var(--text-s);
+		line-height: 1.1;
+	}
+
+	.day {
+		font-size: 1.625rem;
+		font-weight: var(--bold);
+	}
+
+	.body {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		overflow-wrap: anywhere;
+	}
+
+	h3 a {
+		color: var(--ink);
+	}
+</style>

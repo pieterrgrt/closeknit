@@ -1,0 +1,78 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { error, fail, redirect } from '@sveltejs/kit';
+import {
+	deleteItem,
+	getItem,
+	requestItem,
+	setItemStatus,
+	withdrawRequest,
+	type ItemStatus
+} from '@closeknit/db';
+import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
+import { formatMoment } from '#lib/i18n/groups.js';
+import { itemText } from '#lib/i18n/items.js';
+import { getDb } from '#lib/server/db.js';
+import { langQuery, requireGroup } from '#lib/server/group.js';
+import { requestsPerUser } from '#lib/server/rate-limit.js';
+import type { Actions, PageServerLoad } from './$types';
+
+function itemId(params: { id: string }): string {
+	return parseId(params.id) ?? error(404);
+}
+
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const { scope, isAdmin } = requireGroup(locals);
+	const found = await getItem(getDb(), scope, itemId(params));
+	if (!found) error(404);
+	const dated = <T extends { createdAt: Date }>(row: T) => ({
+		...row,
+		when: formatMoment(row.createdAt, locals.lang)
+	});
+	return {
+		item: { ...dated(found.item), removable: found.item.mine || isAdmin },
+		requests: found.requests.map(dated)
+	};
+};
+
+// Who may do what is checked in the database: the functions in migration 0012.
+export const actions: Actions = {
+	status: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = itemId(params);
+		const status = String((await request.formData()).get('status') ?? '');
+		if (
+			!Object.hasOwn(itemText.nl.statuses, status) ||
+			!(await setItemStatus(getDb(), scope, id, status as ItemStatus))
+		) {
+			return fail(400, { error: 'notAllowed' as const });
+		}
+		redirect(303, `/uitleen/${id}${langQuery(url)}`);
+	},
+	ask: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = itemId(params);
+		const typed = String((await request.formData()).get('message') ?? '');
+		const message = cleanText(typed, LIMITS.itemMessage);
+		if (message === null) return fail(400, { error: 'message' as const, typed });
+		if (!requestsPerUser.take(scope.userId)) return fail(429, { error: 'tooFast' as const, typed });
+		if (!(await requestItem(getDb(), scope, id, message))) {
+			return fail(400, { error: 'notAllowed' as const, typed });
+		}
+		redirect(303, `/uitleen/${id}${langQuery(url)}`);
+	},
+	withdraw: async ({ params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = itemId(params);
+		await withdrawRequest(getDb(), scope, id);
+		redirect(303, `/uitleen/${id}${langQuery(url)}`);
+	},
+	remove: async ({ params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		if (!(await deleteItem(getDb(), scope, itemId(params)))) {
+			return fail(400, { error: 'notAllowed' as const });
+		}
+		redirect(303, `/uitleen${langQuery(url)}`);
+	}
+};

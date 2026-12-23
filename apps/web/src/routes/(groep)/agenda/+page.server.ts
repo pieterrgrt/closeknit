@@ -1,0 +1,88 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { fail, redirect } from '@sveltejs/kit';
+import {
+	createEvent,
+	hasSqlState,
+	listEvents,
+	listSubgroups,
+	type CalendarEvent
+} from '@closeknit/db';
+import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
+import { dayParts, formatPeriod } from '#lib/i18n/events.js';
+import { parseLocalInput } from '#lib/local-time.js';
+import { getDb } from '#lib/server/db.js';
+import { langQuery, requireGroup } from '#lib/server/group.js';
+import { eventsPerUser } from '#lib/server/rate-limit.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const { scope } = requireGroup(locals);
+	// Only the floors this person is on: nobody sees the activities of another.
+	const floors = (await listSubgroups(getDb(), scope))
+		.filter((f) => f.mine)
+		.map(({ id, name }) => ({ id, name }));
+	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
+	const before = parseId(url.searchParams.get('before'));
+	const { upcoming, past, next } = await listEvents(getDb(), scope, { subgroupId: floor, before });
+	const dated = (event: CalendarEvent) => ({
+		...event,
+		when: formatPeriod(event.startsAt, event.endsAt, locals.lang),
+		leaf: dayParts(event.startsAt, locals.lang)
+	});
+	return {
+		floors,
+		floor,
+		firstPage: before === null,
+		upcoming: upcoming.map(dated),
+		past: past.map(dated),
+		next
+	};
+};
+
+export const actions: Actions = {
+	add: async ({ request, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const data = await request.formData();
+		const text = (name: string) => String(data.get(name) ?? '');
+		const typed = {
+			title: text('title'),
+			starts: text('starts'),
+			ends: text('ends'),
+			location: text('location'),
+			description: text('description'),
+			floor: parseId(data.get('floor')) ?? ''
+		};
+		const title = cleanLine(typed.title, LIMITS.eventTitle);
+		if (title === null) return fail(400, { error: 'title' as const, typed });
+		const startsAt = parseLocalInput(typed.starts);
+		if (!startsAt) return fail(400, { error: 'starts' as const, typed });
+		const endsAt = typed.ends ? parseLocalInput(typed.ends) : null;
+		if (typed.ends && (!endsAt || endsAt <= startsAt)) {
+			return fail(400, { error: 'ends' as const, typed });
+		}
+		const location = typed.location.trim() ? cleanLine(typed.location, LIMITS.eventLocation) : '';
+		if (location === null) return fail(400, { error: 'location' as const, typed });
+		const description = cleanText(typed.description, LIMITS.eventDescription);
+		if (description === null) return fail(400, { error: 'description' as const, typed });
+		if (!eventsPerUser.take(scope.userId)) return fail(429, { error: 'tooFast' as const, typed });
+		let id: string;
+		try {
+			id = await createEvent(getDb(), scope, {
+				title,
+				description,
+				location,
+				startsAt,
+				endsAt,
+				subgroupId: typed.floor || null
+			});
+		} catch (cause) {
+			if (hasSqlState(cause, '22023')) return fail(400, { error: 'starts' as const, typed });
+			// Moved to another floor in the meantime.
+			if (hasSqlState(cause, '42501')) return fail(403, { error: 'notAllowed' as const, typed });
+			throw cause;
+		}
+		redirect(303, `/agenda/${id}${langQuery(url)}`);
+	}
+};

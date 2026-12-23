@@ -63,6 +63,7 @@ export { purgeExpired } from './retention.ts';
 export {
 	exportAccount,
 	exportGroup,
+	type AccountActivity,
 	type AccountComment,
 	type AccountExport,
 	type AccountGroup,
@@ -72,8 +73,11 @@ export {
 	type AccountProfile,
 	type AccountReport,
 	type GroupComment,
+	type GroupEvent,
 	type GroupExport,
+	type GroupItem,
 	type GroupMessage,
+	type GroupPoll,
 	type GroupPost,
 	type GroupReport
 } from './export.ts';
@@ -107,3 +111,44 @@ export {
 	type ReportStatus,
 	type ReportSubject
 } from './reports.ts';
+export {
+	PAST_SHOWN,
+	UPCOMING_MAX,
+	cancelEvent,
+	createEvent,
+	deleteEvent,
+	getEvent,
+	listEvents,
+	setAttendance,
+	type Attendance,
+	type Attendee,
+	type CalendarEvent,
+	type NewEvent
+} from './events.ts';
+export {
+	CLOSED_POLLS_SHOWN,
+	OPEN_POLLS_MAX,
+	closePoll,
+	createPoll,
+	deletePoll,
+	listPolls,
+	vote,
+	type NewPoll,
+	type Poll,
+	type PollOption
+} from './polls.ts';
+export {
+	ITEMS_MAX,
+	createItem,
+	deleteItem,
+	getItem,
+	listItems,
+	requestItem,
+	setItemStatus,
+	withdrawRequest,
+	type Item,
+	type ItemKind,
+	type ItemRequest,
+	type ItemStatus,
+	type NewItem
+} from './items.ts';

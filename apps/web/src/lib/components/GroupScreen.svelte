@@ -25,6 +25,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	// Also marked on the page of one message.
 	const onBoard = $derived(page.url.pathname.startsWith('/prikbord'));
 	const inChat = $derived(page.url.pathname.startsWith('/chat'));
+	const inCalendar = $derived(page.url.pathname.startsWith('/agenda'));
+	const inLending = $derived(page.url.pathname.startsWith('/uitleen'));
 </script>
 
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
@@ -38,6 +40,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<a
 				href={resolve(`/(groep)/chat${data.query}`)}
 				aria-current={here('/chat') ?? (inChat ? 'true' : undefined)}>{t.navChat}</a
+			>
+			<a
+				href={resolve(`/(groep)/agenda${data.query}`)}
+				aria-current={here('/agenda') ?? (inCalendar ? 'true' : undefined)}>{t.navEvents}</a
+			>
+			<a href={resolve(`/(groep)/peilingen${data.query}`)} aria-current={here('/peilingen')}
+				>{t.navPolls}</a
+			>
+			<a
+				href={resolve(`/(groep)/uitleen${data.query}`)}
+				aria-current={here('/uitleen') ?? (inLending ? 'true' : undefined)}>{t.navItems}</a
 			>
 			<a href={resolve(`/(groep)/leden${data.query}`)} aria-current={here('/leden')}
 				>{t.navMembers}</a

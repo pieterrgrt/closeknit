@@ -31,7 +31,7 @@ export const privacyText: Record<
 				text: [
 					'Je e-mailadres, om je een inloglink te sturen; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
-					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Meldingen die je doet of die over jouw berichten gaan.',
+					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Meldingen die je doet of die over jouw berichten gaan.',
 					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
 				]
 			},
@@ -44,7 +44,7 @@ export const privacyText: Record<
 			{
 				heading: 'Wie het ziet',
 				text: [
-					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat van een verdieping alleen de leden van die verdieping. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
+					'Wat je in een groep schrijft, zien alleen de leden van die groep; de chat, activiteiten en peilingen van een verdieping alleen de leden van die verdieping. Wie zich aanmeldt voor een activiteit, zien allen die de activiteit zien. De uitslag van een peiling toont hoeveel stemmen elk antwoord kreeg, niet wie wat stemde; bij weinig stemmers kan uit de aantallen blijken wat iemand koos. Een aanvraag in de uitleenhoek ziet alleen de eigenaar van het voorwerp. Alle leden van een groep zien elkaars weergavenaam en, als die zijn ingevuld, huisnummer en verdieping. Beheerders van een groep behandelen meldingen. Wij kunnen als beheerder van de server technisch bij de gegevens. We verkopen niets en tonen geen advertenties.'
 				]
 			},
 			{
@@ -56,7 +56,7 @@ export const privacyText: Record<
 			{
 				heading: 'Hoe lang',
 				text: [
-					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten en reacties kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
+					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten, reacties, activiteiten, peilingen en spullen kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook als die ze kan zien. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
 					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie wissen we binnen een uur.',
 					'Een melding wissen we zes maanden na de beslissing, of eerder als de groep verdwijnt of het account wordt verwijderd van wie de melding deed of over wie ze gaat. Een melding waarover nog niet is beslist, blijft staan.',
 					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten; daarvoor is nog geen vaste termijn. Onze mailserver legt in zijn logboek vast naar welk adres elke inlogmail gaat; ook daarvoor is nog geen vaste termijn.'
@@ -71,7 +71,7 @@ export const privacyText: Record<
 			{
 				heading: 'Je rechten',
 				text: [
-					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten, reacties, chatberichten en de meldingen die je deed downloaden. Voor de rest, zoals wat je schreef in een groep die je hebt verlaten en meldingen over jou, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
+					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten, reacties, chatberichten, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en de meldingen die je deed downloaden. Voor de rest, zoals wat je schreef in een groep die je hebt verlaten en meldingen over jou, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
 					`Mail daarvoor naar ${CONTACT}. Je kunt ook een klacht indienen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit, of bij de toezichthouder in je eigen land.`
 				]
 			}
@@ -90,7 +90,7 @@ export const privacyText: Record<
 				text: [
 					'Your e-mail address, to send you a sign-in link; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
-					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Reports you make or that concern your messages.',
+					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. Reports you make or that concern your messages.',
 					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
 				]
 			},
@@ -103,7 +103,7 @@ export const privacyText: Record<
 			{
 				heading: 'Who sees it',
 				text: [
-					'What you write in a group is seen only by the members of that group; a floor’s chat only by the members of that floor. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
+					'What you write in a group is seen only by the members of that group; a floor’s chat, activities and polls only by the members of that floor. Everyone who sees an activity sees who signed up for it. The result of a poll shows how many votes each answer got, not who voted what; with few voters the numbers can give away what someone chose. A request in the lending corner is seen only by the owner of the thing. All members of a group see each other’s display name and, if filled in, house number and floor. A group’s admins handle reports. As operators of the server we can technically access the data. We sell nothing and show no ads.'
 				]
 			},
 			{
@@ -115,7 +115,7 @@ export const privacyText: Record<
 			{
 				heading: 'How long',
 				text: [
-					'We keep your account and your data until they are deleted. You can delete your messages and replies yourself while you are a member, and so can your group’s admin. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
+					'We keep your account and your data until they are deleted. You can delete your messages, replies, activities, polls and things yourself while you are a member, and so can your group’s admin if they can see them. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat, activities, sign-ups, polls, votes, things, requests and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
 					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; we delete the record of an expired session within an hour.',
 					'We delete a report six months after the decision, or earlier if the group or the account of the person who made the report, or whom it concerns, is deleted. A report that has not been decided yet stays.',
 					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails; there is no fixed period for them yet. Our mail server records in its log which address each sign-in e-mail goes to; there is no fixed period for that log either.'
@@ -130,7 +130,7 @@ export const privacyText: Record<
 			{
 				heading: 'Your rights',
 				text: [
-					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages, replies, chat messages and the reports you made. For the rest, such as what you wrote in a group you have left and reports about you, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
+					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages, replies, chat messages, activities, sign-ups, polls, votes, things, requests and the reports you made. For the rest, such as what you wrote in a group you have left and reports about you, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
 					`E-mail ${CONTACT} for this. You can also complain to the Berliner Beauftragte für Datenschutz und Informationsfreiheit, or to the supervisory authority in your own country.`
 				]
 			}

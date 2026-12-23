@@ -22,12 +22,19 @@ import {
 	type Role,
 	type GroupScope
 } from './groups.ts';
+import type { Attendance } from './events.ts';
+import type { ItemKind, ItemStatus } from './items.ts';
+import { pollAnswers } from './polls.ts';
 import type { ReportReason, ReportStatus } from './reports.ts';
 import {
 	actors,
 	comments,
+	eventAttendees,
+	events,
+	items,
 	memberships,
 	messages,
+	polls,
 	posts,
 	reports,
 	subgroupMembers,
@@ -87,7 +94,51 @@ export interface AccountReport {
 	decidedAt: Date | null;
 }
 
-export interface AccountGroup {
+/** Moments as in the JSON of `app.my_activity()`: ISO 8601 text. */
+export interface AccountActivity {
+	events: {
+		id: string;
+		title: string;
+		description: string;
+		location: string;
+		floor: string | null;
+		startsAt: string;
+		endsAt: string | null;
+		canceledAt: string | null;
+		createdAt: string;
+	}[];
+	attendance: {
+		eventId: string;
+		title: string;
+		startsAt: string;
+		status: Attendance;
+		createdAt: string;
+	}[];
+	polls: {
+		id: string;
+		question: string;
+		options: string[];
+		multiple: boolean;
+		floor: string | null;
+		closesAt: string | null;
+		closedAt: string | null;
+		createdAt: string;
+	}[];
+	/** One's own answers; nobody else can see them. */
+	votes: { pollId: string; question: string; answer: string }[];
+	items: {
+		id: string;
+		kind: ItemKind;
+		title: string;
+		description: string;
+		status: ItemStatus;
+		createdAt: string;
+		updatedAt: string;
+	}[];
+	itemRequests: { itemId: string; title: string; message: string; createdAt: string }[];
+}
+
+export interface AccountGroup extends Partial<AccountActivity> {
 	name: string;
 	slug: string;
 	role: Role;
@@ -126,6 +177,48 @@ export interface GroupReport extends AccountReport {
 	subjectCreatedAt: Date;
 }
 
+/** An activity, with how many people answered but not who. */
+export interface GroupEvent {
+	id: string;
+	authorName: string | null;
+	title: string;
+	description: string;
+	location: string;
+	floor: string | null;
+	startsAt: Date;
+	endsAt: Date | null;
+	canceledAt: Date | null;
+	createdAt: Date;
+	going: number;
+	maybe: number;
+}
+
+/** A poll; counts are null while it is open and this owner or admin has not voted. */
+export interface GroupPoll {
+	id: string;
+	authorName: string | null;
+	question: string;
+	multiple: boolean;
+	floor: string | null;
+	closesAt: Date | null;
+	closedAt: Date | null;
+	createdAt: Date;
+	voters: number | null;
+	options: { label: string; votes: number | null }[];
+}
+
+/** A thing in the lending corner, without the requests: those are the owner's. */
+export interface GroupItem {
+	id: string;
+	authorName: string | null;
+	kind: ItemKind;
+	title: string;
+	description: string;
+	status: ItemStatus;
+	createdAt: Date;
+	updatedAt: Date;
+}
+
 export interface GroupExport {
 	group: {
 		name: string;
@@ -140,6 +233,10 @@ export interface GroupExport {
 	/** The chat of the whole group, and of the floors this owner or admin is on. */
 	messages: GroupMessage[];
 	reports: GroupReport[];
+	/** Activities and polls likewise: of the whole group, and of the floors this person is on. */
+	events: GroupEvent[];
+	polls: GroupPoll[];
+	items: GroupItem[];
 }
 
 interface PostRow extends AccountPost {
@@ -277,8 +374,12 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 		const postRows = actor ? await selectPosts(tx, group.id, actor.id) : [];
 		const commentRows = actor ? await selectComments(tx, group.id, actor.id) : [];
 		const reportRows = await selectReports(tx, group.id, sql`app.reported_by_me(${reports.id})`);
+		const [activity] = await tx.execute<{ data: AccountActivity }>(
+			sql`select app.my_activity() as data`
+		);
 		return {
 			...base,
+			...activity!.data,
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
 			posts: postRows.map(({ id, title, body, pinned, floor, createdAt }) => ({
@@ -403,9 +504,65 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 			.leftJoin(subgroups, eq(subgroups.id, messages.subgroupId))
 			.where(eq(messages.groupId, scope.groupId))
 			.orderBy(asc(messages.createdAt), asc(messages.id));
+		const count = (status: Attendance) =>
+			sql<number>`(select count(*)::int from ${eventAttendees} ea where ea.event_id = ${events}.id and ea.status = ${status})`;
+		const eventRows = await tx
+			.select({
+				id: events.id,
+				actorId: events.authorActorId,
+				title: events.title,
+				description: events.description,
+				location: events.location,
+				floor: subgroups.name,
+				startsAt: events.startsAt,
+				endsAt: events.endsAt,
+				canceledAt: events.canceledAt,
+				createdAt: events.createdAt,
+				going: count('going'),
+				maybe: count('maybe')
+			})
+			.from(events)
+			.leftJoin(subgroups, eq(subgroups.id, events.subgroupId))
+			.where(eq(events.groupId, scope.groupId))
+			.orderBy(asc(events.createdAt), asc(events.id));
+		const pollRows = await tx
+			.select({
+				id: polls.id,
+				actorId: polls.authorActorId,
+				question: polls.question,
+				multiple: polls.multiple,
+				floor: subgroups.name,
+				closesAt: polls.closesAt,
+				closedAt: polls.closedAt,
+				createdAt: polls.createdAt
+			})
+			.from(polls)
+			.leftJoin(subgroups, eq(subgroups.id, polls.subgroupId))
+			.where(eq(polls.groupId, scope.groupId))
+			.orderBy(asc(polls.createdAt), asc(polls.id));
+		const answers = await pollAnswers(
+			tx,
+			pollRows.map((row) => row.id)
+		);
+		const itemRows = await tx
+			.select({
+				id: items.id,
+				actorId: items.ownerActorId,
+				kind: items.kind,
+				title: items.title,
+				description: items.description,
+				status: items.status,
+				createdAt: items.createdAt,
+				updatedAt: items.updatedAt
+			})
+			.from(items)
+			.where(eq(items.groupId, scope.groupId))
+			.orderBy(asc(items.createdAt), asc(items.id));
 		const names = await authorNames(
 			tx,
-			[...postRows, ...commentRows, ...messageRows].map((row) => row.actorId)
+			[...postRows, ...commentRows, ...messageRows, ...eventRows, ...pollRows, ...itemRows].map(
+				(row) => row.actorId
+			)
 		);
 		return {
 			group,
@@ -423,7 +580,21 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 				...row,
 				authorName: names.get(actorId) ?? null
 			})),
-			reports: await selectReports(tx, scope.groupId)
+			reports: await selectReports(tx, scope.groupId),
+			events: eventRows.map(({ actorId, ...row }) => ({
+				...row,
+				authorName: names.get(actorId) ?? null
+			})),
+			polls: pollRows.map(({ actorId, ...row }) => ({
+				...row,
+				authorName: names.get(actorId) ?? null,
+				voters: answers.get(row.id)?.voters ?? null,
+				options: (answers.get(row.id)?.options ?? []).map(({ label, votes }) => ({ label, votes }))
+			})),
+			items: itemRows.map(({ actorId, ...row }) => ({
+				...row,
+				authorName: names.get(actorId) ?? null
+			}))
 		};
 	});
 }

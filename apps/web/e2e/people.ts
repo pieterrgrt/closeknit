@@ -47,3 +47,32 @@ export async function makeInvite(page: Page): Promise<string> {
 	await expect(page.getByRole('img', { name: 'QR code with the invitation link' })).toBeVisible();
 	return page.getByLabel('Link', { exact: true }).inputValue();
 }
+
+/** A group with its owner (Olga) and a member on the first floor (Noor), both on its `path`. */
+export async function groupWithTwo(
+	browser: Browser,
+	label: string,
+	path: string
+): Promise<[Page, Page]> {
+	const owner = await signIn(browser, `${label}-olga`);
+	await createGroup(owner, `${label} ${run}`, false);
+	const link = await makeInvite(owner);
+	const member = await signIn(browser, `${label}-noor`, new URL(link).pathname);
+	await member.getByLabel('Your name').fill('Noor');
+	await member.getByLabel('Your floor').selectOption('First floor');
+	await member.getByRole('button', { name: 'Join' }).click();
+	await expect(member.getByRole('heading', { name: /^You are in/ })).toBeVisible();
+	const address = `http://${label}-${run}.closeknit.localhost:4173${path}?lang=en`;
+	await owner.goto(address);
+	await member.goto(address);
+	return [owner, member];
+}
+
+/** Nothing on the page is wider than a phone. */
+export async function expectNoSideways(page: Page): Promise<void> {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const extra = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(extra).toBeLessThanOrEqual(0);
+}

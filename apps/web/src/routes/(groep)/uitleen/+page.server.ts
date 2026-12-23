@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { fail, redirect } from '@sveltejs/kit';
+import { createItem, hasSqlState, listItems, type ItemKind } from '@closeknit/db';
+import { LIMITS, cleanLine, cleanText } from '#lib/group-input.js';
+import { getDb } from '#lib/server/db.js';
+import { langQuery, requireGroup } from '#lib/server/group.js';
+import { itemsPerUser } from '#lib/server/rate-limit.js';
+import type { Actions, PageServerLoad } from './$types';
+
+const parseKind = (value: unknown): ItemKind | null =>
+	value === 'lend' || value === 'give' ? value : null;
+
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const { scope } = requireGroup(locals);
+	const kind = parseKind(url.searchParams.get('kind'));
+	const mine = url.searchParams.get('kind') === 'mine';
+	return { kind, mine, items: await listItems(getDb(), scope, { kind, mine }) };
+};
+
+export const actions: Actions = {
+	add: async ({ request, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const data = await request.formData();
+		const kind = parseKind(data.get('kind'));
+		const typed = {
+			title: String(data.get('title') ?? ''),
+			description: String(data.get('description') ?? ''),
+			kind
+		};
+		const title = cleanLine(typed.title, LIMITS.itemTitle);
+		if (title === null) return fail(400, { error: 'title' as const, typed });
+		const description = cleanText(typed.description, LIMITS.itemDescription);
+		if (description === null) return fail(400, { error: 'description' as const, typed });
+		if (!kind) return fail(400, { error: 'kind' as const, typed });
+		if (!itemsPerUser.take(scope.userId)) return fail(429, { error: 'tooFast' as const, typed });
+		let id: string;
+		try {
+			id = await createItem(getDb(), scope, { kind, title, description });
+		} catch (cause) {
+			// Out of the group in the meantime.
+			if (hasSqlState(cause, '42501')) return fail(403, { error: 'notAllowed' as const, typed });
+			throw cause;
+		}
+		redirect(303, `/uitleen/${id}${langQuery(url)}`);
+	}
+};

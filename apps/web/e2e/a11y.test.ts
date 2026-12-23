@@ -84,3 +84,47 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		`${group}/meldingen?lang=en`
 	]);
 });
+
+test('the calendar, polls and lending corner of a group', async ({ browser }) => {
+	const page = await signIn(browser, 'toegankelijk-samen');
+	const group = `http://samen-${run}.closeknit.localhost:4173`;
+	await createGroup(page, `Samen ${run}`, false);
+
+	const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+	await page.goto(`${group}/agenda?lang=en`);
+	await page.getByText('Add an activity').click();
+	await page.getByLabel('Title').fill('Rooftop drinks');
+	await page.getByLabel('Start').fill(`${start}T19:00`);
+	await page.getByRole('button', { name: 'Post' }).click();
+	await page.getByRole('button', { name: 'I’m coming' }).click();
+	await expect(page.getByRole('heading', { name: 'Who is coming (1)' })).toBeVisible();
+	const activity = page.url();
+
+	await page.goto(`${group}/peilingen?lang=en`);
+	for (const question of ['Which day?', 'Which colour?']) {
+		await page.getByText('Make a poll').click();
+		await page.getByLabel('Question').fill(question);
+		await page.getByLabel('Answers').fill('One\nTwo');
+		await page.getByRole('button', { name: 'Post' }).click();
+		await expect(page.getByRole('heading', { name: question })).toBeVisible();
+	}
+	await page.getByRole('radio', { name: 'One' }).first().check();
+	await page.getByRole('button', { name: 'Vote' }).first().click();
+	await expect(page.getByText('1 person voted')).toBeVisible();
+
+	await page.goto(`${group}/uitleen?lang=en`);
+	await page.getByText('Offer something').click();
+	await page.getByLabel('What is it?').fill('Drill');
+	await page.getByRole('radio', { name: 'Lend' }).check();
+	await page.getByRole('button', { name: 'Post' }).click();
+	await page.waitForURL(/\/uitleen\/[0-9a-f-]{36}/);
+	const thing = page.url();
+
+	await check(page, [
+		`${group}/agenda?lang=en`,
+		activity,
+		`${group}/peilingen?lang=en`,
+		`${group}/uitleen?lang=en`,
+		thing
+	]);
+});

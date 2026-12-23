@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { expect, test } from '@playwright/test';
+import { expectNoSideways, groupWithTwo } from './people.ts';
+
+test('a member offers something, another asks, and the owner of it decides', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'uitleen', '/uitleen');
+	await expect(member.getByText('There is nothing in the lending corner.')).toBeVisible();
+	await member.getByText('Offer something').click();
+	await member.getByLabel('What is it?').fill('Drill');
+	await member.getByRole('radio', { name: 'Lend' }).check();
+	await member.getByLabel('Description').fill('With a set of bits');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Drill' })).toBeVisible();
+	await expect(member.getByText('No requests yet.')).toBeVisible();
+
+	await owner.reload();
+	await expectNoSideways(owner);
+	await owner.getByRole('link', { name: 'To give away' }).click();
+	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
+	await owner.getByRole('link', { name: 'To borrow' }).click();
+	await owner.getByRole('link', { name: 'Drill' }).click();
+	await expect(owner.getByLabel('Status')).toHaveCount(0);
+	await owner.getByLabel('Message').fill('Saturday?');
+	await owner.getByRole('button', { name: 'Send request' }).click();
+	await expect(owner.getByText('You asked for this.')).toBeVisible();
+
+	await member.reload();
+	await expect(member.getByText('Saturday?')).toBeVisible();
+	await expect(member.getByText('Olga')).toBeVisible();
+	await expectNoSideways(member);
+	await member.getByLabel('Status').selectOption('Gone');
+	await member.getByRole('button', { name: 'Save' }).click();
+	await expect(member.getByText('Gone', { exact: true }).first()).toBeVisible();
+	// Whoever asked can still open it and withdraw; it is off the list.
+	expect((await owner.reload())?.status()).toBe(200);
+	const thing = owner.url();
+	await owner.getByRole('link', { name: 'Back to the lending corner' }).click();
+	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
+	await owner.goto(thing);
+
+	await member.goto(member.url().replace('lang=en', 'lang=nl'));
+	await member.getByLabel('Status').selectOption('Beschikbaar');
+	await member.getByRole('button', { name: 'Opslaan' }).click();
+	await expect(member.getByRole('heading', { name: 'Aanvragen' })).toBeVisible();
+	await owner.reload();
+	await owner.getByRole('button', { name: 'Withdraw request' }).click();
+	await expect(owner.getByRole('button', { name: 'Send request' })).toBeVisible();
+	await owner.getByText('Delete item').click();
+	await owner.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
+});

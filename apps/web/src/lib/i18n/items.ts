@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** Texts for the lending corner, in Dutch and English; see login.ts. */
+
+import type { ItemKind, ItemStatus } from '@closeknit/db';
+import type { Lang } from './login.js';
+
+const nl = {
+	title: 'Uitleenhoek',
+	write: 'Iets aanbieden',
+	itemTitle: 'Wat is het?',
+	description: 'Beschrijving',
+	optional: 'mag leeg blijven',
+	kind: 'Wat wil je ermee?',
+	kinds: { lend: 'Uitlenen', give: 'Weggeven' } as Record<ItemKind, string>,
+	kindTags: { lend: 'Te leen', give: 'Weg te geven' } as Record<ItemKind, string>,
+	publish: 'Plaatsen',
+	filter: 'Laat zien',
+	all: 'Alles',
+	mine: 'Van mij',
+	ownerLeft: 'Wie dit aanbood, zit niet meer in de groep.',
+	empty: 'Er staat niets in de uitleenhoek.',
+	back: 'Terug naar de uitleenhoek',
+	status: 'Status',
+	statuses: {
+		available: 'Beschikbaar',
+		reserved: 'Gereserveerd',
+		lent: 'Uitgeleend',
+		gone: 'Weg'
+	} as Record<ItemStatus, string>,
+	statusHint:
+		'Wat weg is, zie alleen jij nog: dertig dagen in de lijst, en daarna onder ‘Van mij’.',
+	save: 'Opslaan',
+	requests: 'Aanvragen',
+	requestCount: (n: number) => (n === 1 ? '1 aanvraag' : `${n} aanvragen`),
+	noRequests: 'Nog geen aanvragen.',
+	ask: { lend: 'Lenen', give: 'Ik wil het' } as Record<ItemKind, string>,
+	message: 'Bericht',
+	askHint: 'Alleen de eigenaar ziet je aanvraag, met je naam. Spreek samen af hoe je het ophaalt.',
+	send: 'Aanvragen',
+	asked: 'Je hebt dit aangevraagd.',
+	withdraw: 'Aanvraag intrekken',
+	remove: 'Verwijderen',
+	removeItem: 'Voorwerp verwijderen',
+	removeWarning: 'Het voorwerp en de aanvragen zijn dan weg. Terughalen kan niet.',
+	errors: {
+		title: 'Vul in wat het is, in hooguit 100 tekens.',
+		description: 'De beschrijving mag hooguit 1000 tekens zijn.',
+		kind: 'Kies uitlenen of weggeven.',
+		message: 'Het bericht mag hooguit 300 tekens zijn.',
+		tooFast: 'Dat waren er veel in korte tijd. Probeer het over een kwartier opnieuw.',
+		notAllowed: 'Dat kan niet (meer).'
+	}
+};
+
+const en: typeof nl = {
+	title: 'Lending corner',
+	write: 'Offer something',
+	itemTitle: 'What is it?',
+	description: 'Description',
+	optional: 'may be left empty',
+	kind: 'What do you want to do with it?',
+	kinds: { lend: 'Lend', give: 'Give away' },
+	kindTags: { lend: 'To borrow', give: 'To give away' },
+	publish: 'Post',
+	filter: 'Show',
+	all: 'Everything',
+	mine: 'Mine',
+	ownerLeft: 'Whoever offered this is no longer in the group.',
+	empty: 'There is nothing in the lending corner.',
+	back: 'Back to the lending corner',
+	status: 'Status',
+	statuses: { available: 'Available', reserved: 'Reserved', lent: 'Lent out', gone: 'Gone' },
+	statusHint:
+		'What is gone is seen only by you: thirty days in the list, and after that under ‘Mine’.',
+	save: 'Save',
+	requests: 'Requests',
+	requestCount: (n) => (n === 1 ? '1 request' : `${n} requests`),
+	noRequests: 'No requests yet.',
+	ask: { lend: 'Borrow', give: 'I want it' },
+	message: 'Message',
+	askHint: 'Only the owner sees your request, with your name. Agree together on how to pick it up.',
+	send: 'Send request',
+	asked: 'You asked for this.',
+	withdraw: 'Withdraw request',
+	remove: 'Delete',
+	removeItem: 'Delete item',
+	removeWarning: 'The item and the requests will be gone. This cannot be undone.',
+	errors: {
+		title: 'Enter what it is, in at most 100 characters.',
+		description: 'The description can be at most 1000 characters.',
+		kind: 'Choose lending or giving away.',
+		message: 'The message can be at most 300 characters.',
+		tooFast: 'That was a lot in a short time. Try again in a quarter of an hour.',
+		notAllowed: 'That is not possible (any more).'
+	}
+};
+
+export const itemText: Record<Lang, typeof nl> = { nl, en };

@@ -1,0 +1,515 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** The calendar, polls and the lending corner. */
+
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+	cancelEvent,
+	closePoll,
+	consumeLoginToken,
+	createDb,
+	createEvent,
+	createGroup,
+	createInvite,
+	createItem,
+	createLoginToken,
+	createPoll,
+	deleteEvent,
+	deleteItem,
+	deletePoll,
+	deleteSubgroup,
+	exportAccount,
+	exportGroup,
+	getEvent,
+	getItem,
+	hasSqlState,
+	listEvents,
+	listItems,
+	listPolls,
+	listSubgroups,
+	redeemInvite,
+	removeMember,
+	requestItem,
+	schema,
+	setAttendance,
+	setItemStatus,
+	setMyFloor,
+	vote,
+	withContext,
+	withdrawRequest,
+	type Database,
+	type GroupScope,
+	type NewEvent,
+	type NewPoll
+} from '../src/index.ts';
+import { setupTestDatabase, type TestDatabase } from './setup.ts';
+
+const { events, eventAttendees, itemRequests, items, polls, pollVotes } = schema;
+
+const HOUR = 60 * 60 * 1000;
+const inHours = (n: number) => new Date(Date.now() + n * HOUR);
+
+describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending corner', () => {
+	let testDb: TestDatabase;
+	let owner: Database;
+	let app: Database;
+	let count = 0;
+
+	beforeAll(async () => {
+		testDb = await setupTestDatabase();
+		owner = createDb(testDb.ownerUrl, { max: 1 });
+		app = createDb(testDb.appUrl, { max: 4 });
+	});
+
+	afterAll(async () => {
+		await app?.close();
+		await owner?.close();
+		await testDb?.drop();
+	});
+
+	async function newUser(): Promise<string> {
+		const { token } = await createLoginToken(app.db, `samen-${++count}@example.eu`);
+		return (await consumeLoginToken(app.db, token))!;
+	}
+
+	async function newGroup(): Promise<GroupScope> {
+		const userId = await newUser();
+		const groupId = await createGroup(app.db, userId, {
+			slug: `samen-${++count}`,
+			name: `Samen ${count}`,
+			type: 'building',
+			requireApproval: false,
+			floors: ['Begane grond', '1e verdieping']
+		});
+		return { groupId, userId };
+	}
+
+	async function join(
+		{ groupId, userId }: GroupScope,
+		displayName: string,
+		subgroupId: string | null = null
+	): Promise<GroupScope> {
+		const { token } = await createInvite(app.db, { groupId, userId }, { days: 7, maxUses: null });
+		const member = await newUser();
+		await redeemInvite(app.db, member, token, { displayName, unit: '4a', subgroupId });
+		return { groupId, userId: member };
+	}
+
+	async function floors(scope: GroupScope): Promise<[string, string]> {
+		const [ground, first] = await listSubgroups(app.db, scope);
+		return [ground!.id, first!.id];
+	}
+
+	/** The Postgres error code `call` fails with. */
+	async function refused(call: Promise<unknown>, state: string): Promise<void> {
+		const cause: unknown = await call.then(
+			() => null,
+			(error: unknown) => error
+		);
+		expect(hasSqlState(cause, state)).toBe(true);
+	}
+
+	const event = (changes: Partial<NewEvent> = {}): NewEvent => ({
+		title: 'Borrel',
+		description: '',
+		location: 'Binnentuin',
+		startsAt: inHours(24),
+		endsAt: null,
+		subgroupId: null,
+		...changes
+	});
+
+	const poll = (changes: Partial<NewPoll> = {}): NewPoll => ({
+		question: 'Welke dag?',
+		options: ['Vrijdag', 'Zaterdag', 'Zondag'],
+		multiple: false,
+		closesAt: null,
+		subgroupId: null,
+		...changes
+	});
+
+	/** The first open poll as someone sees it. */
+	const seenPoll = async (scope: GroupScope) => (await listPolls(app.db, scope)).open[0]!;
+	const votesOf = async (scope: GroupScope) =>
+		(await listPolls(app.db, scope)).open[0]!.options.map((o) => o.votes);
+
+	describe('calendar', () => {
+		it('lists what is to come, soonest first, and apart what is past', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			await createEvent(app.db, noor, event({ title: 'Later', startsAt: inHours(48) }));
+			await createEvent(app.db, scope, event({ title: 'Eerst' }));
+			const old = await createEvent(app.db, scope, event({ title: 'Voorbij' }));
+			await owner.db
+				.update(events)
+				.set({ startsAt: inHours(-3) })
+				.where(eq(events.id, old));
+			const seen = await listEvents(app.db, scope);
+			expect(seen.upcoming.map((e) => [e.title, e.author.name, e.mine])).toEqual([
+				['Eerst', null, true],
+				['Later', 'Noor', false]
+			]);
+			expect(seen.past.map((e) => e.title)).toEqual(['Voorbij']);
+			expect(await setAttendance(app.db, noor, old, 'going')).toBe(false);
+		});
+
+		it('refuses wrong times, long texts and anybody outside the group', async () => {
+			const scope = await newGroup();
+			const outsider = { groupId: scope.groupId, userId: await newUser() };
+			await refused(createEvent(app.db, scope, event({ startsAt: inHours(-1) })), '22023');
+			await refused(createEvent(app.db, scope, event({ startsAt: inHours(24 * 370) })), '22023');
+			await refused(createEvent(app.db, scope, event({ endsAt: inHours(23) })), '23514');
+			await refused(createEvent(app.db, scope, event({ title: 'x'.repeat(121) })), '23514');
+			await refused(createEvent(app.db, outsider, event()), '42501');
+			const id = await createEvent(app.db, scope, event());
+			expect(await getEvent(app.db, outsider, id)).toBeNull();
+			expect(await setAttendance(app.db, outsider, id, 'going')).toBe(false);
+			const other = await newGroup();
+			expect(await getEvent(app.db, other, id)).toBeNull();
+			expect((await listEvents(app.db, other)).upcoming).toEqual([]);
+			expect(await deleteEvent(app.db, other, id)).toBe(false);
+		});
+
+		it('keeps an activity for a floor to who is on that floor', async () => {
+			const scope = await newGroup();
+			const [ground, first] = await floors(scope);
+			const noor = await join(scope, 'Noor', ground);
+			const sem = await join(scope, 'Sem', first);
+			const id = await createEvent(app.db, noor, event({ subgroupId: ground }));
+			await setAttendance(app.db, noor, id, 'going');
+			expect((await listEvents(app.db, noor, { subgroupId: ground })).upcoming).toHaveLength(1);
+			// Also not for the owner of the group.
+			for (const other of [sem, scope]) {
+				expect((await listEvents(app.db, other)).upcoming).toEqual([]);
+				expect(await setAttendance(app.db, other, id, 'going')).toBe(false);
+				expect(await cancelEvent(app.db, other, id)).toBe(false);
+				expect(await deleteEvent(app.db, other, id)).toBe(false);
+				await refused(createEvent(app.db, other, event({ subgroupId: ground })), '42501');
+				const rows = await withContext(app.db, other, (tx) => tx.select().from(eventAttendees));
+				expect(rows).toEqual([]);
+			}
+			await setMyFloor(app.db, sem, ground);
+			expect((await listEvents(app.db, sem)).upcoming).toHaveLength(1);
+			// It goes with the floor, and never becomes one for everybody.
+			await deleteSubgroup(app.db, scope, ground);
+			expect(await owner.db.select().from(events).where(eq(events.id, id))).toEqual([]);
+		});
+
+		it('keeps one answer per person, that can change and be taken back', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const id = await createEvent(app.db, scope, event());
+			expect(await setAttendance(app.db, noor, id, 'maybe')).toBe(true);
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(true);
+			await setAttendance(app.db, scope, id, 'maybe');
+			const seen = (await getEvent(app.db, noor, id))!;
+			expect(seen.event).toMatchObject({ going: 1, maybe: 1, attendance: 'going' });
+			expect(seen.attendees.map((a) => [a.author.name, a.status, a.mine])).toEqual([
+				['Noor', 'going', true],
+				[null, 'maybe', false]
+			]);
+			await refused(setAttendance(app.db, noor, id, 'nooit' as 'going'), '23514');
+			expect(await setAttendance(app.db, noor, id, null)).toBe(true);
+			expect((await getEvent(app.db, noor, id))!.event).toMatchObject({
+				going: 0,
+				attendance: null
+			});
+		});
+
+		it('lets the maker, owners and admins cancel and delete, and others not', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const id = await createEvent(app.db, noor, event());
+			expect(await cancelEvent(app.db, sem, id)).toBe(false);
+			expect(await deleteEvent(app.db, sem, id)).toBe(false);
+			expect(await cancelEvent(app.db, noor, id)).toBe(true);
+			expect((await getEvent(app.db, sem, id))!.event.canceled).toBe(true);
+			expect(await setAttendance(app.db, sem, id, 'going')).toBe(false);
+			expect(await deleteEvent(app.db, scope, id)).toBe(true);
+			expect(await getEvent(app.db, noor, id)).toBeNull();
+		});
+	});
+
+	describe('polls', () => {
+		it('checks the question, the answers and the closing time', async () => {
+			const scope = await newGroup();
+			await refused(createPoll(app.db, scope, poll({ options: ['Ja'] })), '22023');
+			await refused(createPoll(app.db, scope, poll({ options: ['Ja', 'Ja'] })), '22023');
+			await refused(createPoll(app.db, scope, poll({ options: [...'abcdefghi'] })), '22023');
+			await refused(createPoll(app.db, scope, poll({ closesAt: inHours(-1) })), '22023');
+			await refused(createPoll(app.db, scope, poll({ closesAt: inHours(24 * 370) })), '22023');
+			await refused(createPoll(app.db, scope, poll({ question: '' })), '23514');
+			await refused(createPoll(app.db, scope, poll({ options: ['x'.repeat(81), 'b'] })), '23514');
+			// A refused poll leaves nothing behind.
+			expect(await owner.db.select().from(polls).where(eq(polls.groupId, scope.groupId))).toEqual(
+				[]
+			);
+			await createPoll(app.db, scope, poll());
+			expect((await seenPoll(scope)).options.map((o) => o.label)).toEqual([
+				'Vrijdag',
+				'Zaterdag',
+				'Zondag'
+			]);
+		});
+
+		it('replaces a vote, and shows counts only after voting', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const id = await createPoll(app.db, scope, poll());
+			const [friday, saturday] = (await seenPoll(noor)).options.map((o) => o.id);
+			expect(await vote(app.db, noor, id, [friday!])).toBe(true);
+			expect(await votesOf(scope)).toEqual([null, null, null]);
+			expect((await seenPoll(scope)).voters).toBeNull();
+			expect(await vote(app.db, noor, id, [saturday!])).toBe(true);
+			expect(await vote(app.db, scope, id, [saturday!])).toBe(true);
+			expect(await votesOf(noor)).toEqual([0, 2, 0]);
+			expect((await seenPoll(noor)).options.map((o) => o.mine)).toEqual([false, true, false]);
+			// One answer only, at least one, and only answers of this poll.
+			const other = await createPoll(app.db, scope, poll({ question: 'Anders?' }));
+			expect(await vote(app.db, noor, id, [friday!, saturday!])).toBe(false);
+			expect(await vote(app.db, noor, id, [])).toBe(false);
+			expect(await vote(app.db, noor, other, [friday!])).toBe(false);
+			expect((await listPolls(app.db, noor)).open.at(-1)!.voters).toBe(2);
+		});
+
+		it('counts people, not answers, when more answers are allowed', async () => {
+			const scope = await newGroup();
+			const id = await createPoll(app.db, scope, poll({ multiple: true }));
+			const [friday, saturday] = (await seenPoll(scope)).options.map((o) => o.id);
+			expect(await vote(app.db, scope, id, [friday!, saturday!, friday!])).toBe(true);
+			expect(await votesOf(scope)).toEqual([1, 1, 0]);
+			expect((await seenPoll(scope)).voters).toBe(1);
+		});
+
+		it('keeps two votes at once of one person to one', async () => {
+			const scope = await newGroup();
+			const id = await createPoll(app.db, scope, poll());
+			const options = (await seenPoll(scope)).options.map((o) => o.id);
+			await Promise.all(options.map((option) => vote(app.db, scope, id, [option])));
+			const rows = await owner.db.select().from(pollVotes).where(eq(pollVotes.pollId, id));
+			expect(rows).toHaveLength(1);
+		});
+
+		it('never shows who voted what, not to the owner either', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const id = await createPoll(app.db, noor, poll());
+			const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
+			await vote(app.db, noor, id, [friday!]);
+			const read = (who: GroupScope) =>
+				withContext(app.db, who, (tx) => tx.select().from(pollVotes));
+			expect(await read(scope)).toEqual([]);
+			expect(await read(noor)).toHaveLength(1);
+			await refused(
+				withContext(app.db, scope, (tx) => tx.execute(sql`delete from poll_votes`)),
+				'42501'
+			);
+		});
+
+		it('stops at closing, by hand or by the clock, and then shows the result', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const id = await createPoll(app.db, noor, poll({ closesAt: inHours(1) }));
+			const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
+			await vote(app.db, noor, id, [friday!]);
+			expect(await closePoll(app.db, sem, id)).toBe(false);
+			await owner.db
+				.update(polls)
+				.set({ closesAt: inHours(-1) })
+				.where(eq(polls.id, id));
+			expect(await vote(app.db, sem, id, [friday!])).toBe(false);
+			expect(await closePoll(app.db, noor, id)).toBe(false);
+			const second = await createPoll(app.db, noor, poll({ question: 'Nog een' }));
+			expect(await closePoll(app.db, scope, second)).toBe(true);
+			const seen = await listPolls(app.db, sem);
+			expect(seen.open).toEqual([]);
+			expect(seen.closed.map((p) => [p.question, p.voters, p.options[0]!.votes])).toEqual([
+				['Nog een', 0, 0],
+				['Welke dag?', 1, 1]
+			]);
+			expect(await deletePoll(app.db, sem, id)).toBe(false);
+			expect(await deletePoll(app.db, noor, id)).toBe(true);
+			expect(await owner.db.select().from(pollVotes).where(eq(pollVotes.pollId, id))).toEqual([]);
+		});
+
+		it('keeps a poll for a floor, and a group, to itself', async () => {
+			const scope = await newGroup();
+			const [ground] = await floors(scope);
+			const noor = await join(scope, 'Noor', ground);
+			const id = await createPoll(app.db, noor, poll({ subgroupId: ground }));
+			const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
+			for (const other of [scope, await newGroup()]) {
+				expect(await listPolls(app.db, other)).toEqual({ open: [], closed: [], next: null });
+				expect(await vote(app.db, other, id, [friday!])).toBe(false);
+				expect(await closePoll(app.db, other, id)).toBe(false);
+				const results = await withContext(app.db, other, (tx) =>
+					tx.execute(sql`select * from app.poll_results(array[${id}::uuid])`)
+				);
+				expect([...results]).toEqual([]);
+			}
+		});
+	});
+
+	it('pages through past activities and closed polls without doubles or gaps', async () => {
+		const scope = await newGroup();
+		const { groupId } = scope;
+		for (let i = 0; i < 23; i++) {
+			await createEvent(app.db, scope, event({ title: `A${i}`, startsAt: inHours(i + 1) }));
+			await createPoll(app.db, scope, poll({ question: `P${i}` }));
+		}
+		await owner.db
+			.update(events)
+			.set({ startsAt: sql`starts_at - interval '2 days'` })
+			.where(eq(events.groupId, groupId));
+		await owner.db.update(polls).set({ closedAt: new Date() }).where(eq(polls.groupId, groupId));
+		const past = await listEvents(app.db, scope);
+		const earlier = await listEvents(app.db, scope, { before: past.next });
+		const titles = [...past.past, ...earlier.past].map((e) => e.title);
+		expect(titles).toEqual(Array.from({ length: 23 }, (_, i) => `A${22 - i}`));
+		expect([past.past.length, earlier.next]).toEqual([20, null]);
+		const closed = await listPolls(app.db, scope);
+		const older = await listPolls(app.db, scope, { before: closed.next });
+		const questions = [...closed.closed, ...older.closed].map((p) => p.question);
+		expect(questions).toEqual(Array.from({ length: 23 }, (_, i) => `P${22 - i}`));
+		expect([closed.closed.length, older.next]).toEqual([20, null]);
+	});
+
+	describe('lending corner', () => {
+		const drill = { kind: 'lend', title: 'Boormachine', description: '' } as const;
+
+		it('lists what is available first, by kind, and what is gone only for its owner', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const id = await createItem(app.db, noor, drill);
+			await createItem(app.db, scope, { kind: 'give', title: 'Stoel', description: 'Eiken' });
+			expect(await setItemStatus(app.db, scope, id, 'gone')).toBe(false);
+			expect(await setItemStatus(app.db, noor, id, 'lent')).toBe(true);
+			const seen = await listItems(app.db, scope);
+			expect(seen.map((i) => [i.title, i.status, i.author.name])).toEqual([
+				['Stoel', 'available', null],
+				['Boormachine', 'lent', 'Noor']
+			]);
+			expect((await listItems(app.db, scope, { kind: 'give' })).map((i) => i.title)).toEqual([
+				'Stoel'
+			]);
+			await setItemStatus(app.db, noor, id, 'gone');
+			expect(await getItem(app.db, scope, id)).toBeNull();
+			expect((await getItem(app.db, noor, id))!.item.status).toBe('gone');
+			await owner.db
+				.update(items)
+				.set({ updatedAt: inHours(-31 * 24) })
+				.where(eq(items.id, id));
+			expect(await listItems(app.db, noor)).toHaveLength(1);
+			// Off the list, but its owner still finds it and can delete it.
+			expect(await listItems(app.db, noor, { mine: true })).toHaveLength(1);
+			expect(await getItem(app.db, noor, id)).not.toBeNull();
+			await refused(createItem(app.db, noor, { ...drill, title: 'x'.repeat(101) }), '23514');
+			await refused(createItem(app.db, { ...scope, userId: await newUser() }, drill), '42501');
+			expect(await listItems(app.db, await newGroup())).toEqual([]);
+		});
+
+		it('shows a request to the owner of the thing and who asked, not to admins', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const lou = await join(scope, 'Lou');
+			const id = await createItem(app.db, noor, drill);
+			expect(await requestItem(app.db, noor, id, '')).toBe(false);
+			expect(await requestItem(app.db, sem, id, 'Zaterdag?')).toBe(true);
+			expect(await requestItem(app.db, sem, id, 'Nog eens')).toBe(false);
+			expect(await requestItem(app.db, lou, id, '')).toBe(true);
+			const seen = (await getItem(app.db, noor, id))!;
+			expect(seen.requests.map((r) => [r.author.name, r.message])).toEqual([
+				['Sem', 'Zaterdag?'],
+				['Lou', '']
+			]);
+			expect(seen.item).toMatchObject({ requestCount: 2, requested: false });
+			const asSem = (await getItem(app.db, sem, id))!;
+			expect(asSem.requests.map((r) => r.message)).toEqual(['Zaterdag?']);
+			expect(asSem.item).toMatchObject({ requestCount: null, requested: true });
+			const asOwner = (await getItem(app.db, scope, id))!;
+			expect(asOwner.requests).toEqual([]);
+			expect(asOwner.item).toMatchObject({ requestCount: null, requested: false });
+			expect(await withContext(app.db, scope, (tx) => tx.select().from(itemRequests))).toEqual([]);
+			expect(await withdrawRequest(app.db, sem, id)).toBe(true);
+			expect(await withdrawRequest(app.db, sem, id)).toBe(false);
+			await setItemStatus(app.db, noor, id, 'reserved');
+			expect(await requestItem(app.db, sem, id, '')).toBe(false);
+			// Once gone, only its owner and who asked can open it.
+			await setItemStatus(app.db, noor, id, 'gone');
+			expect(await getItem(app.db, sem, id)).toBeNull();
+			expect(await getItem(app.db, lou, id)).not.toBeNull();
+			await setItemStatus(app.db, noor, id, 'available');
+			// Nobody would read a request to someone who left.
+			await removeMember(app.db, scope, noor.userId);
+			expect((await getItem(app.db, sem, id))!.item.ownerActive).toBe(false);
+			expect(await requestItem(app.db, sem, id, '')).toBe(false);
+			// The owner of the group may delete it, another member may not.
+			expect(await deleteItem(app.db, sem, id)).toBe(false);
+			expect(await deleteItem(app.db, scope, id)).toBe(true);
+			const left = await owner.db.select().from(itemRequests).where(eq(itemRequests.itemId, id));
+			expect(left).toEqual([]);
+		});
+	});
+
+	it('puts all of it in the downloads, without who voted or asked', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await floors(scope);
+		const noor = await join(scope, 'Noor', ground);
+		await createEvent(app.db, noor, event({ title: 'Op de gang', subgroupId: ground }));
+		const party = await createEvent(app.db, scope, event());
+		await setAttendance(app.db, noor, party, 'maybe');
+		const pollId = await createPoll(app.db, noor, poll());
+		const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
+		await vote(app.db, noor, pollId, [friday!]);
+		const chair = await createItem(app.db, scope, {
+			kind: 'give',
+			title: 'Stoel',
+			description: ''
+		});
+		await requestItem(app.db, noor, chair, 'Graag');
+		// Also what was for a floor she has left.
+		await setMyFloor(app.db, noor, first);
+
+		const mine = (await exportAccount(app.db, noor.userId)).groups[0]!;
+		expect(mine.events!.map((e) => [e.title, e.floor])).toEqual([['Op de gang', 'Begane grond']]);
+		expect(mine.attendance!.map((a) => [a.title, a.status])).toEqual([['Borrel', 'maybe']]);
+		expect(mine.polls![0]!.options).toEqual(['Vrijdag', 'Zaterdag', 'Zondag']);
+		expect(mine.votes!.map((v) => v.answer)).toEqual(['Vrijdag']);
+		expect(mine.items).toEqual([]);
+		expect(mine.itemRequests!.map((r) => [r.title, r.message])).toEqual([['Stoel', 'Graag']]);
+
+		const whole = (await exportGroup(app.db, scope))!;
+		expect(whole.events.map((e) => [e.title, e.going, e.maybe])).toEqual([['Borrel', 0, 1]]);
+		expect(whole.polls[0]).toMatchObject({ authorName: 'Noor', voters: null });
+		await closePoll(app.db, scope, pollId);
+		const closed = (await exportGroup(app.db, scope))!;
+		expect(closed.polls[0]!.options[0]).toEqual({ label: 'Vrijdag', votes: 1 });
+		expect(closed.items.map((i) => i.title)).toEqual(['Stoel']);
+		expect(JSON.stringify(closed)).not.toMatch(/Graag|actorId/);
+	});
+
+	it('gives the app role no way around the functions', async () => {
+		const scope = await newGroup();
+		for (const table of [
+			'events',
+			'event_attendees',
+			'polls',
+			'poll_options',
+			'poll_votes',
+			'items',
+			'item_requests'
+		]) {
+			for (const statement of [`delete from ${table}`, `update ${table} set group_id = group_id`]) {
+				await refused(
+					withContext(app.db, scope, (tx) => tx.execute(sql.raw(statement))),
+					'42501'
+				);
+			}
+		}
+	});
+});

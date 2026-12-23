@@ -14,7 +14,16 @@ export const LIMITS = {
 	comment: 2000,
 	chatMessage: 2000,
 	reportExplanation: 2000,
-	decisionReason: 2000
+	decisionReason: 2000,
+	eventTitle: 120,
+	eventDescription: 2000,
+	eventLocation: 120,
+	pollQuestion: 200,
+	pollOption: 80,
+	pollOptions: 8,
+	itemTitle: 100,
+	itemDescription: 1000,
+	itemMessage: 300
 } as const;
 
 /** Addresses that are ours, or that people would take for ours. */
@@ -88,6 +97,20 @@ export function parseFloors(value: unknown): string[] | null {
 	if (floors.some((f) => f === null)) return null;
 	const unique = [...new Set(floors as string[])];
 	return unique.length > LIMITS.floors ? null : unique;
+}
+
+/** Two to eight different answers, one per line; null if it is not that. */
+export function parseOptions(value: unknown): string[] | null {
+	if (typeof value !== 'string') return null;
+	const lines = value.split(/\r?\n/).filter((line) => line.trim() !== '');
+	const options = lines.map((line) => cleanLine(line, LIMITS.pollOption));
+	if (options.some((o) => o === null)) return null;
+	const unique = [...new Set(options as string[])];
+	return unique.length === options.length &&
+		unique.length >= 2 &&
+		unique.length <= LIMITS.pollOptions
+		? unique
+		: null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
