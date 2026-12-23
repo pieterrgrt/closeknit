@@ -199,6 +199,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</ul>
 			{:else}
 				<p>{t.deleteLead}</p>
+				<a data-sveltekit-reload href={resolve(`/inloggen/export${langQuery}`)}
+					>{t.deleteDownload}</a
+				>
 				<form method="POST" action="{actionQuery}/deleteAccount">
 					<label class="check">
 						<input

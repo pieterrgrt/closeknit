@@ -60,7 +60,8 @@ export const loginText = {
 		signOut: 'Uitloggen',
 		deleteHeading: 'Account verwijderen',
 		deleteLead:
-			'Weg gaan je profiel, passkeys, lidmaatschappen, berichten met de reacties van anderen erop, je eigen reacties, je chatberichten, en de meldingen die je deed of die over jou gaan. Dit is niet terug te draaien. Download eerst je gegevens als je iets wilt bewaren.',
+			'Weg gaan je profiel, passkeys, lidmaatschappen, berichten met de reacties van anderen erop, je eigen reacties, je chatberichten, en de meldingen die je deed of die over jou gaan. Dit is niet terug te draaien.',
+		deleteDownload: 'Eerst je gegevens downloaden',
 		deleteConfirm: 'Ik begrijp dat dit niet terug te draaien is',
 		deleteAccount: 'Account verwijderen',
 		deleteNotConfirmed: 'Zet eerst het vinkje.',
@@ -133,7 +134,8 @@ export const loginText = {
 		signOut: 'Sign out',
 		deleteHeading: 'Delete account',
 		deleteLead:
-			'This deletes your profile, passkeys, memberships, messages with the replies of others to them, your own replies, your chat messages, and the reports you made or that are about you. It cannot be undone. Download your data first if you want to keep something.',
+			'This deletes your profile, passkeys, memberships, messages with the replies of others to them, your own replies, your chat messages, and the reports you made or that are about you. It cannot be undone.',
+		deleteDownload: 'Download your data first',
 		deleteConfirm: 'I understand that this cannot be undone',
 		deleteAccount: 'Delete account',
 		deleteNotConfirmed: 'Tick the box first.',
