@@ -33,15 +33,21 @@ for (const [lang, title, first] of [
 	});
 }
 
-test('the home page leads to the example', async ({ page }) => {
-	await page.goto('/?lang=nl');
-	await page.getByRole('link', { name: 'Open het voorbeeld' }).click();
-	await expect(page).toHaveURL(/\/demo$/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ahorn 12');
+test('the home page leads to the example in its own language', async ({ page }) => {
+	for (const [lang, link] of [
+		['nl', 'Open het voorbeeld'],
+		['en', 'Open the example']
+	] as const) {
+		await page.goto(`/?lang=${lang}`);
+		await page.getByRole('link', { name: link }).click();
+		await expect(page).toHaveURL(new RegExp(`/demo\\?lang=${lang}$`));
+		await expect(page.locator('html')).toHaveAttribute('lang', lang);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ahorn 12');
+	}
 });
 
 test('the accent and theme of the example stay in the example', async ({ page }) => {
-	await page.goto('/demo');
+	await page.goto('/demo?lang=nl');
 	await page.locator('label[data-swatch="pruim"]').click();
 	await page.getByLabel('Thema').selectOption('dark');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -50,12 +56,66 @@ test('the accent and theme of the example stay in the example', async ({ page })
 	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 });
 
-test('the home page describes itself when shared', async ({ page, baseURL }) => {
-	await page.goto('/?lang=nl');
-	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-		'content',
-		`${baseURL}/og.png`
-	);
+test('every page describes itself when shared, in the language of the visitor', async ({
+	page,
+	baseURL
+}) => {
+	for (const [path, lang, description] of [
+		[
+			'/?lang=nl',
+			'nl',
+			'Een besloten, open-source ontmoetingsplek voor je gebouw, gehost in Europa.'
+		],
+		[
+			'/?lang=en',
+			'en',
+			'A private, open-source meeting place for your building, hosted in Europe.'
+		],
+		[
+			'/privacy?lang=nl',
+			'nl',
+			'Een besloten, open-source ontmoetingsplek voor je gebouw, gehost in Europa.'
+		],
+		[
+			'/contact?lang=en',
+			'en',
+			'A private, open-source meeting place for your building, hosted in Europe.'
+		]
+	] as const) {
+		await page.goto(path);
+		await expect(page.locator('html')).toHaveAttribute('lang', lang);
+		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+		await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Closeknit');
+		await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+			'content',
+			description
+		);
+		await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+		await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+			'content',
+			`${baseURL}/og.png`
+		);
+		await expect(page.locator('meta[property="og:image:width"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+			'content',
+			'1200'
+		);
+		await expect(page.locator('meta[property="og:image:height"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+			'content',
+			'630'
+		);
+		await expect(page.locator('meta[name="twitter:card"]')).toHaveCount(1);
+		await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+			'content',
+			'summary_large_image'
+		);
+	}
 });
 
 test.describe('without JavaScript', () => {

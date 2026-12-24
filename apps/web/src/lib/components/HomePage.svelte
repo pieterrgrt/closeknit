@@ -5,7 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- The home page of the site: what Closeknit is, the example and the source code. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import Facade from '#lib/components/Facade.svelte';
 	import LangSwitch from '#lib/components/LangSwitch.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
@@ -18,14 +17,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <svelte:head>
 	<title>Closeknit</title>
-	<meta name="description" content={t.description} />
-	<meta property="og:type" content="website" />
-	<meta property="og:title" content="Closeknit" />
-	<meta property="og:description" content={t.description} />
-	<meta property="og:image" content="{page.url.origin}/og.png" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <header>
@@ -61,7 +52,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<h2 id="demo">{t.demoHeading}</h2>
 				<div class="with-link">
 					<p>{t.demo}</p>
-					<a class="btn btn-primary" href={resolve('/demo/(app)')}>{t.openDemo}</a>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a class="btn btn-primary" href={resolve('/demo/(app)') + `?lang=${data.lang}`}
+						>{t.openDemo}</a
+					>
 				</div>
 			</section>
 
