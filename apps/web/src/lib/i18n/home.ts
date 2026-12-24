@@ -97,7 +97,7 @@ const en: typeof nl = {
 	laterHeading: 'What is not there yet',
 	later: 'Reporting without an account.',
 	demoHeading: 'Example',
-	demo: 'Ahorn 12, to click through yourself. Nothing is stored. The example is in Dutch.',
+	demo: 'Ahorn 12, to click through yourself. Nothing is stored.',
 	openDemo: 'Open the example',
 	sourceHeading: 'Source code',
 	source: 'Closeknit is open source (AGPL-3.0) and hosted in Europe.',

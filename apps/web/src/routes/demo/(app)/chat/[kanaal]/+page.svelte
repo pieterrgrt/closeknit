@@ -5,11 +5,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
-	import { group } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
+	const query = $derived(`?lang=${lang}`);
 
 	const channel = $derived(demo.channels.find((c) => c.id === data.id)!);
 	let text = $state('');
@@ -17,7 +23,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let threadText = $state('');
 
 	function now(): string {
-		return new Intl.DateTimeFormat('nl', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+		return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+			hour: '2-digit',
+			minute: '2-digit'
+		}).format(new Date());
 	}
 
 	function send(event: SubmitEvent) {
@@ -25,8 +34,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		if (!text.trim()) return;
 		channel.messages.push({
 			id: `m-${Date.now()}`,
-			author: 'Jij',
-			unit: '3e',
+			author: content.me.name,
+			unit: content.me.unit,
 			time: now(),
 			body: text.trim()
 		});
@@ -37,34 +46,38 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		event.preventDefault();
 		const message = channel.messages.find((m) => m.id === id);
 		if (!message || !threadText.trim()) return;
-		message.thread = [...(message.thread ?? []), { author: 'Jij', body: threadText.trim() }];
+		message.thread = [
+			...(message.thread ?? []),
+			{ author: content.me.name, body: threadText.trim() }
+		];
 		threadText = '';
 	}
 </script>
 
 <svelte:head>
-	<title># {channel.name} · {group.name}</title>
+	<title>{t.channel.title(channel.name, content.group.name)}</title>
 </svelte:head>
 
 <div class="chat">
 	<header class="head">
-		<a class="back" href={resolve('/demo/(app)/chat')} aria-label="Alle kanalen">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="back" href={resolve('/demo/(app)/chat') + query} aria-label={t.channel.back}>
 			<Icon name="back" />
 		</a>
 		<div>
 			<h1># {channel.name}</h1>
-			<p class="meta">{channel.members} buren · {channel.note}</p>
+			<p class="meta">{t.chat.members(channel.members)} · {channel.note}</p>
 		</div>
 	</header>
 
 	<ol class="messages" aria-live="polite">
-		<li class="day" aria-hidden="true"><span>Vandaag</span></li>
+		<li class="day" aria-hidden="true"><span>{t.channel.today}</span></li>
 		{#each channel.messages as message (message.id)}
-			{@const mine = message.author === 'Jij'}
+			{@const mine = message.author === content.me.name}
 			<li class="message" class:mine>
 				<p class="meta">
 					{#if !mine}<span class="author">{message.author}</span> · {message.unit} ·
-					{/if}{mine ? 'Jij · ' : ''}{message.time}
+					{/if}{mine ? `${content.me.name} · ` : ''}{message.time}
 				</p>
 				<p class="bubble">{message.body}</p>
 				{#if message.thread?.length || openThread === message.id}
@@ -76,8 +89,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					>
 						<Icon name="reply" size={16} />
 						{message.thread?.length
-							? `${message.thread.length} ${message.thread.length === 1 ? 'antwoord' : 'antwoorden'} in het draadje`
-							: 'Draadje'}
+							? t.channel.threadCount(message.thread.length)
+							: t.channel.thread}
 					</button>
 				{:else}
 					<button
@@ -85,7 +98,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						class="thread-toggle quiet"
 						onclick={() => (openThread = message.id)}
 					>
-						<Icon name="reply" size={16} /> Antwoorden
+						<Icon name="reply" size={16} />
+						{t.channel.reply}
 					</button>
 				{/if}
 				{#if openThread === message.id}
@@ -94,15 +108,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							<p><span class="author">{answer.author}</span> {answer.body}</p>
 						{/each}
 						<form class="thread-form" onsubmit={(e) => sendThread(e, message.id)}>
-							<label class="visually-hidden" for={`thread-${message.id}`}>Antwoord in draadje</label
+							<label class="visually-hidden" for={`thread-${message.id}`}
+								>{t.channel.replyLabel}</label
 							>
 							<input
 								id={`thread-${message.id}`}
 								class="field"
-								placeholder="Antwoord in het draadje"
+								placeholder={t.channel.replyPlaceholder}
 								bind:value={threadText}
 							/>
-							<button type="submit" class="btn btn-small">Stuur</button>
+							<button type="submit" class="btn btn-small">{t.channel.send}</button>
 						</form>
 					</div>
 				{/if}
@@ -111,15 +126,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	</ol>
 
 	<form class="composer" onsubmit={send}>
-		<label for="chat-input" class="visually-hidden">Bericht aan {channel.name}</label>
+		<label for="chat-input" class="visually-hidden">
+			{t.channel.messageTo(channel.name)}
+		</label>
 		<input
 			id="chat-input"
 			class="field"
-			placeholder={`Bericht aan ${channel.name}`}
+			placeholder={t.channel.messageTo(channel.name)}
 			bind:value={text}
 			autocomplete="off"
 		/>
-		<button type="submit" class="send" aria-label="Versturen" disabled={!text.trim()}>
+		<button type="submit" class="send" aria-label={t.channel.sendMessage} disabled={!text.trim()}>
 			<Icon name="send" size={20} />
 		</button>
 	</form>

@@ -4,46 +4,27 @@
 /**
  * Sample content for the clickable demo. Everything is fictional and lives in
  * the browser only; the real data model arrives with milestones M2 and M3.
- * The demo is Dutch-only; translations arrive with M1.
+ * Both languages carry the same ids and structure; names of people, the street
+ * and the group stay as they are.
  */
+
+import type { Lang } from '#lib/i18n/login.js';
 
 export type Accent = 'groen' | 'blauw' | 'baksteen' | 'pruim' | 'oker';
 
-export const accents: { id: Accent; label: string }[] = [
-	{ id: 'groen', label: 'Groen' },
-	{ id: 'blauw', label: 'Blauw' },
-	{ id: 'baksteen', label: 'Baksteen' },
-	{ id: 'pruim', label: 'Pruim' },
-	{ id: 'oker', label: 'Oker' }
-];
+export const accentIds: Accent[] = ['groen', 'blauw', 'baksteen', 'pruim', 'oker'];
 
 export interface Person {
 	name: string;
 	unit: string;
 }
 
-export const me: Person = { name: 'Jij', unit: '3e' };
+export type SubgroupId = 'gebouw' | '3e' | 'tuin';
 
-export const group = {
-	name: 'Ahorn 12',
-	place: 'Berlin-Wedding',
-	members: 48,
-	dateLine: 'Zaterdag 24 oktober'
-};
-
-export const subgroups = [
-	{ id: 'gebouw', name: 'Hele gebouw' },
-	{ id: '3e', name: '3e verdieping' },
-	{ id: 'tuin', name: 'Tuingroep' }
-] as const;
-
-export type SubgroupId = (typeof subgroups)[number]['id'];
-
-export const announcement = {
-	from: 'Van de beheerder',
-	title: 'Water afgesloten di 27 okt, 9–12 uur',
-	body: 'Vul vooraf een pan of fles. De lift blijft werken.'
-};
+export interface Subgroup {
+	id: SubgroupId;
+	name: string;
+}
 
 export interface EventItem {
 	id: string;
@@ -57,45 +38,6 @@ export interface EventItem {
 	attendees: string[];
 	attending: boolean;
 }
-
-export const events: EventItem[] = [
-	{
-		id: 'borrel',
-		weekday: 'do',
-		day: '29',
-		month: 'okt',
-		title: 'Borrel op het dak',
-		time: '19:00',
-		place: 'Dakterras',
-		description: 'Neem iets te drinken mee. Bij regen in de gemeenschappelijke ruimte.',
-		attendees: ['Mira', 'Jonas', 'Lena', 'Sam', 'Ada', 'Tomasz'],
-		attending: true
-	},
-	{
-		id: 'schoonmaak',
-		weekday: 'za',
-		day: '31',
-		month: 'okt',
-		title: 'Schoonmaakdag fietsenkelder',
-		time: '10:00',
-		place: 'Kelder',
-		description: 'We ruimen samen op. Fietsen zonder label gaan naar de kringloop.',
-		attendees: ['Sanne', 'Sam'],
-		attending: false
-	},
-	{
-		id: 'vergadering',
-		weekday: 'di',
-		day: '3',
-		month: 'nov',
-		title: 'Bewonersvergadering',
-		time: '20:00',
-		place: 'Gemeenschappelijke ruimte',
-		description: 'Op de agenda: de nieuwe sloten, de tuin en de kerstborrel.',
-		attendees: ['Sanne', 'Mira', 'Ada'],
-		attending: false
-	}
-];
 
 export interface Comment {
 	author: string;
@@ -116,58 +58,6 @@ export interface Post {
 	comments: Comment[];
 }
 
-export const posts: Post[] = [
-	{
-		id: 'fietsenkelder',
-		author: 'Sanne',
-		unit: 'beheerder',
-		when: '2 weken geleden',
-		subgroup: 'gebouw',
-		title: 'Huisregels voor de fietsenkelder',
-		body: 'Fietsen zonder label gaan op 1 december naar de kringloop. Labels liggen bij de brievenbussen.',
-		pinned: true,
-		liked: [],
-		comments: []
-	},
-	{
-		id: 'pakketje',
-		author: 'Mira',
-		unit: '1e',
-		when: 'vandaag 11:20',
-		subgroup: 'gebouw',
-		title: 'Pakketje voor Weber aangenomen',
-		body: 'Ligt bij mij, nummer 4. Ik ben vanavond na zessen thuis.',
-		liked: ['Weber'],
-		comments: [{ author: 'Weber', body: 'Dank je wel! Ik kom het om zeven uur halen.' }]
-	},
-	{
-		id: 'ladder',
-		author: 'Jonas',
-		unit: '3e',
-		when: 'gisteren',
-		subgroup: '3e',
-		title: 'Wie heeft er een ladder van 3 meter?',
-		body: 'De lamp in het trappenhuis bij de 3e is kapot. Ik vervang hem wel, als iemand een ladder heeft.',
-		photo: 'Lamp in het trappenhuis',
-		liked: ['Lena', 'Mira'],
-		comments: [
-			{ author: 'Lena', body: 'Staat in de kelder, box 12. Code weet je.' },
-			{ author: 'Jonas', body: 'Top, ik pak hem vanavond.' }
-		]
-	},
-	{
-		id: 'tomaten',
-		author: 'Ada',
-		unit: 'begane grond',
-		when: 'maandag',
-		subgroup: 'tuin',
-		title: 'Laatste tomaten van het seizoen',
-		body: 'Er hangen nog een paar trossen in de bak bij de achterdeur. Pak gerust.',
-		liked: ['Sam'],
-		comments: []
-	}
-];
-
 export type ItemKind = 'lenen' | 'weggeven';
 
 export interface Item {
@@ -180,60 +70,11 @@ export interface Item {
 	requested: boolean;
 }
 
-export const items: Item[] = [
-	{
-		id: 'boor',
-		title: 'Boormachine',
-		kind: 'lenen',
-		owner: 'Lena',
-		unit: '4e',
-		note: 'Met klopstand en een doos boortjes.',
-		requested: false
-	},
-	{
-		id: 'ladder',
-		title: 'Ladder, 3 meter',
-		kind: 'lenen',
-		owner: 'Lena',
-		unit: '4e',
-		note: 'Staat in de kelder, box 12.',
-		requested: false
-	},
-	{
-		id: 'fietsje',
-		title: 'Kinderfietsje',
-		kind: 'weggeven',
-		owner: 'Sam',
-		unit: '2e',
-		note: '16 inch, met zijwieltjes. Ophalen op de 2e.',
-		requested: false
-	},
-	{
-		id: 'raclette',
-		title: 'Raclette-set',
-		kind: 'lenen',
-		owner: 'Mira',
-		unit: '1e',
-		note: 'Voor acht personen.',
-		requested: false
-	}
-];
-
 export interface PollOption {
 	id: string;
 	label: string;
 	votes: number;
 }
-
-export const poll = {
-	question: 'Nieuwe sloten op de fietsenkelder?',
-	closes: 'sluit vrijdag',
-	options: [
-		{ id: 'code', label: 'Ja, met een code', votes: 9 },
-		{ id: 'sleutel', label: 'Ja, met een sleutel', votes: 4 },
-		{ id: 'nee', label: 'Nee, laat zo', votes: 3 }
-	] as PollOption[]
-};
 
 export interface Message {
 	id: string;
@@ -252,87 +93,525 @@ export interface Channel {
 	messages: Message[];
 }
 
-export const channels: Channel[] = [
-	{
-		id: 'gebouw',
-		name: 'Hele gebouw',
+export interface DemoContent {
+	me: Person;
+	group: {
+		name: string;
+		place: string;
+		members: number;
+		dateLine: string;
+	};
+	subgroups: Subgroup[];
+	announcement: {
+		from: string;
+		title: string;
+		body: string;
+	};
+	events: EventItem[];
+	posts: Post[];
+	items: Item[];
+	poll: {
+		question: string;
+		closes: string;
+		options: PollOption[];
+	};
+	channels: Channel[];
+}
+
+const nl: DemoContent = {
+	me: { name: 'Jij', unit: '3e' },
+
+	group: {
+		name: 'Ahorn 12',
+		place: 'Berlin-Wedding',
 		members: 48,
-		note: 'Iedereen in het gebouw',
-		messages: [
-			{
-				id: 'g1',
-				author: 'Sanne',
-				unit: 'beheerder',
-				time: '09:12',
-				body: 'De glasbak achter is weer geleegd. Graag geen dozen ernaast zetten.'
-			},
-			{
-				id: 'g2',
-				author: 'Tomasz',
-				unit: '5e',
-				time: '10:40',
-				body: 'Iemand een tip voor een goede fietsenmaker in de buurt?',
-				thread: [
-					{ author: 'Ada', body: 'Radhaus in de Kopernikusstraße, snel en niet duur.' },
-					{ author: 'Tomasz', body: 'Dank je!' }
-				]
-			}
+		dateLine: 'Zaterdag 24 oktober'
+	},
+
+	subgroups: [
+		{ id: 'gebouw', name: 'Hele gebouw' },
+		{ id: '3e', name: '3e verdieping' },
+		{ id: 'tuin', name: 'Tuingroep' }
+	],
+
+	announcement: {
+		from: 'Van de beheerder',
+		title: 'Water afgesloten di 27 okt, 9–12 uur',
+		body: 'Vul vooraf een pan of fles. De lift blijft werken.'
+	},
+
+	events: [
+		{
+			id: 'borrel',
+			weekday: 'do',
+			day: '29',
+			month: 'okt',
+			title: 'Borrel op het dak',
+			time: '19:00',
+			place: 'Dakterras',
+			description: 'Neem iets te drinken mee. Bij regen in de gemeenschappelijke ruimte.',
+			attendees: ['Mira', 'Jonas', 'Lena', 'Sam', 'Ada', 'Tomasz'],
+			attending: true
+		},
+		{
+			id: 'schoonmaak',
+			weekday: 'za',
+			day: '31',
+			month: 'okt',
+			title: 'Schoonmaakdag fietsenkelder',
+			time: '10:00',
+			place: 'Kelder',
+			description: 'We ruimen samen op. Fietsen zonder label gaan naar de kringloop.',
+			attendees: ['Sanne', 'Sam'],
+			attending: false
+		},
+		{
+			id: 'vergadering',
+			weekday: 'di',
+			day: '3',
+			month: 'nov',
+			title: 'Bewonersvergadering',
+			time: '20:00',
+			place: 'Gemeenschappelijke ruimte',
+			description: 'Op de agenda: de nieuwe sloten, de tuin en de kerstborrel.',
+			attendees: ['Sanne', 'Mira', 'Ada'],
+			attending: false
+		}
+	],
+
+	posts: [
+		{
+			id: 'fietsenkelder',
+			author: 'Sanne',
+			unit: 'beheerder',
+			when: '2 weken geleden',
+			subgroup: 'gebouw',
+			title: 'Huisregels voor de fietsenkelder',
+			body: 'Fietsen zonder label gaan op 1 december naar de kringloop. Labels liggen bij de brievenbussen.',
+			pinned: true,
+			liked: [],
+			comments: []
+		},
+		{
+			id: 'pakketje',
+			author: 'Mira',
+			unit: '1e',
+			when: 'vandaag 11:20',
+			subgroup: 'gebouw',
+			title: 'Pakketje voor Weber aangenomen',
+			body: 'Ligt bij mij, nummer 4. Ik ben vanavond na zessen thuis.',
+			liked: ['Weber'],
+			comments: [{ author: 'Weber', body: 'Dank je wel! Ik kom het om zeven uur halen.' }]
+		},
+		{
+			id: 'ladder',
+			author: 'Jonas',
+			unit: '3e',
+			when: 'gisteren',
+			subgroup: '3e',
+			title: 'Wie heeft er een ladder van 3 meter?',
+			body: 'De lamp in het trappenhuis bij de 3e is kapot. Ik vervang hem wel, als iemand een ladder heeft.',
+			photo: 'Lamp in het trappenhuis',
+			liked: ['Lena', 'Mira'],
+			comments: [
+				{ author: 'Lena', body: 'Staat in de kelder, box 12. Code weet je.' },
+				{ author: 'Jonas', body: 'Top, ik pak hem vanavond.' }
+			]
+		},
+		{
+			id: 'tomaten',
+			author: 'Ada',
+			unit: 'begane grond',
+			when: 'maandag',
+			subgroup: 'tuin',
+			title: 'Laatste tomaten van het seizoen',
+			body: 'Er hangen nog een paar trossen in de bak bij de achterdeur. Pak gerust.',
+			liked: ['Sam'],
+			comments: []
+		}
+	],
+
+	items: [
+		{
+			id: 'boor',
+			title: 'Boormachine',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4e',
+			note: 'Met klopstand en een doos boortjes.',
+			requested: false
+		},
+		{
+			id: 'ladder',
+			title: 'Ladder, 3 meter',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4e',
+			note: 'Staat in de kelder, box 12.',
+			requested: false
+		},
+		{
+			id: 'fietsje',
+			title: 'Kinderfietsje',
+			kind: 'weggeven',
+			owner: 'Sam',
+			unit: '2e',
+			note: '16 inch, met zijwieltjes. Ophalen op de 2e.',
+			requested: false
+		},
+		{
+			id: 'raclette',
+			title: 'Raclette-set',
+			kind: 'lenen',
+			owner: 'Mira',
+			unit: '1e',
+			note: 'Voor acht personen.',
+			requested: false
+		}
+	],
+
+	poll: {
+		question: 'Nieuwe sloten op de fietsenkelder?',
+		closes: 'sluit vrijdag',
+		options: [
+			{ id: 'code', label: 'Ja, met een code', votes: 9 },
+			{ id: 'sleutel', label: 'Ja, met een sleutel', votes: 4 },
+			{ id: 'nee', label: 'Nee, laat zo', votes: 3 }
 		]
 	},
-	{
-		id: '3e',
-		name: '3e verdieping',
-		members: 8,
-		note: 'Alleen zichtbaar voor deze verdieping',
-		messages: [
-			{
-				id: 'd1',
-				author: 'Lena',
-				unit: '4e',
-				time: '18:02',
-				body: 'Ruikt iemand anders ook gas bij de lift?',
-				thread: [
-					{ author: 'Mira', body: 'Ik ruik het ook, ik bel de netbeheerder.' },
-					{ author: 'Jonas', body: 'Ik zet de ramen in het trappenhuis open.' },
-					{ author: 'Mira', body: 'Ze komen binnen een uur.' }
-				]
-			},
-			{
-				id: 'd2',
-				author: 'Jonas',
-				unit: '3e',
-				time: '18:20',
-				body: 'Netbeheerder is geweest, was de afvoer van nummer 9. Alles veilig.'
-			},
-			{
-				id: 'd3',
-				author: 'Jij',
-				unit: '3e',
-				time: '18:24',
-				body: 'Dank je! Iemand zin in soep? Ik heb te veel gemaakt.'
-			},
-			{
-				id: 'd4',
-				author: 'Mira',
-				unit: '1e',
-				time: '18:31',
-				body: 'Ja graag, ik kom zo een kom halen.'
-			}
+
+	channels: [
+		{
+			id: 'gebouw',
+			name: 'Hele gebouw',
+			members: 48,
+			note: 'Iedereen in het gebouw',
+			messages: [
+				{
+					id: 'g1',
+					author: 'Sanne',
+					unit: 'beheerder',
+					time: '09:12',
+					body: 'De glasbak achter is weer geleegd. Graag geen dozen ernaast zetten.'
+				},
+				{
+					id: 'g2',
+					author: 'Tomasz',
+					unit: '5e',
+					time: '10:40',
+					body: 'Iemand een tip voor een goede fietsenmaker in de buurt?',
+					thread: [
+						{ author: 'Ada', body: 'Radhaus in de Kopernikusstraße, snel en niet duur.' },
+						{ author: 'Tomasz', body: 'Dank je!' }
+					]
+				}
+			]
+		},
+		{
+			id: '3e',
+			name: '3e verdieping',
+			members: 8,
+			note: 'Alleen zichtbaar voor deze verdieping',
+			messages: [
+				{
+					id: 'd1',
+					author: 'Lena',
+					unit: '4e',
+					time: '18:02',
+					body: 'Ruikt iemand anders ook gas bij de lift?',
+					thread: [
+						{ author: 'Mira', body: 'Ik ruik het ook, ik bel de netbeheerder.' },
+						{ author: 'Jonas', body: 'Ik zet de ramen in het trappenhuis open.' },
+						{ author: 'Mira', body: 'Ze komen binnen een uur.' }
+					]
+				},
+				{
+					id: 'd2',
+					author: 'Jonas',
+					unit: '3e',
+					time: '18:20',
+					body: 'Netbeheerder is geweest, was de afvoer van nummer 9. Alles veilig.'
+				},
+				{
+					id: 'd3',
+					author: 'Jij',
+					unit: '3e',
+					time: '18:24',
+					body: 'Dank je! Iemand zin in soep? Ik heb te veel gemaakt.'
+				},
+				{
+					id: 'd4',
+					author: 'Mira',
+					unit: '1e',
+					time: '18:31',
+					body: 'Ja graag, ik kom zo een kom halen.'
+				}
+			]
+		},
+		{
+			id: 'tuin',
+			name: 'Tuingroep',
+			members: 6,
+			note: 'Werkgroep voor de binnentuin',
+			messages: [
+				{
+					id: 't1',
+					author: 'Ada',
+					unit: 'begane grond',
+					time: 'gisteren',
+					body: 'Zaterdag bollen planten? Ik heb er honderd gekocht.'
+				}
+			]
+		}
+	]
+};
+
+const en: DemoContent = {
+	me: { name: 'You', unit: '3rd' },
+
+	group: {
+		name: 'Ahorn 12',
+		place: 'Berlin-Wedding',
+		members: 48,
+		dateLine: 'Saturday 24 October'
+	},
+
+	subgroups: [
+		{ id: 'gebouw', name: 'Whole building' },
+		{ id: '3e', name: '3rd floor' },
+		{ id: 'tuin', name: 'Garden group' }
+	],
+
+	announcement: {
+		from: 'From the admin',
+		title: 'Water shut off Tue 27 Oct, 9–12',
+		body: 'Set aside a pan or bottle in advance. The lift keeps working.'
+	},
+
+	events: [
+		{
+			id: 'borrel',
+			weekday: 'Thu',
+			day: '29',
+			month: 'Oct',
+			title: 'Drinks on the roof',
+			time: '19:00',
+			place: 'Roof terrace',
+			description: 'Bring something to drink. If it rains, in the common room.',
+			attendees: ['Mira', 'Jonas', 'Lena', 'Sam', 'Ada', 'Tomasz'],
+			attending: true
+		},
+		{
+			id: 'schoonmaak',
+			weekday: 'Sat',
+			day: '31',
+			month: 'Oct',
+			title: 'Bike cellar cleaning day',
+			time: '10:00',
+			place: 'Cellar',
+			description: 'We tidy up together. Bikes without a label go to the second-hand shop.',
+			attendees: ['Sanne', 'Sam'],
+			attending: false
+		},
+		{
+			id: 'vergadering',
+			weekday: 'Tue',
+			day: '3',
+			month: 'Nov',
+			title: 'Residents’ meeting',
+			time: '20:00',
+			place: 'Common room',
+			description: 'On the agenda: the new locks, the garden and the Christmas drinks.',
+			attendees: ['Sanne', 'Mira', 'Ada'],
+			attending: false
+		}
+	],
+
+	posts: [
+		{
+			id: 'fietsenkelder',
+			author: 'Sanne',
+			unit: 'admin',
+			when: '2 weeks ago',
+			subgroup: 'gebouw',
+			title: 'House rules for the bike cellar',
+			body: 'Bikes without a label go to the second-hand shop on 1 December. Labels are by the letter boxes.',
+			pinned: true,
+			liked: [],
+			comments: []
+		},
+		{
+			id: 'pakketje',
+			author: 'Mira',
+			unit: '1st',
+			when: 'today 11:20',
+			subgroup: 'gebouw',
+			title: 'Took in a parcel for Weber',
+			body: 'It is at my place, number 4. I am home after six tonight.',
+			liked: ['Weber'],
+			comments: [{ author: 'Weber', body: 'Thank you! I will pick it up at seven.' }]
+		},
+		{
+			id: 'ladder',
+			author: 'Jonas',
+			unit: '3rd',
+			when: 'yesterday',
+			subgroup: '3e',
+			title: 'Who has a 3-metre ladder?',
+			body: 'The lamp in the stairwell on the 3rd floor is broken. I will replace it, if someone has a ladder.',
+			photo: 'Lamp in the stairwell',
+			liked: ['Lena', 'Mira'],
+			comments: [
+				{ author: 'Lena', body: 'It is in the cellar, box 12. You know the code.' },
+				{ author: 'Jonas', body: 'Great, I will get it tonight.' }
+			]
+		},
+		{
+			id: 'tomaten',
+			author: 'Ada',
+			unit: 'ground floor',
+			when: 'Monday',
+			subgroup: 'tuin',
+			title: 'The last tomatoes of the season',
+			body: 'There are still a few bunches in the container by the back door. Help yourself.',
+			liked: ['Sam'],
+			comments: []
+		}
+	],
+
+	items: [
+		{
+			id: 'boor',
+			title: 'Drill',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4th',
+			note: 'With hammer mode and a box of drill bits.',
+			requested: false
+		},
+		{
+			id: 'ladder',
+			title: 'Ladder, 3 metres',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4th',
+			note: 'In the cellar, box 12.',
+			requested: false
+		},
+		{
+			id: 'fietsje',
+			title: 'Child’s bike',
+			kind: 'weggeven',
+			owner: 'Sam',
+			unit: '2nd',
+			note: '16 inch, with training wheels. Pick up on the 2nd floor.',
+			requested: false
+		},
+		{
+			id: 'raclette',
+			title: 'Raclette set',
+			kind: 'lenen',
+			owner: 'Mira',
+			unit: '1st',
+			note: 'For eight people.',
+			requested: false
+		}
+	],
+
+	poll: {
+		question: 'New locks for the bike cellar?',
+		closes: 'closes Friday',
+		options: [
+			{ id: 'code', label: 'Yes, with a code', votes: 9 },
+			{ id: 'sleutel', label: 'Yes, with a key', votes: 4 },
+			{ id: 'nee', label: 'No, leave it as it is', votes: 3 }
 		]
 	},
-	{
-		id: 'tuin',
-		name: 'Tuingroep',
-		members: 6,
-		note: 'Werkgroep voor de binnentuin',
-		messages: [
-			{
-				id: 't1',
-				author: 'Ada',
-				unit: 'begane grond',
-				time: 'gisteren',
-				body: 'Zaterdag bollen planten? Ik heb er honderd gekocht.'
-			}
-		]
-	}
-];
+
+	channels: [
+		{
+			id: 'gebouw',
+			name: 'Whole building',
+			members: 48,
+			note: 'Everyone in the building',
+			messages: [
+				{
+					id: 'g1',
+					author: 'Sanne',
+					unit: 'admin',
+					time: '09:12',
+					body: 'The glass container at the back has been emptied again. Please do not put boxes next to it.'
+				},
+				{
+					id: 'g2',
+					author: 'Tomasz',
+					unit: '5th',
+					time: '10:40',
+					body: 'Does anyone know a good bike repair shop nearby?',
+					thread: [
+						{ author: 'Ada', body: 'Radhaus in Kopernikusstraße, fast and not expensive.' },
+						{ author: 'Tomasz', body: 'Thank you!' }
+					]
+				}
+			]
+		},
+		{
+			id: '3e',
+			name: '3rd floor',
+			members: 8,
+			note: 'Only visible to this floor',
+			messages: [
+				{
+					id: 'd1',
+					author: 'Lena',
+					unit: '4th',
+					time: '18:02',
+					body: 'Does anyone else smell gas by the lift?',
+					thread: [
+						{ author: 'Mira', body: 'I smell it too, I am calling the grid operator.' },
+						{ author: 'Jonas', body: 'I am opening the windows in the stairwell.' },
+						{ author: 'Mira', body: 'They are coming within an hour.' }
+					]
+				},
+				{
+					id: 'd2',
+					author: 'Jonas',
+					unit: '3rd',
+					time: '18:20',
+					body: 'The grid operator has been, it was the drain of number 9. All safe.'
+				},
+				{
+					id: 'd3',
+					author: 'You',
+					unit: '3rd',
+					time: '18:24',
+					body: 'Thanks! Does anyone feel like soup? I made too much.'
+				},
+				{
+					id: 'd4',
+					author: 'Mira',
+					unit: '1st',
+					time: '18:31',
+					body: 'Yes please, I will come and get a bowl soon.'
+				}
+			]
+		},
+		{
+			id: 'tuin',
+			name: 'Garden group',
+			members: 6,
+			note: 'Working group for the courtyard',
+			messages: [
+				{
+					id: 't1',
+					author: 'Ada',
+					unit: 'ground floor',
+					time: 'yesterday',
+					body: 'Plant bulbs on Saturday? I bought a hundred.'
+				}
+			]
+		}
+	]
+};
+
+export const demoData = { nl, en } satisfies Record<Lang, DemoContent>;

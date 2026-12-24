@@ -27,6 +27,18 @@ test('from a new group to a member who is let in, on the subdomain of the group'
 	const guest = await context.newPage();
 	await guest.goto(`${link}?lang=en`);
 	await expect(guest.getByRole('heading', { name })).toBeVisible();
+	// An invitation link describes the site, not the group or its address.
+	await expect(guest.locator('meta[name="description"]')).toHaveAttribute(
+		'content',
+		'A private, open-source meeting place for your building, hosted in Europe.'
+	);
+	const invitationMeta = await guest
+		.locator('meta[content]')
+		.evaluateAll((tags) => tags.map((tag) => tag.getAttribute('content') ?? ''));
+	for (const content of invitationMeta) {
+		expect(content).not.toContain(name);
+		expect(content).not.toContain(`hof-${run}`);
+	}
 	await guest.getByRole('link', { name: 'Sign in' }).click();
 	await guest.waitForURL('**/inloggen?*');
 	const next = new URL(guest.url()).searchParams.get('next');

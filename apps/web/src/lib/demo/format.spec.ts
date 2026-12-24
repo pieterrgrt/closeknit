@@ -19,6 +19,13 @@ describe('joinNames', () => {
 		expect(joinNames(['Mira', 'Jonas', 'Lena', 'Sam'])).toBe('Mira, Jonas en 2 anderen');
 		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'])).toBe('a, b en 4 anderen');
 	});
+
+	it('joins in English', () => {
+		expect(joinNames(['Mira', 'Jonas'], 'en')).toBe('Mira and Jonas');
+		expect(joinNames(['Mira', 'Jonas', 'Lena'], 'en')).toBe('Mira, Jonas and Lena');
+		expect(joinNames(['Mira', 'Jonas', 'Lena', 'Sam'], 'en')).toBe('Mira, Jonas and 2 others');
+		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'], 'en')).toBe('a, b and 4 others');
+	});
 });
 
 describe('percentage', () => {

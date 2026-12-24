@@ -8,43 +8,46 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
-	import { group } from '#lib/demo/data.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const query = $derived(`?lang=${lang}`);
 
 	let email = $state('');
 	let sent = $state(false);
-
-	const languages = [
-		'Nederlands',
-		'English',
-		'Deutsch',
-		'Français',
-		'Español',
-		'Italiano',
-		'中文（简体）',
-		'日本語'
-	];
 
 	function sendLink(event: SubmitEvent) {
 		event.preventDefault();
 		sent = true;
 	}
+
+	function goDemo() {
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(resolve('/demo/(app)') + query);
+	}
 </script>
 
 <svelte:head>
-	<title>Inloggen · Closeknit</title>
+	<title>{t.login.titleDoc}</title>
 </svelte:head>
 
 <div class="screen">
 	<header class="top">
-		<a class="brand" href={resolve('/demo/(app)')}>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="brand" href={resolve('/demo/(app)') + query}>
 			<Logo size={28} />
 			<span>Closeknit</span>
 		</a>
 		<label class="lang">
-			<span>Taal</span>
-			<select>
-				{#each languages as language (language)}
-					<option>{language}</option>
+			<span>{t.login.language}</span>
+			<select value={lang}>
+				{#each t.login.languages as language (language.code)}
+					<option value={language.code}>{language.name}</option>
 				{/each}
 			</select>
 		</label>
@@ -52,59 +55,53 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	<main class="content">
 		<div class="intro">
-			<p class="eyebrow">{group.name} nodigt je uit</p>
-			<h1>Welkom thuis.</h1>
-			<p class="lead">Log in om je buren te zien. Geen wachtwoord, geen telefoonnummer.</p>
+			<p class="eyebrow">{t.login.invite(content.group.name)}</p>
+			<h1>{t.login.heading}</h1>
+			<p class="lead">{t.login.lead}</p>
 		</div>
 
 		{#if sent}
 			<section class="sent" aria-live="polite">
 				<span class="mail"><Icon name="mail" size={30} /></span>
-				<h2>Kijk in je mail</h2>
+				<h2>{t.login.sentHeading}</h2>
 				<p>
-					We stuurden een link naar <strong>{email || 'je adres'}</strong>. Hij is 15 minuten geldig
-					en werkt één keer. Daarna kun je een passkey aanmaken, dan gaat het de volgende keer met
-					je vingerafdruk of gezicht.
+					{t.login.sentPrefix}
+					<strong>{email || t.login.yourAddress}</strong>{t.login.sentSuffix}
 				</p>
 				<div class="row">
-					<button
-						type="button"
-						class="btn btn-primary"
-						onclick={() => goto(resolve('/demo/(app)'))}
-					>
-						Verder naar het voorbeeld
+					<button type="button" class="btn btn-primary" onclick={goDemo}>
+						{t.login.continue}
 					</button>
-					<button type="button" class="btn" onclick={() => (sent = false)}>Ander adres</button>
+					<button type="button" class="btn" onclick={() => (sent = false)}
+						>{t.login.otherAddress}</button
+					>
 				</div>
 			</section>
 		{:else}
 			<div class="form">
-				<button
-					type="button"
-					class="btn btn-primary big"
-					onclick={() => goto(resolve('/demo/(app)'))}
-				>
-					<Icon name="key" size={20} /> Inloggen met passkey
+				<button type="button" class="btn btn-primary big" onclick={goDemo}>
+					<Icon name="key" size={20} />
+					{t.login.passkey}
 				</button>
-				<p class="divider"><span>of met een link per e-mail</span></p>
+				<p class="divider"><span>{t.login.orEmail}</span></p>
 				<form onsubmit={sendLink}>
-					<label for="email">E-mailadres</label>
+					<label for="email">{t.login.email}</label>
 					<input
 						id="email"
 						class="field"
 						type="email"
 						autocomplete="email"
-						placeholder="naam@voorbeeld.eu"
+						placeholder={t.login.emailPlaceholder}
 						bind:value={email}
 					/>
-					<button type="submit" class="btn big">Stuur me een inloglink</button>
+					<button type="submit" class="btn big">{t.login.send}</button>
 				</form>
 			</div>
 		{/if}
 	</main>
 
 	<p class="foot">
-		Gehost in Europa · open source · zonder advertenties<br />Alleen functionele cookies.
+		{t.login.foot1}<br />{t.login.foot2}
 	</p>
 </div>
 
@@ -121,6 +118,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.top {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
 		gap: 12px;

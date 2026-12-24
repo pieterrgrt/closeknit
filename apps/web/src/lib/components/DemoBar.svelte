@@ -5,46 +5,57 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- Tells visitors this is a demo and lets them try the group accent and theme. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { accents } from '#lib/demo/data.js';
+	import LangSwitch from '#lib/components/LangSwitch.svelte';
+	import { accentIds } from '#lib/demo/data.js';
 	import { prefs, type Theme } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { Lang } from '#lib/i18n/login.js';
 
-	const themes: { id: Theme; label: string }[] = [
-		{ id: 'system', label: 'Automatisch' },
-		{ id: 'light', label: 'Licht' },
-		{ id: 'dark', label: 'Donker' }
-	];
+	let { lang }: { lang: Lang } = $props();
+	const t = $derived(demoText[lang]);
+	const query = $derived(`?lang=${lang}`);
+	const themes = $derived([
+		{ id: 'system' as Theme, label: t.demoBar.themes.system },
+		{ id: 'light' as Theme, label: t.demoBar.themes.light },
+		{ id: 'dark' as Theme, label: t.demoBar.themes.dark }
+	]);
 </script>
 
 <div class="bar">
-	<p class="note"><strong>Voorbeeld</strong> · niets wordt opgeslagen</p>
-	<nav aria-label="Voorbeeld">
-		<a href={resolve('/?lang=nl')}>Over Closeknit</a>
-		<a href={resolve('/demo/inloggen')}>Inlogscherm</a>
+	<p class="note"><strong>{t.demoBar.label}</strong> · {t.demoBar.notStored}</p>
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
+	<nav aria-label={t.demoBar.nav}>
+		<a href={resolve('/') + query}>{t.demoBar.about}</a>
+		<a href={resolve('/demo/inloggen') + query}>{t.demoBar.signInScreen}</a>
 	</nav>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	<div class="controls">
 		<fieldset class="swatches">
-			<legend class="visually-hidden">Accentkleur van de groep</legend>
-			{#each accents as accent (accent.id)}
-				<label class="swatch" data-swatch={accent.id} title={accent.label}>
+			<legend class="visually-hidden">{t.demoBar.accentLabel}</legend>
+			{#each accentIds as accent (accent)}
+				<label class="swatch" data-swatch={accent} title={t.accents[accent]}>
 					<input
 						type="radio"
 						name="accent"
-						value={accent.id}
+						value={accent}
 						bind:group={prefs.accent}
 						class="visually-hidden"
 					/>
-					<span class="visually-hidden">{accent.label}</span>
+					<span class="visually-hidden">{t.accents[accent]}</span>
 				</label>
 			{/each}
 		</fieldset>
 		<label class="theme">
-			<span class="visually-hidden">Thema</span>
+			<span class="visually-hidden">{t.demoBar.theme}</span>
 			<select bind:value={prefs.theme}>
 				{#each themes as theme (theme.id)}
 					<option value={theme.id}>{theme.label}</option>
 				{/each}
 			</select>
 		</label>
+		<div class="lang">
+			<LangSwitch {lang} />
+		</div>
 	</div>
 </div>
 
@@ -71,6 +82,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px;
+	}
+
+	.lang {
+		/* The switch sits on the ink bar; give its links the bar's colours. */
+		--muted: var(--paper);
+		--ink: var(--paper);
 	}
 
 	.swatches {

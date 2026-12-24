@@ -5,29 +5,35 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- Results appear only after voting, so nobody follows the crowd. -->
 <script lang="ts">
 	import { percentage } from '#lib/demo/format.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { Lang } from '#lib/i18n/login.js';
 
-	let choice = $state<string | null>(null);
-	const poll = demo.poll;
+	let { lang }: { lang: Lang } = $props();
+	const t = $derived(demoText[lang]);
+	const poll = $derived(demoFor(lang).poll);
 	const total = $derived(poll.options.reduce((sum, o) => sum + o.votes, 0));
+	let choice = $state<string | null>(null);
 
 	function vote(event: SubmitEvent) {
 		event.preventDefault();
 		if (!choice) return;
-		const option = poll.options.find((o) => o.id === choice);
+		const current = demoFor(lang).poll;
+		const option = current.options.find((o) => o.id === choice);
 		if (option) option.votes += 1;
-		poll.voted = choice;
+		current.voted = choice;
 	}
 
 	function undo() {
-		const option = poll.options.find((o) => o.id === poll.voted);
+		const current = demoFor(lang).poll;
+		const option = current.options.find((o) => o.id === current.voted);
 		if (option) option.votes -= 1;
-		poll.voted = null;
+		current.voted = null;
 	}
 </script>
 
 <section class="poll" aria-labelledby="poll-title">
-	<h2 id="poll-title">Even stemmen</h2>
+	<h2 id="poll-title">{t.poll.heading}</h2>
 	<p class="question">{poll.question}</p>
 
 	{#if poll.voted}
@@ -38,7 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<div class="row">
 						<span>
 							{option.label}
-							{#if option.id === poll.voted}<strong class="mine">· jouw stem</strong>{/if}
+							{#if option.id === poll.voted}<strong class="mine">· {t.poll.yourVote}</strong>{/if}
 						</span>
 						<span class="pct">{pct}%</span>
 					</div>
@@ -47,8 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/each}
 		</ul>
 		<p class="meta">
-			{total} stemmen · {poll.closes} ·
-			<button type="button" class="link" onclick={undo}>Stem wijzigen</button>
+			{t.poll.votes(total)} · {poll.closes} ·
+			<button type="button" class="link" onclick={undo}>{t.poll.changeVote}</button>
 		</p>
 	{:else}
 		<form onsubmit={vote}>
@@ -62,8 +68,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{/each}
 			</fieldset>
 			<div class="actions">
-				<button type="submit" class="btn btn-primary btn-small" disabled={!choice}>Stemmen</button>
-				<span class="meta">Uitslag na het stemmen · {poll.closes}</span>
+				<button type="submit" class="btn btn-primary btn-small" disabled={!choice}
+					>{t.poll.vote}</button
+				>
+				<span class="meta">{t.poll.resultAfter} · {poll.closes}</span>
 			</div>
 		</form>
 	{/if}
