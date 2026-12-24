@@ -29,6 +29,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<a href={resolve('/demo/inloggen') + query}>{t.demoBar.signInScreen}</a>
 	</nav>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	<div class="lang">
+		<LangSwitch {lang} />
+	</div>
 	<div class="controls">
 		<fieldset class="swatches">
 			<legend class="visually-hidden">{t.demoBar.accentLabel}</legend>
@@ -53,9 +56,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{/each}
 			</select>
 		</label>
-		<div class="lang">
-			<LangSwitch {lang} />
-		</div>
 	</div>
 </div>
 
@@ -65,15 +65,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 8px 16px;
-		padding: 4px 16px;
+		gap: 4px 16px;
+		padding: 8px 16px 4px;
 		background: var(--ink);
 		color: var(--paper);
 		font-size: var(--text-s);
 	}
 
 	.note {
-		flex: 1;
+		flex: 1 0 100%;
 	}
 
 	.controls {
@@ -85,6 +85,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	.lang {
+		margin-right: -8px;
 		/* The switch sits on the ink bar; give its links the bar's colours. */
 		--muted: var(--paper);
 		--ink: var(--paper);
@@ -160,13 +161,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 
 	@media (min-width: 720px) {
+		.bar {
+			padding-top: 4px;
+		}
+
+		.note {
+			flex: 1;
+		}
+
 		.controls {
 			width: auto;
 			order: 2;
 		}
 
-		nav {
+		.lang {
 			order: 3;
+			margin-right: 0;
+		}
+
+		nav {
+			order: 4;
 		}
 	}
 </style>

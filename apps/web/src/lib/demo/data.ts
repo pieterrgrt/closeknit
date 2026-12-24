@@ -385,7 +385,7 @@ const en: DemoContent = {
 	announcement: {
 		from: 'From the admin',
 		title: 'Water shut off Tue 27 Oct, 9–12',
-		body: 'Set aside a pan or bottle in advance. The lift keeps working.'
+		body: 'Fill a pan or bottle beforehand. The lift keeps working.'
 	},
 
 	events: [
@@ -435,7 +435,7 @@ const en: DemoContent = {
 			when: '2 weeks ago',
 			subgroup: 'gebouw',
 			title: 'House rules for the bike cellar',
-			body: 'Bikes without a label go to the second-hand shop on 1 December. Labels are by the letter boxes.',
+			body: 'Bikes without a label go to the second-hand shop on 1 December. Labels are by the letterboxes.',
 			pinned: true,
 			liked: [],
 			comments: []
@@ -473,7 +473,7 @@ const en: DemoContent = {
 			when: 'Monday',
 			subgroup: 'tuin',
 			title: 'The last tomatoes of the season',
-			body: 'There are still a few bunches in the container by the back door. Help yourself.',
+			body: 'There are still a few bunches in the planter by the back door. Help yourself.',
 			liked: ['Sam'],
 			comments: []
 		}
@@ -504,7 +504,7 @@ const en: DemoContent = {
 			kind: 'weggeven',
 			owner: 'Sam',
 			unit: '2nd',
-			note: '16 inch, with training wheels. Pick up on the 2nd floor.',
+			note: '16 inch, with stabilisers. Pick up on the 2nd floor.',
 			requested: false
 		},
 		{
@@ -540,7 +540,7 @@ const en: DemoContent = {
 					author: 'Sanne',
 					unit: 'admin',
 					time: '09:12',
-					body: 'The glass container at the back has been emptied again. Please do not put boxes next to it.'
+					body: 'The bottle bank at the back has been emptied again. Please do not put boxes next to it.'
 				},
 				{
 					id: 'g2',
@@ -568,7 +568,7 @@ const en: DemoContent = {
 					time: '18:02',
 					body: 'Does anyone else smell gas by the lift?',
 					thread: [
-						{ author: 'Mira', body: 'I smell it too, I am calling the grid operator.' },
+						{ author: 'Mira', body: 'I smell it too, I am calling the gas network operator.' },
 						{ author: 'Jonas', body: 'I am opening the windows in the stairwell.' },
 						{ author: 'Mira', body: 'They are coming within an hour.' }
 					]
@@ -578,7 +578,7 @@ const en: DemoContent = {
 					author: 'Jonas',
 					unit: '3rd',
 					time: '18:20',
-					body: 'The grid operator has been, it was the drain of number 9. All safe.'
+					body: 'The gas network operator has been, it was the drain of number 9. All safe.'
 				},
 				{
 					id: 'd3',

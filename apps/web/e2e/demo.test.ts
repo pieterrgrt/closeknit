@@ -81,7 +81,6 @@ const dutchText = [
 	'Stuur me een inloglink',
 	'Gehost in Europa',
 	'Alleen functionele cookies',
-	'Nederlands',
 	'Wat speelt er',
 	'Water afgesloten',
 	'Borrel op het dak',

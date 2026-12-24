@@ -7,6 +7,18 @@ import type { Accent, ItemKind } from '#lib/demo/data.js';
 import { joinNames } from '#lib/demo/format.js';
 import type { Lang } from './login.js';
 
+/** Every language under its own name, whatever the language of the page. */
+export const languages = [
+	{ code: 'nl', name: 'Nederlands' },
+	{ code: 'en', name: 'English' },
+	{ code: 'de', name: 'Deutsch' },
+	{ code: 'fr', name: 'Français' },
+	{ code: 'es', name: 'Español' },
+	{ code: 'it', name: 'Italiano' },
+	{ code: 'zh', name: '中文（简体）' },
+	{ code: 'ja', name: '日本語' }
+];
+
 const nl = {
 	all: 'Alles',
 	filter: 'Laat zien',
@@ -139,16 +151,6 @@ const nl = {
 	login: {
 		titleDoc: 'Inloggen · Closeknit',
 		language: 'Taal',
-		languages: [
-			{ code: 'nl', name: 'Nederlands' },
-			{ code: 'en', name: 'English' },
-			{ code: 'de', name: 'Deutsch' },
-			{ code: 'fr', name: 'Français' },
-			{ code: 'es', name: 'Español' },
-			{ code: 'it', name: 'Italiano' },
-			{ code: 'zh', name: '中文（简体）' },
-			{ code: 'ja', name: '日本語' }
-		],
 		invite: (group: string) => `${group} nodigt je uit`,
 		heading: 'Welkom thuis.',
 		lead: 'Log in om je buren te zien. Geen wachtwoord, geen telefoonnummer.',
@@ -181,7 +183,7 @@ const en: typeof nl = {
 	},
 	itemTags: { lenen: 'To borrow', weggeven: 'To give away' },
 	itemAsk: { lenen: 'Borrow', weggeven: 'I want it' },
-	itemMeta: (kind, owner, unit) => `${kind} from ${owner} · ${unit}`,
+	itemMeta: (kind, owner, unit) => `${kind} · ${owner} · ${unit}`,
 	replies: (n) => (n === 0 ? 'Reply' : n === 1 ? '1 reply' : `${n} replies`),
 	neighbours: (n) => `${n} neighbours`,
 
@@ -273,7 +275,7 @@ const en: typeof nl = {
 		composeTitle: 'Title',
 		composeTitlePlaceholder: 'What is it about?',
 		composeBody: 'Message',
-		composeBodyPlaceholder: 'Tell more (may be left empty)',
+		composeBodyPlaceholder: 'Add details (optional)',
 		publish: 'Post',
 		cancel: 'Cancel',
 		prompt: 'Write something for your neighbours…',
@@ -299,16 +301,6 @@ const en: typeof nl = {
 	login: {
 		titleDoc: 'Sign in · Closeknit',
 		language: 'Language',
-		languages: [
-			{ code: 'nl', name: 'Dutch' },
-			{ code: 'en', name: 'English' },
-			{ code: 'de', name: 'German' },
-			{ code: 'fr', name: 'French' },
-			{ code: 'es', name: 'Spanish' },
-			{ code: 'it', name: 'Italian' },
-			{ code: 'zh', name: 'Chinese (Simplified)' },
-			{ code: 'ja', name: 'Japanese' }
-		],
 		invite: (group) => `${group} invites you`,
 		heading: 'Welcome home.',
 		lead: 'Sign in to see your neighbours. No password, no phone number.',

@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { demoData } from '#lib/demo/data.js';
-	import { demoText } from '#lib/i18n/demo.js';
+	import { demoText, languages } from '#lib/i18n/demo.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<label class="lang">
 			<span>{t.login.language}</span>
 			<select value={lang}>
-				{#each t.login.languages as language (language.code)}
+				{#each languages as language (language.code)}
 					<option value={language.code}>{language.name}</option>
 				{/each}
 			</select>
