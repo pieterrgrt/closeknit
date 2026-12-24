@@ -11,6 +11,7 @@ import {
 } from '@closeknit/db';
 import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
 import { dayParts, formatPeriod } from '#lib/i18n/events.js';
+import { formatMoment } from '#lib/i18n/groups.js';
 import { parseLocalInput } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
@@ -29,7 +30,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const dated = (event: CalendarEvent) => ({
 		...event,
 		when: formatPeriod(event.startsAt, event.endsAt, locals.lang),
-		leaf: dayParts(event.startsAt, locals.lang)
+		leaf: dayParts(event.startsAt, locals.lang),
+		edited: event.editedAt ? formatMoment(event.editedAt, locals.lang) : null
 	});
 	return {
 		floors,

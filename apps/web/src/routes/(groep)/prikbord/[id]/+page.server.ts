@@ -8,9 +8,10 @@ import {
 	deletePost,
 	getPost,
 	hasSqlState,
-	setPinned
+	setPinned,
+	updatePost
 } from '@closeknit/db';
-import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
+import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
@@ -32,7 +33,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		when: formatMoment(row.createdAt, locals.lang),
 		removable: row.mine || isAdmin
 	});
-	return { post: shown(found.post), comments: found.comments.map(shown) };
+	return {
+		post: {
+			...shown(found.post),
+			edited: found.post.editedAt ? formatMoment(found.post.editedAt, locals.lang) : null
+		},
+		comments: found.comments.map(shown)
+	};
 };
 
 // Who may pin and delete is checked in the database: the policies on `posts` and `comments`.
@@ -74,6 +81,26 @@ export const actions: Actions = {
 	report: async (event) => {
 		const id = postId(event.params);
 		return takeReport(event, (commentId) => ({ postId: id, commentId }));
+	},
+	edit: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = postId(params);
+		const data = await request.formData();
+		const typed = {
+			title: String(data.get('title') ?? ''),
+			body: String(data.get('body') ?? '')
+		};
+		const title = cleanLine(typed.title, LIMITS.postTitle);
+		if (title === null) return fail(400, { editError: 'title' as const, editTyped: typed });
+		const body = cleanText(typed.body, LIMITS.postBody);
+		if (body === null) return fail(400, { editError: 'body' as const, editTyped: typed });
+		if (!writesPerUser.take(scope.userId)) {
+			return fail(429, { editError: 'tooFast' as const, editTyped: typed });
+		}
+		if (!(await updatePost(getDb(), scope, id, { title, body }))) {
+			return fail(400, { editError: 'notAllowed' as const, editTyped: typed });
+		}
+		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
 	remove: async ({ params, locals, url }) => {
 		const { scope } = requireGroup(locals);
