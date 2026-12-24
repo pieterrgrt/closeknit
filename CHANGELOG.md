@@ -14,7 +14,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+<<<<<<< HEAD
 - Calendar activities can be put in the calendar of a phone with the button "Add to my calendar" on the activity: an `.ics` file with title, place and description, times in UTC (an hour when there is no end), marked as cancelled when the activity is called off. Only for members who may read the activity, also on a floor. No subscription link.
+=======
+- Start page of a group: below the member count it shows what is going on: the next three activities, the three newest notice-board messages with pinned ones first, and open polls, each with a link to its page. A message for a floor stays off the start page for people not on that floor.
+>>>>>>> d13e1ca (E2e-test en changelog voor de startpagina van de groep)
 - Reporting without an account (DSA art. 16): a form at `/melden`, in Dutch and English, linked from the footer. It asks for a name and e-mail address, except for sexual abuse of children, sends a confirmation and later the decision with the reasons. Whoever runs the server decides at `/beheer/meldingen`, also on reports that a group left open for seven days, and hears of both by e-mail. The writer of something that was deleted sees the reasons under Reports. Operators are added by hand, see `docs/deploy.md`. Tables `notices` and `operators`; columns `escalated_at` and `by_operator` on `reports`.
 - Reporting (DSA art. 16 and 17, second step): members report chat messages too, only in a chat they can read. Owners and admins then see that one message, also from the chat of a floor they are not on, until they decide. They get an e-mail about a new report, without what was reported or by whom. Column `message_id` on `reports`, functions `app.report_message()`, `app.reported_messages()` and `app.claim_report_mail()`.
 - Urgent messages (M3): a message on the notice board can be marked urgent when it is written. Whoever it is for, the group or one floor, gets an e-mail at once, each their own, with the name of the writer, the title and a link, not the text. Once per message, at most three per person and ten per group a day. The app role gets the addresses only through `app.claim_urgent_mail()`. Column `urgent` on `posts`.
