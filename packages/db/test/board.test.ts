@@ -24,6 +24,7 @@ import {
 	schema,
 	setMyFloor,
 	setPinned,
+	updatePost,
 	withContext,
 	type Database,
 	type GroupScope
@@ -171,6 +172,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		expect(await deletePost(app.db, scope, post)).toBe(true);
 		const left = await owner.db.select().from(comments).where(eq(comments.postId, post));
 		expect(left).toHaveLength(0);
+	});
+
+	it('lets only the author edit a message, keeps its floor, and marks it edited', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const [ground] = await listSubgroups(app.db, scope);
+		const id = await createPost(app.db, noor, note('Tikfout', ground!.id));
+		await createComment(app.db, sam, id, 'Blijft staan');
+		const change = { title: 'Tikfout hersteld', body: 'Nieuwe tekst' };
+
+		expect((await getPost(app.db, noor, id))!.post.editedAt).toBeNull();
+		expect(await updatePost(app.db, sam, id, change)).toBe(false);
+		expect(await updatePost(app.db, scope, id, change)).toBe(false);
+		expect(await updatePost(app.db, await newGroup(), id, change)).toBe(false);
+		expect(await updatePost(app.db, noor, id, change)).toBe(true);
+		const seen = (await getPost(app.db, sam, id))!;
+		expect(seen.post).toMatchObject({
+			title: 'Tikfout hersteld',
+			body: 'Nieuwe tekst',
+			subgroup: 'Begane grond',
+			author: { name: 'Noor', unit: '12b' }
+		});
+		expect(seen.post.editedAt).toBeInstanceOf(Date);
+		expect(seen.comments.map((c) => c.body)).toEqual(['Blijft staan']);
+
+		// Saving the same text again does not move the moment of the last change.
+		const when = seen.post.editedAt!.getTime();
+		expect(await updatePost(app.db, noor, id, change)).toBe(true);
+		expect((await getPost(app.db, noor, id))!.post.editedAt!.getTime()).toBe(when);
+
+		await expect(
+			updatePost(app.db, noor, id, { title: 'x'.repeat(121), body: '' })
+		).rejects.toThrow();
 	});
 
 	it('is closed to people outside the group and people who wait', async () => {

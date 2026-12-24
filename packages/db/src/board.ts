@@ -10,7 +10,7 @@
 
 import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
-import { withContext } from './context.ts';
+import { callInContext as call, withContext } from './context.ts';
 import type { GroupScope } from './groups.ts';
 import { comments, posts, subgroups } from './schema.ts';
 
@@ -33,6 +33,8 @@ export interface Post {
 	/** The floor it is for, or null for the whole group. */
 	subgroup: string | null;
 	createdAt: Date;
+	/** When the author last changed the title or text; null until then. */
+	editedAt: Date | null;
 	commentCount: number;
 }
 
@@ -93,7 +95,8 @@ async function selectPosts(tx: Tx, where: SQL | undefined, limit: number): Promi
 			pinned: posts.pinned,
 			urgent: posts.urgent,
 			subgroup: subgroups.name,
-			createdAt: posts.createdAt
+			createdAt: posts.createdAt,
+			editedAt: posts.editedAt
 		})
 		.from(posts)
 		.leftJoin(subgroups, eq(subgroups.id, posts.subgroupId))
@@ -188,6 +191,16 @@ export async function createPost(db: Db, scope: GroupScope, post: NewPost): Prom
 			.returning({ id: posts.id });
 		return rows[0]!.id;
 	});
+}
+
+/** Changes the title and text of one's own message, for good; false if there is none, or no right to. */
+export function updatePost(
+	db: Db,
+	scope: GroupScope,
+	postId: string,
+	post: { title: string; body: string }
+): Promise<boolean> {
+	return call(db, scope, sql`app.update_post(${postId}::uuid, ${post.title}, ${post.body})`);
 }
 
 /**
