@@ -28,7 +28,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
 	const before = parseId(url.searchParams.get('before'));
 	const board = await listPosts(getDb(), scope, { subgroupId: floor, before });
-	const dated = (post: Post) => ({ ...post, when: formatMoment(post.createdAt, locals.lang) });
+	const dated = (post: Post) => ({
+		...post,
+		when: formatMoment(post.createdAt, locals.lang),
+		edited: post.editedAt ? formatMoment(post.editedAt, locals.lang) : null
+	});
 	return {
 		floors,
 		floor,

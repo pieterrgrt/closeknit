@@ -13,8 +13,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		author,
 		when,
 		at,
-		floor = null
-	}: { lang: Lang; author: Author; when: string; at: Date; floor?: string | null } = $props();
+		floor = null,
+		edited = null
+	}: {
+		lang: Lang;
+		author: Author;
+		when: string;
+		at: Date;
+		floor?: string | null;
+		edited?: string | null;
+	} = $props();
 	const t = $derived(boardText[lang]);
 </script>
 
@@ -23,6 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if author.unit}· {t.unitShort(author.unit)}{/if}
 	· <time datetime={at.toISOString()}>{when}</time>
 	{#if floor}· {t.forFloor(floor)}{/if}
+	{#if edited}· {t.edited(edited)}{/if}
 </p>
 
 <style>
