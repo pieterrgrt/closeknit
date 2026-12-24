@@ -28,6 +28,7 @@ const nl = {
 	newest: 'Terug naar wat komt',
 	back: 'Terug naar de agenda',
 	canceled: 'Gaat niet door',
+	addToCalendar: 'Zet in mijn agenda',
 	by: 'Geplaatst door',
 	counts: (going: number, maybe: number) =>
 		[
@@ -83,6 +84,7 @@ const en: typeof nl = {
 	newest: 'Back to what is coming',
 	back: 'Back to the calendar',
 	canceled: 'Cancelled',
+	addToCalendar: 'Add to my calendar',
 	by: 'Posted by',
 	counts: (going, maybe) =>
 		[
