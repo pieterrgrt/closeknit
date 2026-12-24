@@ -31,11 +31,10 @@ async function sessionUser(token: string | undefined): Promise<string | null> {
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.userId = await sessionUser(event.cookies.get(SESSION_COOKIE));
 
-	// Until i18n lands in M1, the demo is Dutch, signing in Dutch or English, and the rest English.
-	const path = event.url.pathname;
-	event.locals.lang = path.startsWith('/demo')
-		? 'nl'
-		: pickLang(event.url.searchParams.get('lang'), event.request.headers.get('accept-language'));
+	event.locals.lang = pickLang(
+		event.url.searchParams.get('lang'),
+		event.request.headers.get('accept-language')
+	);
 	await enterGroup(event);
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%lang%', event.locals.lang)

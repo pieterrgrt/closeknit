@@ -4,27 +4,37 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { group } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
+	const query = $derived(`?lang=${lang}`);
 </script>
 
 <svelte:head>
-	<title>Chat · {group.name}</title>
+	<title>{t.chat.title(content.group.name)}</title>
 </svelte:head>
 
 <div class="page">
 	<header class="head">
-		<h1>Chat</h1>
-		<p class="meta">Een kanaal voor het hele gebouw en een per verdieping of werkgroep.</p>
+		<h1>{t.chat.heading}</h1>
+		<p class="meta">{t.chat.lead}</p>
 	</header>
 
 	<ul class="list">
 		{#each demo.channels as channel (channel.id)}
 			{@const last = channel.messages.at(-1)}
 			<li>
-				<a href={resolve('/demo/(app)/chat/[kanaal]', { kanaal: channel.id })}>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={resolve('/demo/(app)/chat/[kanaal]', { kanaal: channel.id }) + query}>
 					<span class="name"># {channel.name}</span>
-					<span class="meta">{channel.members} buren · {channel.note}</span>
+					<span class="meta">{t.chat.members(channel.members)} · {channel.note}</span>
 					{#if last}
 						<span class="last">{last.author}: {last.body}</span>
 					{/if}

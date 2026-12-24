@@ -4,17 +4,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
-	import { group, type Item, type ItemKind } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData, type Item, type ItemKind } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
 
 	let filter = $state<ItemKind | 'alles'>('alles');
 	const visible = $derived(demo.items.filter((i) => filter === 'alles' || i.kind === filter));
 
-	const filters: { id: ItemKind | 'alles'; label: string }[] = [
-		{ id: 'alles', label: 'Alles' },
-		{ id: 'lenen', label: 'Te leen' },
-		{ id: 'weggeven', label: 'Weggeven' }
-	];
+	const filters = $derived<{ id: ItemKind | 'alles'; label: string }[]>([
+		{ id: 'alles', label: t.all },
+		{ id: 'lenen', label: t.itemTags.lenen },
+		{ id: 'weggeven', label: t.itemTags.weggeven }
+	]);
 
 	function toggle(item: Item) {
 		const stored = demo.items.find((i) => i.id === item.id);
@@ -23,16 +31,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <svelte:head>
-	<title>Uitleenhoek · {group.name}</title>
+	<title>{t.lending.title(content.group.name)}</title>
 </svelte:head>
 
 <div class="page">
 	<header class="head">
-		<h1>Uitleenhoek</h1>
-		<p class="meta">
-			Lenen en weggeven binnen het gebouw. Zo hoeft niet iedereen een boormachine te hebben.
-		</p>
-		<div class="filters" role="group" aria-label="Laat zien">
+		<h1>{t.lending.heading}</h1>
+		<p class="meta">{t.lending.lead}</p>
+		<div class="filters" role="group" aria-label={t.filter}>
 			{#each filters as f (f.id)}
 				<button
 					type="button"
@@ -55,12 +61,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					{#if item.requested}
 						<p class="sent">
 							<Icon name="check" size={16} />
-							{item.owner} krijgt je vraag en laat het je weten.
+							{t.lending.sent(item.owner)}
 						</p>
 					{/if}
 				</div>
 				<div class="side">
-					<span class="tag">{item.kind === 'lenen' ? 'Te leen' : 'Weggeven'}</span>
+					<span class="tag">{t.itemTags[item.kind]}</span>
 					<button
 						type="button"
 						class="btn btn-small"
@@ -68,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						aria-pressed={item.requested}
 						onclick={() => toggle(item)}
 					>
-						{item.requested ? 'Vraag intrekken' : item.kind === 'lenen' ? 'Lenen' : 'Ik wil het'}
+						{item.requested ? t.lending.withdraw : t.itemAsk[item.kind]}
 					</button>
 				</div>
 			</li>

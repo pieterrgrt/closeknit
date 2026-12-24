@@ -4,24 +4,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
 	import EventRow from '#lib/components/EventRow.svelte';
-	import { group } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
 </script>
 
 <svelte:head>
-	<title>Agenda · {group.name}</title>
+	<title>{t.agenda.title(content.group.name)}</title>
 </svelte:head>
 
 <div class="page">
 	<header class="head">
-		<h1>Agenda</h1>
-		<p class="meta">
-			Wat er in en rond het gebouw gebeurt. Meld je aan, dan weet iedereen wie er komt.
-		</p>
+		<h1>{t.agenda.heading}</h1>
+		<p class="meta">{t.agenda.lead}</p>
 	</header>
 
 	{#each demo.events as event (event.id)}
-		<EventRow {event} detailed />
+		<EventRow {lang} {event} detailed />
 	{/each}
 </div>
 

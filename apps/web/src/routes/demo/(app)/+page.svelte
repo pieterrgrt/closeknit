@@ -7,15 +7,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import EventRow from '#lib/components/EventRow.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PollCard from '#lib/components/PollCard.svelte';
-	import { announcement, group } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const lang = $derived(data.lang);
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
+	const query = $derived(`?lang=${lang}`);
 
 	const latestPosts = $derived(demo.posts.filter((p) => !p.pinned).slice(0, 2));
 	const available = $derived(demo.items.filter((i) => !i.requested).slice(0, 2));
 </script>
 
 <svelte:head>
-	<title>Wat speelt er · {group.name}</title>
+	<title>{t.overview.title(content.group.name)}</title>
 </svelte:head>
 
 <!-- The house: two floors of windows, a few of them lit in a flat colour. -->
@@ -32,40 +41,43 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <div class="page">
 	<header class="masthead">
-		<p class="eyebrow">{group.dateLine}</p>
-		<h1>{group.name}</h1>
-		<p class="meta">{group.place} · {group.members} buren</p>
+		<p class="eyebrow">{content.group.dateLine}</p>
+		<h1>{content.group.name}</h1>
+		<p class="meta">{content.group.place} · {t.neighbours(content.group.members)}</p>
 	</header>
 
 	<div class="columns">
 		<div class="column">
 			<section class="notice" aria-labelledby="notice-title">
-				<p class="from">{announcement.from}</p>
-				<h2 id="notice-title">{announcement.title}</h2>
-				<p>{announcement.body}</p>
+				<p class="from">{content.announcement.from}</p>
+				<h2 id="notice-title">{content.announcement.title}</h2>
+				<p>{content.announcement.body}</p>
 			</section>
 
 			<section aria-labelledby="week-title">
 				<div class="section-head">
-					<h2 id="week-title">Deze week</h2>
-					<a href={resolve('/demo/(app)/agenda')}>Agenda</a>
+					<h2 id="week-title">{t.overview.thisWeek}</h2>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a href={resolve('/demo/(app)/agenda') + query}>{t.overview.agenda}</a>
 				</div>
 				{#each demo.events.slice(0, 2) as event (event.id)}
-					<EventRow {event} />
+					<EventRow {lang} {event} />
 				{/each}
 			</section>
 
 			<section aria-labelledby="board-title">
 				<div class="section-head">
-					<h2 id="board-title">Op het prikbord</h2>
-					<a href={resolve('/demo/(app)/prikbord')}>Alles</a>
+					<h2 id="board-title">{t.overview.board}</h2>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a href={resolve('/demo/(app)/prikbord') + query}>{t.all}</a>
 				</div>
 				{#each latestPosts as post (post.id)}
-					<a class="summary" href={resolve('/demo/(app)/prikbord')}>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a class="summary" href={resolve('/demo/(app)/prikbord') + query}>
 						<span class="summary-title">{post.title}</span>
 						<span class="meta">
 							{post.author} · {post.unit} · {post.when}{post.comments.length
-								? ` · ${post.comments.length} ${post.comments.length === 1 ? 'reactie' : 'reacties'}`
+								? ` · ${t.replies(post.comments.length)}`
 								: ''}
 						</span>
 					</a>
@@ -76,27 +88,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<div class="column">
 			<section aria-labelledby="lend-title">
 				<div class="section-head">
-					<h2 id="lend-title">Uitleenhoek</h2>
-					<a href={resolve('/demo/(app)/uitleen')}>Alles</a>
+					<h2 id="lend-title">{t.overview.lending}</h2>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a href={resolve('/demo/(app)/uitleen') + query}>{t.all}</a>
 				</div>
 				{#each available as item (item.id)}
-					<a class="item" href={resolve('/demo/(app)/uitleen')}>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a class="item" href={resolve('/demo/(app)/uitleen') + query}>
 						<span class="item-icon"><Icon name="box" size={24} /></span>
 						<span class="item-text">
 							<span class="summary-title">{item.title}</span>
 							<span class="meta">
-								{item.kind === 'lenen' ? 'Te leen' : 'Weggeven'} bij {item.owner} · {item.unit}
+								{t.itemMeta(t.itemTags[item.kind], item.owner, item.unit)}
 							</span>
 						</span>
 					</a>
 				{/each}
 			</section>
 
-			<PollCard />
+			<PollCard {lang} />
 		</div>
 	</div>
 
-	<p class="end">Dat was het voor deze week.<br />De samenvatting komt zondag per e-mail.</p>
+	<p class="end">{t.overview.end1}<br />{t.overview.end2}</p>
 </div>
 
 <style>

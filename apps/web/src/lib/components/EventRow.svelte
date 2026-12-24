@@ -5,27 +5,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script lang="ts">
 	import type { EventItem } from '#lib/demo/data.js';
 	import { joinNames } from '#lib/demo/format.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { Lang } from '#lib/i18n/login.js';
 
 	interface Props {
+		lang: Lang;
 		event: EventItem;
 		detailed?: boolean;
 	}
 
-	let { event, detailed = false }: Props = $props();
+	let { lang, event, detailed = false }: Props = $props();
+	const t = $derived(demoText[lang]);
 
 	// Change the shared demo state, not the prop.
 	function toggle() {
-		const stored = demo.events.find((e) => e.id === event.id);
+		const stored = demoFor(lang).events.find((e) => e.id === event.id);
 		if (stored) stored.attending = !stored.attending;
 	}
 
 	const who = $derived(
 		event.attending
-			? `Jij${event.attendees.length ? ` en ${joinNames(event.attendees)}` : ''} komen`
+			? t.event.whoAttending(event.attendees)
 			: event.attendees.length
-				? `${joinNames(event.attendees)} ${event.attendees.length === 1 ? 'komt' : 'komen'}`
-				: 'Nog niemand aangemeld'
+				? t.event.whoOthers(joinNames(event.attendees, lang), event.attendees.length === 1)
+				: t.event.whoNone
 	);
 </script>
 
@@ -51,7 +55,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			aria-pressed={event.attending}
 			onclick={() => toggle()}
 		>
-			{event.attending ? 'Afmelden' : 'Ik kom'}
+			{event.attending ? t.event.withdraw : t.event.attend}
 		</button>
 	</div>
 </article>

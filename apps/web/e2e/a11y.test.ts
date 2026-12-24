@@ -39,16 +39,19 @@ async function check(page: Page, addresses: string[]): Promise<void> {
 }
 
 test('the pages anyone can open', async ({ page }) => {
-	await check(page, [
-		'/?lang=nl',
-		'/?lang=en',
+	const demoPages = [
 		'/demo',
 		'/demo/prikbord',
 		'/demo/chat',
 		'/demo/chat/3e',
 		'/demo/agenda',
 		'/demo/uitleen',
-		'/demo/inloggen',
+		'/demo/inloggen'
+	].flatMap((path) => [`${path}?lang=nl`, `${path}?lang=en`]);
+	await check(page, [
+		'/?lang=nl',
+		'/?lang=en',
+		...demoPages,
 		'/inloggen?lang=nl',
 		'/impressum?lang=nl',
 		'/contact?lang=nl',

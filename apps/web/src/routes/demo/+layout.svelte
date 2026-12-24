@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { accents, type Accent } from '#lib/demo/data.js';
+	import { accentIds, type Accent } from '#lib/demo/data.js';
 	import { prefs, type Theme } from '#lib/demo/store.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				accent?: Accent;
 				theme?: Theme;
 			};
-			if (accents.some((a) => a.id === saved.accent)) prefs.accent = saved.accent!;
+			if (accentIds.some((a) => a === saved.accent)) prefs.accent = saved.accent!;
 			if (saved.theme === 'light' || saved.theme === 'dark' || saved.theme === 'system') {
 				prefs.theme = saved.theme;
 			}

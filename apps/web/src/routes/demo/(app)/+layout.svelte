@@ -8,18 +8,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import DemoBar from '#lib/components/DemoBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
-	import { group } from '#lib/demo/data.js';
-	import { demo } from '#lib/demo/store.svelte.js';
+	import { demoData } from '#lib/demo/data.js';
+	import { demoFor } from '#lib/demo/store.svelte.js';
+	import { demoText } from '#lib/i18n/demo.js';
+	import type { Lang } from '#lib/i18n/login.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+	const lang = $derived((page.data.lang as Lang | undefined) ?? 'en');
+	const t = $derived(demoText[lang]);
+	const content = $derived(demoData[lang]);
+	const demo = $derived(demoFor(lang));
+	const query = $derived(`?lang=${lang}`);
 
 	const nav = [
-		{ route: '/demo/(app)', label: 'Overzicht', icon: 'home' },
-		{ route: '/demo/(app)/prikbord', label: 'Prikbord', icon: 'board' },
-		{ route: '/demo/(app)/chat', label: 'Chat', icon: 'chat' },
-		{ route: '/demo/(app)/agenda', label: 'Agenda', icon: 'calendar' },
-		{ route: '/demo/(app)/uitleen', label: 'Uitleenhoek', icon: 'box' }
+		{ route: '/demo/(app)', label: 'overview', icon: 'home' },
+		{ route: '/demo/(app)/prikbord', label: 'board', icon: 'board' },
+		{ route: '/demo/(app)/chat', label: 'chat', icon: 'chat' },
+		{ route: '/demo/(app)/agenda', label: 'agenda', icon: 'calendar' },
+		{ route: '/demo/(app)/uitleen', label: 'items', icon: 'box' }
 	] as const;
 
 	// By route: while rendering on the server, resolve() gives relative addresses.
@@ -30,45 +37,54 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	}
 </script>
 
-<DemoBar />
+<DemoBar {lang} />
 
-<a class="skip" href="#inhoud">Naar de inhoud</a>
+<a class="skip" href="#inhoud">{t.frame.skip}</a>
 
 <div class="shell">
 	<aside class="side">
-		<a class="brand" href={resolve('/demo/(app)')}>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="brand" href={resolve('/demo/(app)') + query}>
 			<Logo size={30} />
-			<span>{group.name}</span>
+			<span>{content.group.name}</span>
 		</a>
-		<nav aria-label="Menu">
+		<nav aria-label={t.frame.menu}>
 			<ul>
 				{#each nav as item (item.route)}
 					<li>
-						<a href={resolve(item.route)} aria-current={current(item.route)} class="side-link">
+						<!-- eslint-disable svelte/no-navigation-without-resolve -->
+						<a
+							href={resolve(item.route) + query}
+							aria-current={current(item.route)}
+							class="side-link"
+						>
 							<Icon name={item.icon} size={20} />
-							{item.label}
+							{t.frame.nav[item.label]}
 						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</li>
 				{/each}
 			</ul>
 		</nav>
 		<div class="channels">
-			<p class="eyebrow">Chat</p>
+			<p class="eyebrow">{t.frame.chat}</p>
 			<ul>
 				{#each demo.channels as channel (channel.id)}
 					<li>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -->
 						<a
 							class="side-link small"
-							href={resolve('/demo/(app)/chat/[kanaal]', { kanaal: channel.id })}
+							href={resolve('/demo/(app)/chat/[kanaal]', { kanaal: channel.id }) + query}
 							aria-current={page.params.kanaal === channel.id ? 'page' : undefined}
 						>
 							# {channel.name}
 						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</li>
 				{/each}
 			</ul>
 		</div>
-		<p class="foot">Closeknit · open source · gehost in Europa</p>
+		<p class="foot">{t.frame.foot}</p>
 	</aside>
 
 	<main id="inhoud">
@@ -76,11 +92,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	</main>
 </div>
 
-<nav class="tabs" aria-label="Hoofdmenu">
+<nav class="tabs" aria-label={t.frame.mainMenu}>
 	{#each nav as item (item.route)}
-		<a href={resolve(item.route)} aria-current={current(item.route)}>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a href={resolve(item.route) + query} aria-current={current(item.route)}>
 			<Icon name={item.icon} />
-			<span>{item.label === 'Uitleenhoek' ? 'Uitlenen' : item.label}</span>
+			<span>{item.label === 'items' ? t.frame.lendingTab : t.frame.nav[item.label]}</span>
 		</a>
 	{/each}
 </nav>
