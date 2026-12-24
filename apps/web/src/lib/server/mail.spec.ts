@@ -14,7 +14,7 @@ describe('sendToEach', () => {
 	it('sends one e-mail per address, goes on after a failure, and logs no address', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const sent: string[] = [];
-		await sendToEach(
+		const failed = await sendToEach(
 			['a@example.eu', 'b@example.eu', 'c@example.eu'],
 			'test',
 			{ subject: 'S', text: 'T' },
@@ -23,6 +23,7 @@ describe('sendToEach', () => {
 				sent.push(to);
 			}
 		);
+		expect(failed).toBe(1);
 		expect(sent).toEqual(['a@example.eu', 'c@example.eu']);
 		expect(log).toHaveBeenLastCalledWith('[mail] test: 1 of 3 not sent');
 		expect(JSON.stringify(log.mock.calls)).not.toContain('@');

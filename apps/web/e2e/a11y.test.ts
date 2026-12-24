@@ -55,6 +55,7 @@ test('the pages anyone can open', async ({ page }) => {
 		'/inloggen?lang=nl',
 		'/impressum?lang=nl',
 		'/contact?lang=nl',
+		'/melden?lang=nl',
 		'/privacy?lang=nl',
 		'/bestaat-niet?lang=nl'
 	]);

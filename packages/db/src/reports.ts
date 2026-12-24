@@ -13,6 +13,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { withContext } from './context.ts';
 import type { GroupScope } from './groups.ts';
+import type { NoticeKind, NoticeReason } from './notices.ts';
 import { comments, posts, reports } from './schema.ts';
 
 export const REPORT_REASONS = ['illegal', 'harassment', 'privacy', 'spam', 'other'] as const;
@@ -56,13 +57,15 @@ export interface MyReport {
 	postTitle: string | null;
 }
 
-/** Something of the signed-in member that was removed after a report. */
+/** Something of the signed-in member that was removed after a report or a notice. */
 export interface Removal {
-	kind: ReportKind;
+	kind: ReportKind | NoticeKind;
 	subjectCreatedAt: Date;
-	reason: ReportReason;
+	reason: ReportReason | NoticeReason;
 	decisionReason: string;
 	decidedAt: Date;
+	/** Decided by Closeknit, not by the group. */
+	byOperator: boolean;
 }
 
 /**
@@ -204,16 +207,18 @@ export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal
 		const rows = await tx.execute<{
 			subject_kind: Removal['kind'];
 			subject_created_at: string | Date;
-			reason: ReportReason;
+			reason: Removal['reason'];
 			decision_reason: string;
 			decided_at: string | Date;
+			by_operator: boolean;
 		}>(sql`select * from app.my_removals()`);
 		return rows.map((r) => ({
 			kind: r.subject_kind,
 			subjectCreatedAt: new Date(r.subject_created_at),
 			reason: r.reason,
 			decisionReason: r.decision_reason,
-			decidedAt: new Date(r.decided_at)
+			decidedAt: new Date(r.decided_at),
+			byOperator: r.by_operator
 		}));
 	});
 }

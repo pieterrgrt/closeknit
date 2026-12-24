@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 
 /**
- * Deletes expired sessions, and reports six months after they were decided. The
+ * Deletes expired sessions, and reports and notices six months after they were decided. The
  * periods are in `app.purge_expired()` and in the privacy statement.
  */
 export async function purgeExpired(db: Db): Promise<{ sessions: number; reports: number }> {

@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RateLimiter } from './rate-limit.ts';
 
 vi.mock('#lib/server/db.js', () => ({ getDb: () => ({}) }));
-const { cleanUp } = await import('./retention.ts');
+vi.mock('#lib/server/mail.js', () => ({ mailOperator: vi.fn() }));
+vi.mock('$app/env/private', () => ({ ORIGIN: 'https://closeknit.eu' }));
+const { cleanUp, passOnOverdue } = await import('./retention.ts');
 
 describe('cleanUp', () => {
 	afterEach(() => vi.restoreAllMocks());
@@ -18,6 +20,21 @@ describe('cleanUp', () => {
 		now = 1000;
 		await cleanUp(() => Promise.reject(new Error('no database')));
 		expect(limiter.size).toBe(0);
+		expect(log).toHaveBeenCalledOnce();
+	});
+});
+
+describe('passOnOverdue', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it('tells only when there is something, and survives a database that fails', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const tell = vi.fn(() => Promise.resolve(0));
+		await passOnOverdue(() => Promise.resolve(0), tell);
+		expect(tell).not.toHaveBeenCalled();
+		await passOnOverdue(() => Promise.resolve(2), tell);
+		expect(tell).toHaveBeenCalledExactlyOnceWith(2);
+		await passOnOverdue(() => Promise.reject(new Error('no database')), tell);
 		expect(log).toHaveBeenCalledOnce();
 	});
 });

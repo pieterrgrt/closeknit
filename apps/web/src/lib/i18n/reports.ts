@@ -11,7 +11,7 @@ const nl = {
 	reportPost: 'Bericht melden',
 	reportComment: (name: string) => `Reactie van ${name} melden`,
 	reportLead:
-		'Een eigenaar of beheerder van de groep kijkt ernaar. Wie meldt, zien zij niet; de schrijver ook niet.',
+		'Een eigenaar of beheerder van de groep kijkt ernaar. Wie meldt, zien zij niet; de schrijver ook niet. Besluiten zij na zeven dagen niets, dan kijkt Closeknit ernaar.',
 	reportFloorLead:
 		'De eigenaar en beheerders zien dan dit ene bericht, ook als ze niet op deze verdieping wonen. De rest van de chat zien ze niet.',
 	reportMessage: (name: string) => `Chatbericht van ${name} melden`,
@@ -33,9 +33,6 @@ const nl = {
 	openLead:
 		'Kijk of het weg moet. Je motivering zien de melder en, als het weg gaat, de schrijver. Wie meldde, zie je niet.',
 	noOpen: 'Er is niets te beoordelen.',
-	kindPost: 'Bericht',
-	kindComment: 'Reactie',
-	kindMessage: 'Chatbericht',
 	reportedAt: (when: string) => `gemeld ${when}`,
 	writtenAt: (when: string) => `geschreven ${when}`,
 	gone: 'Al verwijderd.',
@@ -58,7 +55,9 @@ const nl = {
 
 	removalsTitle: 'Van jou verwijderd',
 	removalsLead:
-		'Dit is na een melding weggehaald door een eigenaar of beheerder van de groep. Ben je het er niet mee eens, praat dan met hen.',
+		'Dit is na een melding weggehaald. Deed een eigenaar of beheerder van de groep dat en ben je het er niet mee eens, praat dan met hen.',
+	byOperator: (contact: string) =>
+		`Closeknit nam dit besluit, niet je groep. Niet mee eens? Mail naar ${contact}.`,
 	removalLine: (kind: string, written: string, decided: string) =>
 		`${kind} van ${written}, verwijderd ${decided}`,
 	groundLabel: 'Gemeld als',
@@ -79,7 +78,7 @@ const en: typeof nl = {
 	reportPost: 'Report message',
 	reportComment: (name) => `Report the reply by ${name}`,
 	reportLead:
-		'An owner or admin of the group will look at it. They do not see who reported it; nor does the writer.',
+		'An owner or admin of the group will look at it. They do not see who reported it; nor does the writer. If they have not decided after seven days, Closeknit looks at it.',
 	reportFloorLead:
 		'The owner and admins then see this one message, also when they do not live on this floor. They do not see the rest of the chat.',
 	reportMessage: (name) => `Report the chat message by ${name}`,
@@ -102,9 +101,6 @@ const en: typeof nl = {
 	openLead:
 		'Decide whether it should go. The reporter sees your reasons, and so does the writer if it goes. You do not see who reported it.',
 	noOpen: 'There is nothing to review.',
-	kindPost: 'Message',
-	kindComment: 'Reply',
-	kindMessage: 'Chat message',
 	reportedAt: (when) => `reported ${when}`,
 	writtenAt: (when) => `written ${when}`,
 	gone: 'Already deleted.',
@@ -127,7 +123,9 @@ const en: typeof nl = {
 
 	removalsTitle: 'Deleted of yours',
 	removalsLead:
-		'An owner or admin of the group took this down after a report. If you disagree, talk to them.',
+		'This was taken down after a report. If an owner or admin of the group did that and you disagree, talk to them.',
+	byOperator: (contact) =>
+		`Closeknit made this decision, not your group. If you disagree, e-mail ${contact}.`,
 	removalLine: (kind, written, decided) => `${kind} of ${written}, deleted ${decided}`,
 	groundLabel: 'Reported as',
 

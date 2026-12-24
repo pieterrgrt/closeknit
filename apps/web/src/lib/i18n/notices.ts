@@ -1,0 +1,207 @@
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** Texts for reporting without an account and for deciding on it, in Dutch and English. */
+
+import type { Decision, NoticeReason } from '@closeknit/db';
+import type { Lang } from './login.js';
+
+const nl = {
+	title: 'Melden',
+	lead: 'Staat er op Closeknit iets wat volgens jou strafbaar of onrechtmatig is, meld het dan hier. Een account is niet nodig. Een mens bekijkt je melding.',
+	member: 'Ben je lid van de groep, dan kan het ook met ‘Melden’ bij het bericht zelf.',
+	location: 'Waar staat het?',
+	locationHint: 'Liefst het volledige adres (de link). Anders de groep en waar in de groep.',
+	reason: 'Waarom?',
+	reasons: {
+		illegal: 'Het is strafbaar of onrechtmatig',
+		harassment: 'Het beledigt, bedreigt of pest iemand',
+		privacy: 'Het deelt gegevens of foto’s van iemand zonder toestemming',
+		child_abuse: 'Seksueel misbruik van kinderen',
+		other: 'Iets anders'
+	} satisfies Record<NoticeReason, string>,
+	explanation: 'Toelichting',
+	explanationHint: 'Zeg zo precies mogelijk wat er staat en waarom het niet mag.',
+	name: 'Naam',
+	email: 'E-mailadres',
+	who: 'Naam en e-mailadres zijn nodig, behalve bij seksueel misbruik van kinderen. Wie iets plaatste, krijgt niet te zien wie het meldde.',
+	goodFaith: 'Ik ben er te goeder trouw van overtuigd dat deze melding juist en volledig is.',
+	send: 'Melding versturen',
+	sent: (number: string) => `Je melding is binnen, nummer ${number}.`,
+	sentMail: 'Je krijgt een bevestiging per e-mail, en later het besluit met de reden.',
+	sentNoMail: 'Je gaf geen e-mailadres op. Daarom krijg je geen bericht over het besluit.',
+	use: 'We gebruiken je gegevens alleen om je melding te behandelen.',
+	errors: {
+		location: 'Zeg waar het staat, in hooguit 500 tekens.',
+		reason: 'Kies waarom je het meldt.',
+		explanation: 'Schrijf een toelichting van hooguit 5000 tekens.',
+		name: 'Vul je naam in.',
+		email: 'Vul een geldig e-mailadres in.',
+		goodFaith: 'Bevestig dat je melding juist en volledig is.'
+	},
+	tooMany: (address: string) =>
+		`Je melding is niet verstuurd. Probeer het later opnieuw of mail naar ${address}.`,
+
+	// For who handles the notices.
+	adminTitle: 'Meldingen behandelen',
+	noticesTitle: 'Via het formulier',
+	noNotices: 'Er is niets te beoordelen.',
+	overdueTitle: 'Blijven liggen in een groep',
+	overdueLead:
+		'Zeven dagen of langer geleden gemeld, en de beheerders van de groep besloten niets.',
+	noOverdue: 'Er is niets blijven liggen.',
+	number: (number: string) => `Nummer ${number}`,
+	from: 'Melder',
+	anonymous: 'Niet opgegeven',
+	group: 'Groep',
+	place: 'Plek',
+	kinds: {
+		post: 'Bericht',
+		comment: 'Reactie',
+		message: 'Chatbericht',
+		event: 'Activiteit',
+		item: 'Spullen'
+	},
+	notFound:
+		'Niet gevonden via het opgegeven adres, of al weg. Verwijderen legt dan alleen het besluit vast. Staat het er nog, haal het dan met de hand weg.',
+	notMailed: (number: string, address: string) =>
+		`Het besluit over ${number} is opgeslagen, maar de e-mail aan ${address} is niet verstuurd. Mail het besluit en de reden zelf.`,
+	decisionHint:
+		'De melder krijgt deze tekst, en de schrijver ook als het weg gaat. Noem de melder niet.'
+};
+
+const en: typeof nl = {
+	title: 'Report',
+	lead: 'If something on Closeknit is a crime or otherwise unlawful in your view, report it here. You do not need an account. A person will look at your report.',
+	member: 'If you are a member of the group, you can also use ‘Report’ at the message itself.',
+	location: 'Where is it?',
+	locationHint:
+		'Preferably the full address (the link). Otherwise the group and where in the group.',
+	reason: 'Why?',
+	reasons: {
+		illegal: 'It is a crime or otherwise unlawful',
+		harassment: 'It insults, threatens or bullies someone',
+		privacy: 'It shares someone’s details or photos without consent',
+		child_abuse: 'Sexual abuse of children',
+		other: 'Something else'
+	},
+	explanation: 'Explanation',
+	explanationHint: 'Say as precisely as you can what it says and why it is not allowed.',
+	name: 'Name',
+	email: 'E-mail address',
+	who: 'Name and e-mail address are needed, except for sexual abuse of children. Whoever posted it does not get to see who reported it.',
+	goodFaith: 'I believe in good faith that this report is accurate and complete.',
+	send: 'Send report',
+	sent: (number) => `Your report has arrived, number ${number}.`,
+	sentMail: 'You will get a confirmation by e-mail, and later the decision with the reasons.',
+	sentNoMail: 'You gave no e-mail address, so you will not hear about the decision.',
+	use: 'We only use your details to handle your report.',
+	errors: {
+		location: 'Say where it is, in at most 500 characters.',
+		reason: 'Choose why you report it.',
+		explanation: 'Write an explanation of at most 5000 characters.',
+		name: 'Enter your name.',
+		email: 'Enter a valid e-mail address.',
+		goodFaith: 'Confirm that your report is accurate and complete.'
+	},
+	tooMany: (address) => `Your report was not sent. Try again later or e-mail ${address}.`,
+
+	adminTitle: 'Handle reports',
+	noticesTitle: 'Through the form',
+	noNotices: 'There is nothing to review.',
+	overdueTitle: 'Left open in a group',
+	overdueLead: 'Reported seven days ago or longer, and the admins of the group did not decide.',
+	noOverdue: 'Nothing was left open.',
+	number: (number) => `Number ${number}`,
+	from: 'Reported by',
+	anonymous: 'Not given',
+	group: 'Group',
+	place: 'Place',
+	kinds: {
+		post: 'Message',
+		comment: 'Reply',
+		message: 'Chat message',
+		event: 'Activity',
+		item: 'Things'
+	},
+	notFound:
+		'Not found through the address given, or already gone. Deleting then only records the decision. If it is still there, delete it by hand.',
+	notMailed: (number, address) =>
+		`The decision on ${number} was saved, but the e-mail to ${address} was not sent. E-mail the decision and the reasons yourself.`,
+	decisionHint:
+		'The reporter gets this text, and so does the writer if it goes. Do not name the reporter.'
+};
+
+export const noticeText: Record<Lang, typeof nl> = { nl, en };
+
+/** The short form of a notice's id that people see. */
+export const noticeNumber = (id: string) => id.slice(0, 8);
+
+/**
+ * Confirms a notice. Repeats nothing of what was typed, so that nobody can use the form
+ * to send someone else a text of their own.
+ */
+export function receiptMail(lang: Lang, number: string): { subject: string; text: string } {
+	return lang === 'nl'
+		? {
+				subject: `Je melding bij Closeknit (${number})`,
+				text: `Je melding is binnen, nummer ${number}. Een mens bekijkt haar. Je krijgt het besluit met de reden per e-mail.\n\nHeb je niets gemeld? Dan vulde iemand anders jouw adres in en kun je deze e-mail negeren.`
+			}
+		: {
+				subject: `Your report to Closeknit (${number})`,
+				text: `Your report has arrived, number ${number}. A person will look at it. You will get the decision and the reasons by e-mail.\n\nIf you did not report anything, someone else entered your address and you can ignore this e-mail.`
+			};
+}
+
+/** Tells the notifier what was decided, why, and what they can do about it. */
+export function decisionMail(
+	lang: Lang,
+	about: {
+		number: string;
+		decision: Decision;
+		/** Whether the decision deleted something; if not, that is up to a person. */
+		deleted: boolean;
+		reason: string;
+		contact: string;
+	}
+): { subject: string; text: string } {
+	const { number, decision, deleted, reason, contact } = about;
+	const removed = decision === 'removed';
+	return lang === 'nl'
+		? {
+				subject: `Besluit over je melding bij Closeknit (${number})`,
+				text: [
+					removed
+						? deleted
+							? `We gaven je melding ${number} gelijk: wat je meldde, is verwijderd.`
+							: `We gaven je melding ${number} gelijk. Staat het er nog, dan halen we het met de hand weg.`
+						: `Wat je meldde (nummer ${number}), blijft staan.`,
+					`De reden:\n${reason}`,
+					'Een mens nam dit besluit.',
+					`Ben je het er niet mee eens, mail dan naar ${contact}. Je kunt ook naar de rechter.`
+				].join('\n\n')
+			}
+		: {
+				subject: `Decision on your report to Closeknit (${number})`,
+				text: [
+					removed
+						? deleted
+							? `We agreed with your report ${number}: what you reported has been deleted.`
+							: `We agreed with your report ${number}. If it is still there, we will delete it by hand.`
+						: `What you reported (number ${number}) stays up.`,
+					`The reasons:\n${reason}`,
+					'A person made this decision.',
+					`If you disagree, e-mail ${contact}. You can also go to court.`
+				].join('\n\n')
+			};
+}
+
+/** Tells whoever runs the server that there is something to review; says nothing about what. */
+export function operatorMail(link: string, overdue = 0): { subject: string; text: string } {
+	return {
+		subject: overdue ? 'Closeknit: melding blijft liggen' : 'Closeknit: nieuwe melding',
+		text: overdue
+			? `Meldingen waarover een groep na zeven dagen niets besloot: ${overdue}.\n${link}`
+			: `Er is een melding binnengekomen via het formulier.\n${link}`
+	};
+}

@@ -22,6 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<a href={resolve(`/privacy?lang=${lang}`)}>Privacy</a>
 		<a href={resolve(`/impressum?lang=${lang}`)}>Impressum</a>
 		<a href={resolve(`/contact?lang=${lang}`)}>Contact</a>
+		<a href={resolve(`/melden?lang=${lang}`)}>{lang === 'nl' ? 'Melden' : 'Report'}</a>
 	</nav>
 </footer>
 
@@ -43,6 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 16px;
 		font-size: var(--text-s);
 	}

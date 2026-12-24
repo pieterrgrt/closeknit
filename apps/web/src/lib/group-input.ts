@@ -25,7 +25,9 @@ export const LIMITS = {
 	itemDescription: 1000,
 	itemMessage: 300,
 	contactName: 100,
-	contactMessage: 5000
+	contactMessage: 5000,
+	noticeLocation: 500,
+	noticeExplanation: 5000
 } as const;
 
 /** Addresses that are ours, or that people would take for ours. */
@@ -35,7 +37,7 @@ const RESERVED = new Set(
 		'hostmaster abuse security support help hulp info contact status blog docs demo test staging ' +
 		'dev cdn static assets media login inloggen account accounts auth closeknit groepen groups ' +
 		'groep group uitnodiging invite privacy voorwaarden terms billing betalen autoconfig ' +
-		'autodiscover mta-sts'
+		'autodiscover mta-sts melden'
 	).split(' ')
 );
 

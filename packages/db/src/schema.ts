@@ -509,6 +509,10 @@ export const reports = pgTable(
 		decidedAt: timestamp('decided_at', { withTimezone: true }),
 		/** When `app.claim_report_mail()` handed out the addresses: once per report. */
 		mailedAt: timestamp('mailed_at', { withTimezone: true }),
+		/** When Closeknit was told that the group had not decided within seven days. */
+		escalatedAt: timestamp('escalated_at', { withTimezone: true }),
+		/** Decided by Closeknit instead of the group. */
+		byOperator: boolean('by_operator').notNull().default(false),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [
@@ -838,5 +842,75 @@ export const itemRequests = pgTable(
 			for: 'select',
 			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null and (${t.requesterActorId} in ${ownActor} or ${t.itemId} in (select i.id from items i where i.owner_actor_id in ${ownActor}))`
 		})
+	]
+).enableRLS();
+
+/**
+ * Who runs this server and handles notices for it (DSA art. 16). The app role cannot
+ * read or change this table; `app.is_operator()` answers for the signed-in user only.
+ * Operators are added by hand, as the owner role: see `docs/deploy.md`.
+ */
+export const operators = pgTable('operators', {
+	userId: uuid('user_id')
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+}).enableRLS();
+
+/**
+ * Notices from the form on the site, which works without an account (DSA art. 16).
+ * The app role cannot read them: it hands them in through `app.submit_notice()`, and
+ * operators read and decide through `app.operator_notices()` and
+ * `app.operator_decide_notice()`. Name and address may only be missing for sexual
+ * abuse of children. If the address in the notice is that of a message, activity or
+ * thing, `subject_kind` and `subject_id` say which; no copy of its text is kept.
+ */
+export const notices = pgTable(
+	'notices',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		/** Where it is, as the notifier wrote it. */
+		location: text('location').notNull(),
+		reason: text('reason').notNull(),
+		explanation: text('explanation').notNull(),
+		notifierName: text('notifier_name'),
+		notifierEmail: text('notifier_email'),
+		/** The language of the form, for the e-mails about it. */
+		locale: text('locale').notNull(),
+		groupId: uuid('group_id').references(() => groups.id, { onDelete: 'set null' }),
+		subjectKind: text('subject_kind'),
+		subjectId: uuid('subject_id'),
+		subjectAuthorActorId: uuid('subject_author_actor_id').references(() => actors.id, {
+			onDelete: 'set null'
+		}),
+		subjectCreatedAt: timestamp('subject_created_at', { withTimezone: true }),
+		status: text('status').notNull().default('open'),
+		decisionReason: text('decision_reason'),
+		decidedAt: timestamp('decided_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('notices_status_idx').on(t.status, t.createdAt),
+		index('notices_group_idx').on(t.groupId),
+		index('notices_subject_author_idx').on(t.subjectAuthorActorId),
+		check('notices_location_length', sql`char_length(${t.location}) between 1 and 500`),
+		check(
+			'notices_reason',
+			sql`${t.reason} in ('illegal', 'harassment', 'privacy', 'child_abuse', 'other')`
+		),
+		check('notices_explanation_length', sql`char_length(${t.explanation}) between 1 and 5000`),
+		check(
+			'notices_notifier',
+			sql`${t.reason} = 'child_abuse' or (${t.notifierName} is not null and ${t.notifierEmail} is not null)`
+		),
+		check('notices_notifier_name_length', sql`char_length(${t.notifierName}) between 1 and 100`),
+		check('notices_notifier_email_length', sql`char_length(${t.notifierEmail}) between 3 and 254`),
+		check('notices_locale', sql`${t.locale} in ('nl', 'en')`),
+		check('notices_subject_kind', sql`${t.subjectKind} in ('post', 'event', 'item')`),
+		check('notices_status', sql`${t.status} in ('open', 'removed', 'kept')`),
+		check(
+			'notices_decision',
+			sql`(${t.status} = 'open' and ${t.decidedAt} is null and ${t.decisionReason} is null) or (${t.status} <> 'open' and ${t.decidedAt} is not null and char_length(${t.decisionReason}) between 1 and 2000)`
+		)
 	]
 ).enableRLS();
