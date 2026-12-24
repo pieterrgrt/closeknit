@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Updated packages with known vulnerabilities: Vite 8.3.7, SvelteKit 3.1.1, adapter-node 6.0.1 and, for development only, ESLint 10.15, typescript-eslint 8.73, cross-spawn, minimatch, postcss-selector-parser and esbuild; `golang.org/x/net` 0.55 in `deploy/dns-probe`.
 - The privacy statement gives a period for the logs of the app and the mail server: 14 days. That is a setting of the server closeknit.eu runs on, not of the app; `docs/deploy.md` says what to do on your own server.
 - Caddy logs less of each request: no query strings, no referring page and no invitation codes. After upgrading, recreate Caddy: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate caddy`.
+- The example at `/demo` is in Dutch and English: the interface and the sample content follow the language of the visitor, demo state is kept per language, and internal links (including the language switch in the demo bar) keep `?lang=`. The route now uses the same language rule as the rest of the site.
+- The share tags (`description`, `og:*`, `twitter:card`) moved from the home page to the root layout, so every page has them once. They never name a group, an address or a message, also not on an invitation link.
 
 ### Added
 
