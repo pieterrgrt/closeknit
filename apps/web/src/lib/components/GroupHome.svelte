@@ -29,6 +29,84 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	</p>
 	{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
 
+	<section class="part" aria-labelledby="events-heading">
+		<div class="section-head">
+			<h2 id="events-heading">{t.eventsHeading}</h2>
+			<a href={resolve(`/(groep)/agenda${data.query}`)}>{t.seeAll}</a>
+		</div>
+		{#if data.events.length}
+			<ul class="home-list">
+				{#each data.events as event (event.id)}
+					<li>
+						<!-- resolve() takes no query with a route that has a parameter. -->
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={resolve('/(groep)/agenda/[id]', { id: event.id }) + data.query}
+							>{event.title}</a
+						>
+						<p class="meta">
+							<time datetime={event.startsAt}>{event.when}</time>
+							{#if event.location}· {event.location}{/if}
+							{#if event.floor}· {t.forFloor(event.floor)}{/if}
+						</p>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="hint">{t.noEvents}</p>
+		{/if}
+	</section>
+
+	<section class="part" aria-labelledby="board-heading">
+		<div class="section-head">
+			<h2 id="board-heading">{t.boardHeading}</h2>
+			<a href={resolve(`/(groep)/prikbord${data.query}`)}>{t.seeAll}</a>
+		</div>
+		{#if data.posts.length}
+			<ul class="home-list">
+				{#each data.posts as post (post.id)}
+					<li>
+						<!-- resolve() takes no query with a route that has a parameter. -->
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={resolve('/(groep)/prikbord/[id]', { id: post.id }) + data.query}
+							>{post.title}</a
+						>
+						<p class="meta">
+							<time datetime={post.createdAt}>{post.when}</time>
+							{#if post.floor}· {t.forFloor(post.floor)}{/if}
+						</p>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="hint">{t.noPosts}</p>
+		{/if}
+	</section>
+
+	<section class="part" aria-labelledby="polls-heading">
+		<div class="section-head">
+			<h2 id="polls-heading">{t.pollsHeading}</h2>
+			<a href={resolve(`/(groep)/peilingen${data.query}`)}>{t.seeAll}</a>
+		</div>
+		{#if data.polls.length}
+			<ul class="home-list">
+				{#each data.polls as poll (poll.id)}
+					<li>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={resolve('/(groep)/peilingen') + data.query + `#poll-${poll.id}`}
+							>{poll.question}</a
+						>
+						<p class="meta">
+							<time datetime={poll.createdAt}>{poll.when}</time>
+							{#if poll.floor}· {t.forFloor(poll.floor)}{/if}
+						</p>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="hint">{t.noPolls}</p>
+		{/if}
+	</section>
+
 	{#if data.floors.length}
 		<form method="POST" action="{data.actionQuery}/floor">
 			<label for="floor">{t.yourFloor}</label>
@@ -83,3 +161,41 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</section>
 	{/if}
 </GroupScreen>
+
+<style>
+	.section-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+	}
+
+	.section-head a {
+		font-size: var(--text-s);
+	}
+
+	.home-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.home-list li {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 10px 0;
+		border-bottom: var(--hairline);
+		overflow-wrap: anywhere;
+	}
+
+	.home-list a {
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.home-list a:hover {
+		text-decoration: underline;
+	}
+</style>

@@ -6,11 +6,16 @@ import {
 	addFloor,
 	deleteSubgroup,
 	hasSqlState,
+	listEvents,
 	listMembers,
+	listPolls,
+	listPosts,
 	listSubgroups,
 	setMyFloor
 } from '@closeknit/db';
 import { LIMITS, cleanLine, parseId } from '#lib/group-input.js';
+import { formatPeriod } from '#lib/i18n/events.js';
+import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { groupFrame, langQuery, requireGroup } from '#lib/server/group.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -23,17 +28,54 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		return { home: true as const, lang: locals.lang, query: langQuery(url) };
 	}
 	const { scope } = requireGroup(locals);
-	const [members, floors] = await Promise.all([
-		listMembers(getDb(), scope),
-		listSubgroups(getDb(), scope)
+	const db = getDb();
+	const [members, floors, calendar, board, polls] = await Promise.all([
+		listMembers(db, scope),
+		listSubgroups(db, scope),
+		listEvents(db, scope),
+		listPosts(db, scope),
+		listPolls(db, scope)
 	]);
 	const active = members.filter((m) => m.status === 'active').length;
+	// A message for a floor is only on the start page for the people on that floor.
+	const myFloors = new Set(floors.filter((f) => f.mine).map((f) => f.name));
+	const events = calendar.upcoming
+		.filter((e) => !e.canceled)
+		.slice(0, 3)
+		.map((e) => ({
+			id: e.id,
+			title: e.title,
+			startsAt: e.startsAt.toISOString(),
+			when: formatPeriod(e.startsAt, e.endsAt, locals.lang),
+			location: e.location || null,
+			floor: e.subgroup
+		}));
+	const posts = [...board.pinned, ...board.posts]
+		.filter((p) => p.subgroup === null || myFloors.has(p.subgroup))
+		.slice(0, 3)
+		.map((p) => ({
+			id: p.id,
+			title: p.title,
+			createdAt: p.createdAt.toISOString(),
+			when: formatMoment(p.createdAt, locals.lang),
+			floor: p.subgroup
+		}));
+	const openPolls = polls.open.slice(0, 3).map((p) => ({
+		id: p.id,
+		question: p.question,
+		createdAt: p.createdAt.toISOString(),
+		when: formatMoment(p.createdAt, locals.lang),
+		floor: p.subgroup
+	}));
 	return {
 		home: false as const,
 		...groupFrame(locals, url),
 		floors,
 		memberCount: active,
-		pendingCount: members.length - active
+		pendingCount: members.length - active,
+		events,
+		posts,
+		polls: openPolls
 	};
 };
 
