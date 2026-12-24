@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { createGroup, makeInvite, run, signIn } from './people.ts';
+import { createGroup, expectNoSideways, makeInvite, run, signIn } from './people.ts';
 
 /** A group with its owner (Olga) and one member (Noor), both on the notice board. */
 async function boardWithTwo(browser: Browser, label: string): Promise<[Page, Page]> {
@@ -102,6 +102,42 @@ test('a message is text, never markup, and an empty title is refused', async ({ 
 	await member.getByRole('button', { name: 'Post' }).click();
 	await expect(member.getByRole('alert')).toHaveText(/Enter a title/);
 	await expect(member.getByLabel('Message')).toHaveValue('Blijft staan');
+});
+
+test('a message can be edited by its author only, and says it was edited', async ({ browser }) => {
+	const [owner, member] = await boardWithTwo(browser, 'bewerk');
+	await write(member, 'Tikfout', 'Oude tekst', 'First floor');
+	await member.getByRole('link', { name: 'Tikfout', exact: true }).click();
+	await member.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
+
+	await owner.reload();
+	await owner.getByRole('link', { name: 'Tikfout', exact: true }).click();
+	await owner.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
+	await expect(owner.locator('summary', { hasText: 'Edit' })).toHaveCount(0);
+	await owner.getByLabel('Reply').fill('Blijf staan');
+	await owner.getByRole('button', { name: 'Post' }).click();
+	await expect(owner.getByText('Blijf staan')).toBeVisible();
+
+	await member.reload();
+	await expect(member.locator('summary', { hasText: 'Edit' })).toHaveCount(1);
+	await member.locator('summary', { hasText: 'Edit' }).click();
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	await member.getByLabel('Title').fill('Tikfout hersteld');
+	await member.getByLabel('Message').fill('Nieuwe tekst');
+	await member.getByRole('button', { name: 'Save' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Tikfout hersteld' })).toBeVisible();
+	await expect(member.getByText('Nieuwe tekst')).toBeVisible();
+	await expect(member.getByText('Blijf staan')).toBeVisible();
+	await expect(member.getByText('For First floor')).toBeVisible();
+	await expect(member.getByText(/\bedited /i)).toBeVisible();
+
+	await owner.reload();
+	await expect(owner.getByRole('heading', { level: 1, name: 'Tikfout hersteld' })).toBeVisible();
+	await expect(owner.getByText(/\bedited /i)).toBeVisible();
 });
 
 test('a message stays inside its group', async ({ browser }) => {
