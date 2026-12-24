@@ -1,12 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { expect, test } from '@playwright/test';
-import { expectNoSideways, groupWithTwo } from './people.ts';
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import { createGroup, expectNoSideways, groupWithTwo, makeInvite, run, signIn } from './people.ts';
 
 /** The value of a `datetime-local` field some days from now. */
 const inDays = (days: number, time: string) =>
 	`${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)}T${time}`;
+
+async function downloadCalendar(page: Page) {
+	const pending = page.waitForEvent('download');
+	await page.getByRole('link', { name: 'Add to my calendar', exact: true }).click();
+	const download = await pending;
+	const path = await download.path();
+	if (!path) throw new Error('The browser did not save the download');
+	return { filename: download.suggestedFilename(), text: await readFile(path, 'utf8') };
+}
 
 test('members post activities, sign up and withdraw; the maker calls it off', async ({
 	browser
@@ -71,4 +81,58 @@ test('an activity for a floor stays on that floor, in Dutch too', async ({ brows
 	await owner.reload();
 	await expect(owner.getByText('There is nothing in the calendar.')).toBeVisible();
 	expect((await owner.goto(address))?.status()).toBe(404);
+});
+
+test('a member puts an activity in their calendar; others get 404', async ({ browser }) => {
+	const [owner, member] = await groupWithTwo(browser, 'ics', '/agenda');
+	const group = new URL(member.url()).origin;
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Rooftop drinks');
+	await member.getByLabel('Start').fill(inDays(3, '19:00'));
+	await member.getByLabel('Place').fill('Roof');
+	await member.getByLabel('Description').fill('Bring a glass.');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Rooftop drinks' })).toBeVisible();
+	const wholeGroup = new URL(member.url()).pathname.split('/').pop()!;
+
+	const { filename, text } = await downloadCalendar(member);
+	expect(filename).toBe(`agenda-${wholeGroup}.ics`);
+	expect(text.endsWith('END:VCALENDAR\r\n')).toBe(true);
+	const lines = text.replace(/\r\n /g, '').split('\r\n');
+	expect(lines.slice(0, 2)).toEqual(['BEGIN:VCALENDAR', 'VERSION:2.0']);
+	expect(lines).toContain(`UID:${wholeGroup}@ics-${run}.closeknit.localhost`);
+	expect(lines).toContain('SUMMARY:Rooftop drinks');
+	expect(lines).toContain('LOCATION:Roof');
+	expect(lines).toContain('DESCRIPTION:Bring a glass.');
+	expect(lines).toContainEqual(expect.stringMatching(/^DTSTART:\d{8}T\d{6}Z$/));
+	expect(lines).toContainEqual(expect.stringMatching(/^DTEND:\d{8}T\d{6}Z$/));
+
+	// An activity for a floor stays closed to the owner, another floor and another group.
+	await member.getByRole('link', { name: 'Back to the calendar' }).click();
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Painting the hallway');
+	await member.getByLabel('Start').fill(inDays(4, '10:00'));
+	await member.getByLabel('For', { exact: true }).selectOption('First floor');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(
+		member.getByRole('heading', { level: 1, name: 'Painting the hallway' })
+	).toBeVisible();
+	const onFloor = new URL(member.url()).pathname.split('/').pop()!;
+	const address = `/agenda/${onFloor}/agenda.ics?lang=en`;
+	await expect(member.getByRole('link', { name: 'Add to my calendar' })).toBeVisible();
+	expect((await owner.goto(`${group}${address}`))?.status()).toBe(404);
+
+	await owner.goto(`${group}/agenda?lang=en`);
+	const invitation = await makeInvite(owner);
+	const otherFloor = await signIn(browser, 'ics-sam', new URL(invitation).pathname);
+	await otherFloor.getByLabel('Your name').fill('Sam');
+	await otherFloor.getByLabel('Your floor').selectOption('Ground floor');
+	await otherFloor.getByRole('button', { name: 'Join' }).click();
+	await expect(otherFloor.getByRole('heading', { name: /^You are in/ })).toBeVisible();
+	expect((await otherFloor.goto(`${group}${address}`))?.status()).toBe(404);
+
+	const outsider = await signIn(browser, 'ics-buiten');
+	await createGroup(outsider, `Naast ${run}`, false);
+	const outsiderGroup = new URL(outsider.url()).origin;
+	expect((await outsider.goto(`${outsiderGroup}${address}`))?.status()).toBe(404);
 });

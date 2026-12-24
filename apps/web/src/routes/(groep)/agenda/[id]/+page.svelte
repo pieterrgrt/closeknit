@@ -54,6 +54,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		/>
 	</article>
 
+	<!-- resolve() takes no query with a route that has a parameter. -->
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
+	<p class="actions">
+		<a
+			class="btn"
+			data-sveltekit-reload
+			href={resolve('/(groep)/agenda/[id]/agenda.ics', { id: data.event.id }) + data.query}
+			>{t.addToCalendar}</a
+		>
+	</p>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
 	{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
 
 	{#if !data.event.canceled && !data.event.past}
@@ -114,6 +126,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-direction: column;
 		gap: 12px;
 		overflow-wrap: anywhere;
+	}
+
+	.actions {
+		margin: 0;
 	}
 
 	.when {
