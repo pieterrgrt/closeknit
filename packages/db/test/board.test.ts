@@ -135,6 +135,61 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		]);
 	});
 
+	it('searches titles and text, keeps wildcards literal, and respects the floor', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await listSubgroups(app.db, scope);
+		const noor = await join(scope, 'Noor');
+		await setMyFloor(app.db, noor, first!.id);
+		await createPost(app.db, scope, note('Huisregels voor iedereen'));
+		await createPost(app.db, noor, note('Ladder op de gang', first!.id));
+		await createPost(app.db, scope, note('Kelderklus', ground!.id));
+		await createPost(app.db, scope, {
+			title: 'Korting',
+			body: '50% op de stoep',
+			subgroupId: null
+		});
+		await createPost(app.db, scope, { title: 'Korting 500', body: '', subgroupId: null });
+		await createPost(app.db, scope, { title: 'Pad C:\\tmp', body: '', subgroupId: null });
+		const search = async (who: GroupScope, q: string, options = {}) =>
+			titles((await listPosts(app.db, who, { q, ...options })).posts);
+
+		expect(await search(scope, 'huisregels')).toEqual(['Huisregels voor iedereen']);
+		expect(await search(scope, 'ladder')).toEqual([]);
+		expect(await search(scope, 'kelder')).toEqual([]);
+		expect(await search(noor, 'ladder')).toEqual(['Ladder op de gang']);
+		expect(await search(noor, 'op de gang')).toEqual(['Ladder op de gang']);
+		expect(await search(noor, 'kelder')).toEqual([]);
+		expect(await search(noor, 'ladder', { subgroupId: first!.id })).toEqual(['Ladder op de gang']);
+		expect(await search(noor, 'ladder', { subgroupId: ground!.id })).toEqual([]);
+		// Percent, underscore and backslash are what was typed, not wildcards.
+		expect(await search(scope, '50%')).toEqual(['Korting']);
+		expect(await search(scope, 'Korting 5_0')).toEqual([]);
+		expect(await search(scope, 'Korting 5%0')).toEqual([]);
+		expect(await search(scope, 'C:\\tmp')).toEqual(['Pad C:\\tmp']);
+
+		// Another group sees nothing.
+		expect(await listPosts(app.db, await newGroup(), { q: 'ladder' })).toEqual({
+			pinned: [],
+			posts: [],
+			next: null
+		});
+	});
+
+	it('pages through search results without doubles or gaps', async () => {
+		const scope = await newGroup();
+		// The author gets an actor when writing; without a post there is none to insert for.
+		await createPost(app.db, scope, note('eerst'));
+		await owner.db.execute(sql`insert into posts (group_id, author_actor_id, title, created_at)
+			select ${scope.groupId}, a.id, 'Zoek ' || n, now() - interval '1 day'
+			from actors a, generate_series(1, ${BOARD_PAGE + 1}::int) n where a.user_id = ${scope.userId}`);
+		const page = await listPosts(app.db, scope, { q: 'zoek' });
+		expect(page.posts).toHaveLength(BOARD_PAGE);
+		expect(page.next).not.toBeNull();
+		const next = await listPosts(app.db, scope, { q: 'zoek', before: page.next });
+		expect(next.posts).toHaveLength(1);
+		expect(next.next).toBeNull();
+	});
+
 	it('pages through the board without doubles or gaps', async () => {
 		const scope = await newGroup();
 		await createPost(app.db, scope, note('eerst'));

@@ -8,12 +8,13 @@
  * `item_requests` keeps it from everybody else, admins included.
  */
 
-import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 import { callInContext as call, withContext } from './context.ts';
 import { withAuthors, type Author } from './board.ts';
 import type { GroupScope } from './groups.ts';
 import { itemRequests, items } from './schema.ts';
+import { likePattern } from './search.ts';
 
 export type ItemKind = 'lend' | 'give';
 export type ItemStatus = 'available' | 'reserved' | 'lent' | 'gone';
@@ -101,19 +102,25 @@ async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promi
 /**
  * What is there to borrow or to have, available first, newest first. With `mine`
  * everything of the signed-in user, also what has been gone for long.
+ * With `q`, only things whose name or description holds that text.
  */
 export async function listItems(
 	db: Db,
 	scope: GroupScope,
-	options: { kind?: ItemKind | null; mine?: boolean } = {}
+	options: { kind?: ItemKind | null; mine?: boolean; q?: string | null } = {}
 ): Promise<Item[]> {
+	const term = options.q?.trim() ?? '';
+	const matches = term
+		? or(ilike(items.title, likePattern(term)), ilike(items.description, likePattern(term)))
+		: undefined;
 	return withContext(db, scope, (tx) =>
 		selectItems(
 			tx,
 			and(
 				eq(items.groupId, scope.groupId),
 				options.mine ? isOwn : listed,
-				options.kind ? eq(items.kind, options.kind) : undefined
+				options.kind ? eq(items.kind, options.kind) : undefined,
+				matches
 			),
 			ITEMS_MAX
 		)

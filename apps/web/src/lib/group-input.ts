@@ -27,7 +27,8 @@ export const LIMITS = {
 	contactName: 100,
 	contactMessage: 5000,
 	noticeLocation: 500,
-	noticeExplanation: 5000
+	noticeExplanation: 5000,
+	search: 100
 } as const;
 
 /** Addresses that are ours, or that people would take for ours. */
@@ -40,6 +41,17 @@ const RESERVED = new Set(
 		'autodiscover mta-sts melden'
 	).split(' ')
 );
+
+/** What someone looks for: one line, at most a hundred characters; empty means no search. */
+export function cleanSearch(value: unknown): string {
+	if (typeof value !== 'string') return '';
+	return value
+		.normalize('NFC')
+		.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.slice(0, LIMITS.search);
+}
 
 /** One line of text without control characters; null if empty or too long. */
 export function cleanLine(value: unknown, max: number): string | null {

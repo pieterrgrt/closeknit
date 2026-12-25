@@ -12,7 +12,7 @@ import {
 	type Post
 } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
-import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
+import { LIMITS, cleanLine, cleanSearch, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
@@ -27,7 +27,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// A floor that is gone shows the whole board.
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
 	const before = parseId(url.searchParams.get('before'));
-	const board = await listPosts(getDb(), scope, { subgroupId: floor, before });
+	const q = cleanSearch(url.searchParams.get('q'));
+	const board = await listPosts(getDb(), scope, { subgroupId: floor, before, q: q || null });
 	const dated = (post: Post) => ({
 		...post,
 		when: formatMoment(post.createdAt, locals.lang),
@@ -36,6 +37,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		floors,
 		floor,
+		q,
 		firstPage: before === null,
 		pinned: board.pinned.map(dated),
 		posts: board.posts.map(dated),

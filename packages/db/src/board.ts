@@ -8,11 +8,12 @@
  * Security decides who may write, pin and delete; see the policies in schema.ts.
  */
 
-import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 import { callInContext as call, withContext } from './context.ts';
 import type { GroupScope } from './groups.ts';
 import { comments, posts, subgroups } from './schema.ts';
+import { likePattern } from './search.ts';
 
 /** Who wrote something. Without a name if they never gave one. */
 export interface Author {
@@ -125,18 +126,25 @@ async function selectPosts(tx: Tx, where: SQL | undefined, limit: number): Promi
  * One page of the board, newest first. Pinned messages come apart, only with the
  * first page and whatever the floor. `before` is the last message of the page
  * before; `next` is the `before` of the next page, or null at the end.
+ * With `q`, only messages whose title or text holds that text, and only for a
+ * floor the signed-in user is on.
  */
 export async function listPosts(
 	db: Db,
 	scope: GroupScope,
-	options: { subgroupId?: string | null; before?: string | null } = {}
+	options: { subgroupId?: string | null; before?: string | null; q?: string | null } = {}
 ): Promise<{ pinned: Post[]; posts: Post[]; next: string | null }> {
-	const { subgroupId, before } = options;
+	const { subgroupId, before, q } = options;
+	const term = q?.trim() ?? '';
+	const matches = term
+		? or(ilike(posts.title, likePattern(term)), ilike(posts.body, likePattern(term)))
+		: undefined;
+	const visible = term ? sql`app.sees_floor(${posts.subgroupId})` : undefined;
 	return withContext(db, scope, async (tx) => {
 		const inGroup = eq(posts.groupId, scope.groupId);
 		const pinned = before
 			? []
-			: await selectPosts(tx, and(inGroup, eq(posts.pinned, true)), BOARD_PAGE);
+			: await selectPosts(tx, and(inGroup, eq(posts.pinned, true), matches, visible), BOARD_PAGE);
 		const page = await selectPosts(
 			tx,
 			and(
@@ -145,7 +153,9 @@ export async function listPosts(
 				subgroupId ? eq(posts.subgroupId, subgroupId) : undefined,
 				before
 					? sql`(${posts.createdAt}, ${posts.id}) < (select b.created_at, b.id from posts b where b.id = ${before})`
-					: undefined
+					: undefined,
+				matches,
+				visible
 			),
 			BOARD_PAGE + 1
 		);
