@@ -38,6 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<time datetime={event.startsAt.toISOString()}>{event.when}</time>
 				{#if event.location}· {event.location}{/if}
 				{#if event.subgroup}· {event.subgroup}{/if}
+				{#if event.edited}· {t.edited(event.edited)}{/if}
 			</p>
 			{#if !event.canceled}
 				<p class="meta">

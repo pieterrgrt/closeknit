@@ -386,6 +386,8 @@ export const posts = pgTable(
 		title: text('title').notNull(),
 		body: text('body').notNull().default(''),
 		pinned: boolean('pinned').notNull().default(false),
+		/** When the author last changed the title or text; null until then. */
+		editedAt: timestamp('edited_at', { withTimezone: true }),
 		/** Mailed to whoever it is for at once; set when it is written, never later. */
 		urgent: boolean('urgent').notNull().default(false),
 		/** When `app.claim_urgent_mail()` handed out the addresses: once per message. */
@@ -622,6 +624,8 @@ export const events = pgTable(
 		startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
 		endsAt: timestamp('ends_at', { withTimezone: true }),
 		canceledAt: timestamp('canceled_at', { withTimezone: true }),
+		/** When the author last changed the activity; null until then. */
+		editedAt: timestamp('edited_at', { withTimezone: true }),
 		apId: text('ap_id').unique(),
 		originServer: text('origin_server'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()

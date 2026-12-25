@@ -40,6 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			when={post.when}
 			at={post.createdAt}
 			floor={post.subgroup}
+			edited={post.edited}
 		/>
 		<a class="replies" href={resolve('/(groep)/prikbord/[id]', { id: post.id }) + data.query}>
 			<Icon name="chat" size={18} />

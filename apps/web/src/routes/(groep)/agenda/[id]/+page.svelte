@@ -6,14 +6,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
+	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import { eventText } from '#lib/i18n/events.js';
+	import { toLocalInput } from '#lib/local-time.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(eventText[data.lang]);
 	const names = $derived(boardText[data.lang]);
 	const answers = ['going', 'maybe'] as const;
+	const editError = $derived(form && 'editError' in form ? form.editError : null);
+	const edit = $derived(form && 'editTyped' in form ? form.editTyped : null);
 </script>
 
 {#snippet people(heading: string, id: string, list: typeof data.going)}
@@ -51,6 +55,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			when={data.event.posted}
 			at={data.event.createdAt}
 			floor={data.event.subgroup}
+			edited={data.event.edited}
 		/>
 	</article>
 
@@ -93,6 +98,75 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	{#if data.event.manageable}
 		<div class="manage">
+			{#if data.event.mine && !data.event.canceled}
+				<details open={!!editError}>
+					<summary>{t.edit}</summary>
+					<form method="POST" action="{data.actionQuery}/edit">
+						{#if editError}<p class="error" role="alert">{t.errors[editError]}</p>{/if}
+						<div class="input">
+							<label for="edit-event-title">{t.eventTitle}</label>
+							<input
+								id="edit-event-title"
+								name="title"
+								class="field"
+								required
+								maxlength={LIMITS.eventTitle}
+								value={edit?.title ?? data.event.title}
+								autocomplete="off"
+							/>
+						</div>
+						<div class="input">
+							<label for="edit-event-starts">{t.starts}</label>
+							<input
+								id="edit-event-starts"
+								name="starts"
+								type="datetime-local"
+								class="field"
+								required
+								value={edit?.starts ?? toLocalInput(data.event.startsAt)}
+								aria-describedby="edit-event-time-hint"
+							/>
+							<p class="hint" id="edit-event-time-hint">{t.timeHint}</p>
+						</div>
+						<div class="input">
+							<label for="edit-event-ends">{t.ends} <span class="hint">({t.optional})</span></label>
+							<input
+								id="edit-event-ends"
+								name="ends"
+								type="datetime-local"
+								class="field"
+								value={edit?.ends ?? (data.event.endsAt ? toLocalInput(data.event.endsAt) : '')}
+							/>
+						</div>
+						<div class="input">
+							<label for="edit-event-location"
+								>{t.location} <span class="hint">({t.optional})</span></label
+							>
+							<input
+								id="edit-event-location"
+								name="location"
+								class="field"
+								maxlength={LIMITS.eventLocation}
+								value={edit?.location ?? data.event.location}
+								autocomplete="off"
+							/>
+						</div>
+						<div class="input">
+							<label for="edit-event-description"
+								>{t.description} <span class="hint">({t.optional})</span></label
+							>
+							<textarea
+								id="edit-event-description"
+								name="description"
+								class="field"
+								rows="3"
+								maxlength={LIMITS.eventDescription}
+								value={edit?.description ?? data.event.description}></textarea>
+						</div>
+						<button type="submit" class="btn btn-primary">{t.save}</button>
+					</form>
+				</details>
+			{/if}
 			{#if !data.event.canceled && !data.event.past}
 				<details>
 					<summary>{t.cancel}</summary>
@@ -172,5 +246,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: 8px 16px;
+	}
+
+	.manage details[open] {
+		flex-basis: 100%;
+		min-width: 0;
 	}
 </style>

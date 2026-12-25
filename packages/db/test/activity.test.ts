@@ -36,10 +36,12 @@ import {
 	setAttendance,
 	setItemStatus,
 	setMyFloor,
+	updateEvent,
 	vote,
 	withContext,
 	withdrawRequest,
 	type Database,
+	type EditedEvent,
 	type GroupScope,
 	type NewEvent,
 	type NewPoll
@@ -216,6 +218,65 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 				going: 0,
 				attendance: null
 			});
+		});
+
+		it('lets only the maker edit an activity, keeps its floor and answers, and not once cancelled', async () => {
+			const scope = await newGroup();
+			const [ground] = await floors(scope);
+			const noor = await join(scope, 'Noor', ground);
+			const sam = await join(scope, 'Sam', ground);
+			const id = await createEvent(app.db, noor, event({ subgroupId: ground }));
+			expect(await setAttendance(app.db, sam, id, 'going')).toBe(true);
+			const changed = (changes: Partial<EditedEvent> = {}): EditedEvent => ({
+				title: 'Borrel op het dak',
+				description: 'Neem iets mee',
+				location: 'Dak',
+				startsAt: inHours(48),
+				endsAt: inHours(50),
+				...changes
+			});
+
+			expect((await getEvent(app.db, noor, id))!.event.editedAt).toBeNull();
+			expect(await updateEvent(app.db, sam, id, changed())).toBe(false);
+			expect(await updateEvent(app.db, scope, id, changed())).toBe(false);
+			expect(await updateEvent(app.db, await newGroup(), id, changed())).toBe(false);
+			const values = changed();
+			expect(await updateEvent(app.db, noor, id, values)).toBe(true);
+			const seen = (await getEvent(app.db, noor, id))!;
+			expect(seen.event).toMatchObject({
+				title: 'Borrel op het dak',
+				description: 'Neem iets mee',
+				location: 'Dak',
+				subgroup: 'Begane grond',
+				going: 1,
+				canceled: false
+			});
+			expect(seen.event.startsAt.getTime()).toBe(values.startsAt.getTime());
+			expect(seen.event.endsAt!.getTime()).toBe(values.endsAt!.getTime());
+			expect(seen.event.editedAt).toBeInstanceOf(Date);
+			expect(seen.attendees.map((a) => [a.author.name, a.status])).toEqual([['Sam', 'going']]);
+
+			// Saving the same values again keeps the moment of the last change.
+			const when = seen.event.editedAt!.getTime();
+			expect(await updateEvent(app.db, noor, id, values)).toBe(true);
+			expect((await getEvent(app.db, noor, id))!.event.editedAt!.getTime()).toBe(when);
+
+			await refused(updateEvent(app.db, noor, id, changed({ endsAt: inHours(47) })), '23514');
+			const past = changed({ startsAt: inHours(-1) });
+			await refused(updateEvent(app.db, noor, id, past), '22023');
+			await refused(
+				updateEvent(app.db, noor, id, changed({ startsAt: inHours(24 * 367), endsAt: null })),
+				'22023'
+			);
+			// Somebody else hears nothing about why.
+			expect(await updateEvent(app.db, sam, id, past)).toBe(false);
+			// What has already begun can still get a better description.
+			await owner.db.update(events).set({ startsAt: past.startsAt }).where(eq(events.id, id));
+			expect(await updateEvent(app.db, noor, id, past)).toBe(true);
+			await refused(updateEvent(app.db, noor, id, changed({ title: 'x'.repeat(121) })), '23514');
+
+			expect(await cancelEvent(app.db, noor, id)).toBe(true);
+			expect(await updateEvent(app.db, noor, id, changed())).toBe(false);
 		});
 
 		it('lets the maker, owners and admins cancel and delete, and others not', async () => {

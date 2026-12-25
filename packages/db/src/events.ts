@@ -32,6 +32,8 @@ export interface CalendarEvent {
 	/** The floor it is for, or null for the whole group. */
 	subgroup: string | null;
 	createdAt: Date;
+	/** When the author last changed the activity; null until then. */
+	editedAt: Date | null;
 	going: number;
 	maybe: number;
 	/** What the signed-in user answered. */
@@ -52,6 +54,9 @@ export interface NewEvent {
 	endsAt: Date | null;
 	subgroupId: string | null;
 }
+
+/** What the maker can change of an activity; the floor it is for stays as it is. */
+export type EditedEvent = Omit<NewEvent, 'subgroupId'>;
 
 /** Most activities in the list of what is to come. */
 export const UPCOMING_MAX = 100;
@@ -78,7 +83,8 @@ async function selectEvents(
 			canceled: sql<boolean>`${events.canceledAt} is not null`,
 			past: isPast,
 			subgroup: subgroups.name,
-			createdAt: events.createdAt
+			createdAt: events.createdAt,
+			editedAt: events.editedAt
 		})
 		.from(events)
 		.leftJoin(subgroups, eq(subgroups.id, events.subgroupId))
@@ -192,6 +198,26 @@ export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): P
 			${event.endsAt?.toISOString() ?? null}::timestamptz) as id`)
 	);
 	return rows[0]!.id;
+}
+
+/**
+ * Changes an activity that has not been called off, for its maker only; false
+ * without the right to. Throws 23514 when it ends before it starts or a text is
+ * too long.
+ */
+export async function updateEvent(
+	db: Db,
+	scope: GroupScope,
+	eventId: string,
+	event: EditedEvent
+): Promise<boolean> {
+	return call(
+		db,
+		scope,
+		sql`app.update_event(${eventId}::uuid, ${event.title}, ${event.description},
+			${event.startsAt.toISOString()}::timestamptz,
+			${event.endsAt?.toISOString() ?? null}::timestamptz, ${event.location})`
+	);
 }
 
 /** Marks an activity as cancelled; it stays in the calendar. False without the right to. */

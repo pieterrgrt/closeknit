@@ -21,6 +21,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const reported = $derived(form && 'reported' in form ? form.reported : null);
 	const reportError = (target: string) =>
 		form && 'reportError' in form && form.target === target ? form.reportError : null;
+	const editError = $derived(form && 'editError' in form ? form.editError : null);
+	const edit = $derived(form && 'editTyped' in form ? form.editTyped : null);
 </script>
 
 <GroupScreen {data} title={data.post.title}>
@@ -38,6 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			when={data.post.when}
 			at={data.post.createdAt}
 			floor={data.post.subgroup}
+			edited={data.post.edited}
 		/>
 		{#if data.post.body}<p class="text">{data.post.body}</p>{/if}
 		{#if !data.post.mine}
@@ -62,6 +65,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<input type="hidden" name="pinned" value={data.post.pinned ? 'false' : 'true'} />
 					<button type="submit" class="btn">{data.post.pinned ? t.unpin : t.pin}</button>
 				</form>
+			{/if}
+			{#if data.post.mine}
+				<details open={!!editError}>
+					<summary>{t.edit}</summary>
+					<form method="POST" action="{data.actionQuery}/edit">
+						{#if editError}<p class="error" role="alert">{t.errors[editError]}</p>{/if}
+						<div class="input">
+							<label for="edit-post-title">{t.postTitle}</label>
+							<input
+								id="edit-post-title"
+								name="title"
+								class="field"
+								required
+								maxlength={LIMITS.postTitle}
+								value={edit?.title ?? data.post.title}
+								autocomplete="off"
+							/>
+						</div>
+						<div class="input">
+							<label for="edit-post-body"
+								>{t.postBody} <span class="hint">({t.optional})</span></label
+							>
+							<textarea
+								id="edit-post-body"
+								name="body"
+								class="field"
+								rows="4"
+								maxlength={LIMITS.postBody}
+								value={edit?.body ?? data.post.body}></textarea>
+						</div>
+						<button type="submit" class="btn btn-primary">{t.save}</button>
+					</form>
+				</details>
 			{/if}
 			{#if data.post.removable}
 				<details>
@@ -175,6 +211,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: 8px 16px;
+	}
+
+	.manage details[open] {
+		flex-basis: 100%;
+		min-width: 0;
 	}
 
 	.comments .link {

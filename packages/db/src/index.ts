@@ -91,6 +91,7 @@ export {
 	getPost,
 	listPosts,
 	setPinned,
+	updatePost,
 	type Author,
 	type Comment,
 	type NewPost,
@@ -139,9 +140,11 @@ export {
 	getEvent,
 	listEvents,
 	setAttendance,
+	updateEvent,
 	type Attendance,
 	type Attendee,
 	type CalendarEvent,
+	type EditedEvent,
 	type NewEvent
 } from './events.ts';
 export {
