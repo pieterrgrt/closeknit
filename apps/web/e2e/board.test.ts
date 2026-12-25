@@ -2,7 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { createGroup, expectNoSideways, makeInvite, run, signIn } from './people.ts';
+import {
+	createGroup,
+	expectNoSideways,
+	groupWithTwo,
+	makeInvite,
+	openLink,
+	run,
+	signIn
+} from './people.ts';
 
 /** A group with its owner (Olga) and one member (Noor), both on the notice board. */
 async function boardWithTwo(browser: Browser, label: string): Promise<[Page, Page]> {
@@ -155,4 +163,72 @@ test('a message stays inside its group', async ({ browser }) => {
 	);
 	expect(response?.status()).toBe(404);
 	expect((await member.goto(owner.url()))?.status()).toBe(200);
+});
+
+test('members search the board, keep the search in filters, and only find their own floor', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'zoekbord', '/prikbord');
+	await write(member, 'Ladder te leen', 'Regel 1 in de gang', 'First floor');
+	await write(member, 'Kelderklus', 'Sleutel zoek', 'Ground floor');
+	await write(owner, 'Fiets te leen', 'In de hal');
+
+	const search = async (page: Page, q: string) => {
+		await page.getByRole('searchbox', { name: 'Search' }).fill(q);
+		await page.getByRole('button', { name: 'Search' }).click();
+		await expect(page).toHaveURL(new RegExp(`[?&]q=${encodeURIComponent(q).replace('%', '%25')}`));
+	};
+
+	// The owner is on no floor: a message for the first floor stays out of the results.
+	await search(owner, 'ladder');
+	await expect(owner.getByRole('heading', { level: 2, name: 'Ladder te leen' })).toHaveCount(0);
+	await expect(owner.getByText('Nothing found.')).toBeVisible();
+	await search(owner, 'fiets');
+	await expect(owner.getByRole('heading', { level: 2, name: 'Fiets te leen' })).toBeVisible();
+	await expect(owner.getByRole('searchbox', { name: 'Search' })).toHaveValue('fiets');
+
+	// Noor is on the first floor and finds a message by its text, and in that floor.
+	await member.goto(member.url().replace('/prikbord?lang=en', '/prikbord?lang=en'));
+	await search(member, 'regel 1');
+	await expect(member.getByRole('heading', { level: 2, name: 'Ladder te leen' })).toBeVisible();
+	await member.getByRole('link', { name: 'First floor' }).click();
+	await expect(member).toHaveURL(/[?&]q=regel(\+|%20)1/);
+	await expect(member.getByRole('heading', { level: 2, name: 'Ladder te leen' })).toBeVisible();
+	await search(member, 'kelder');
+	await expect(member.getByRole('heading', { level: 2, name: 'Kelderklus' })).toHaveCount(0);
+	await expect(member.getByText('Nothing found.')).toBeVisible();
+});
+
+test.describe('searching without JavaScript on a phone', () => {
+	test.use({ javaScriptEnabled: false });
+	test('works on the board and in the lending corner', async ({ browser }) => {
+		const page = await (
+			await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+		).newPage();
+		await openLink(page, 'geenjs');
+		await createGroup(page, `Zonder JS ${run}`, false);
+		const group = new URL(page.url()).origin;
+
+		await page.goto(`${group}/prikbord?lang=en`);
+		await write(page, 'Fiets te leen', 'In de hal');
+		await page.getByRole('searchbox', { name: 'Search' }).fill('fiets');
+		await page.getByRole('button', { name: 'Search' }).click();
+		await expect(page).toHaveURL(/q=fiets/);
+		await expect(page.getByRole('heading', { level: 2, name: 'Fiets te leen' })).toBeVisible();
+		await expectNoSideways(page);
+
+		await page.goto(`${group}/uitleen?lang=en`);
+		await page.getByText('Offer something').click();
+		await page.getByLabel('What is it?').fill('Drill');
+		await page.getByRole('radio', { name: 'Lend' }).check();
+		await page.getByLabel('Description').fill('With a set of bits');
+		await page.getByRole('button', { name: 'Post' }).click();
+		await expect(page.getByRole('heading', { level: 1, name: 'Drill' })).toBeVisible();
+		await page.getByRole('link', { name: 'Back to the lending corner' }).click();
+		await page.getByRole('searchbox', { name: 'Search' }).fill('bits');
+		await page.getByRole('button', { name: 'Search' }).click();
+		await expect(page).toHaveURL(/q=bits/);
+		await expect(page.getByRole('link', { name: 'Drill' })).toBeVisible();
+		await expectNoSideways(page);
+	});
 });

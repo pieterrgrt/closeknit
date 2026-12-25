@@ -2,7 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { checkSlug, cleanLine, cleanText, parseFloors, slugify } from './group-input.ts';
+import { likePattern } from '@closeknit/db';
+import {
+	LIMITS,
+	checkSlug,
+	cleanLine,
+	cleanSearch,
+	cleanText,
+	parseFloors,
+	slugify
+} from './group-input.ts';
 import { safeNext } from './server/next.ts';
 
 describe('group input', () => {
@@ -39,6 +48,13 @@ describe('group input', () => {
 		expect(cleanLine('   ', 60)).toBeNull();
 		expect(cleanLine('x'.repeat(61), 60)).toBeNull();
 		expect(cleanLine(null, 60)).toBeNull();
+	});
+
+	it('cleans search text to one line of at most a hundred characters', () => {
+		expect(cleanSearch('  Ladder \n te leen  ')).toBe('Ladder te leen');
+		expect(cleanSearch('x'.repeat(150))).toHaveLength(LIMITS.search);
+		expect(cleanSearch(null)).toBe('');
+		expect(likePattern('50%_\\')).toBe('%50\\%\\_\\\\%');
 	});
 
 	it('reads floors one per line', () => {

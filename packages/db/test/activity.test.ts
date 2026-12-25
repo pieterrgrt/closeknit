@@ -473,6 +473,26 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect(await listItems(app.db, await newGroup())).toEqual([]);
 		});
 
+		it('searches things by name and description, and keeps wildcards literal', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			await createItem(app.db, noor, {
+				kind: 'lend',
+				title: 'Boormachine',
+				description: 'Met bitjes en een snoer'
+			});
+			await createItem(app.db, scope, { kind: 'give', title: 'Stoel', description: '50% korting' });
+			const search = async (who: GroupScope, q: string) =>
+				(await listItems(app.db, who, { q })).map((i) => i.title);
+
+			expect(await search(noor, 'boorm')).toEqual(['Boormachine']);
+			expect(await search(noor, 'BITJES')).toEqual(['Boormachine']);
+			expect(await search(noor, '50%')).toEqual(['Stoel']);
+			expect(await search(noor, 'sto_l')).toEqual([]);
+			expect(await search(noor, 'stoel')).toEqual(['Stoel']);
+			expect(await listItems(app.db, await newGroup(), { q: 'stoel' })).toEqual([]);
+		});
+
 		it('shows a request to the owner of the thing and who asked, not to admins', async () => {
 			const scope = await newGroup();
 			const noor = await join(scope, 'Noor');

@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Search from '#lib/components/Search.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import type { PageProps } from './$types';
@@ -14,12 +15,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let { data, form }: PageProps = $props();
 	const t = $derived(boardText[data.lang]);
 
-	/** This page with another floor or page, keeping the language. */
+	/** This page with another floor or page, keeping the language and the search. */
 	const board = (extra: string): '' | `?${string}` => {
-		const query = [data.query.slice(1), extra].filter(Boolean).join('&');
+		const query = [data.query.slice(1), data.q && `q=${encodeURIComponent(data.q)}`, extra]
+			.filter(Boolean)
+			.join('&');
 		return query ? `?${query}` : '';
 	};
 	const floorQuery = $derived(data.floor ? `floor=${data.floor}` : '');
+	const hidden = $derived({
+		...(data.floor ? { floor: data.floor } : {}),
+		...(data.query ? { lang: data.lang } : {})
+	});
 </script>
 
 <!-- resolve() takes no query with a route that has a parameter, so it comes after it. -->
@@ -131,14 +138,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</nav>
 	{/if}
 
+	<Search
+		id="board-search"
+		label={t.search}
+		submit={t.searchButton}
+		value={data.q}
+		max={LIMITS.search}
+		{hidden}
+	/>
+
 	{#if data.pinned.length || data.posts.length}
 		<ul class="posts" aria-label={t.title}>
 			{#each data.pinned as post (post.id)}{@render message(post)}{/each}
 			{#each data.posts as post (post.id)}{@render message(post)}{/each}
 		</ul>
 	{/if}
-	{#if !data.posts.length && data.firstPage && (data.floor || !data.pinned.length)}
-		<p class="hint">{data.floor ? t.emptyFloor : t.empty}</p>
+	{#if data.firstPage && !data.posts.length}
+		{#if data.q}
+			{#if !data.pinned.length}<p class="hint">{t.noSearchResults}</p>{/if}
+		{:else if data.floor || !data.pinned.length}
+			<p class="hint">{data.floor ? t.emptyFloor : t.empty}</p>
+		{/if}
 	{/if}
 
 	{#if data.next}
