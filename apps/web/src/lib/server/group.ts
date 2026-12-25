@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
-import { groupForMember, resolveGroupSlug, type GroupScope } from '@closeknit/db';
+import {
+	groupForMember,
+	markSeen,
+	resolveGroupSlug,
+	unseenCounts,
+	type Area,
+	type GroupScope
+} from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
 import type { LangQuery } from '#lib/i18n/login.js';
 import { getDb } from './db.js';
@@ -61,10 +68,22 @@ export function requireGroup(locals: App.Locals): GroupAccess {
 	};
 }
 
+/** The part of the group whose pages mark the area as seen. */
+function areaOf(pathname: string): Area | null {
+	if (pathname === '/prikbord' || pathname.startsWith('/prikbord/')) return 'board';
+	// `/chat` only lists the conversations; messages count as seen in a chat itself.
+	if (pathname.startsWith('/chat/')) return 'chat';
+	if (pathname === '/agenda' || pathname.startsWith('/agenda/')) return 'calendar';
+	return null;
+}
+
 /** What the frame of every page in a group needs; see GroupScreen. */
-export function groupFrame(locals: App.Locals, url: URL) {
-	const { group, isAdmin } = requireGroup(locals);
+export async function groupFrame(locals: App.Locals, url: URL) {
+	const { group, scope, isAdmin } = requireGroup(locals);
 	const query = langQuery(url);
+	const area = areaOf(url.pathname);
+	const since = area ? await markSeen(getDb(), scope, area) : null;
+	const unseen = await unseenCounts(getDb(), scope);
 	return {
 		lang: locals.lang,
 		query,
@@ -72,7 +91,10 @@ export function groupFrame(locals: App.Locals, url: URL) {
 		actionQuery: query ? (`${query}&` as const) : ('?' as const),
 		groupName: group.name,
 		isAdmin,
-		groupsUrl: `${siteRoot(url, ORIGIN).origin}/groepen${query}`
+		groupsUrl: `${siteRoot(url, ORIGIN).origin}/groepen${query}`,
+		unseen,
+		/** The time before visiting this page's area, for marking what is new on it. */
+		seenSince: since ? since.toISOString() : null
 	};
 }
 

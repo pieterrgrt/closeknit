@@ -59,6 +59,7 @@ export {
 	type Subgroup
 } from './groups.ts';
 export { deleteAccount, deleteGroup, transferOwnership } from './deleting.ts';
+export { UNSEEN_AREAS, markSeen, unseenCounts, type Area, type UnseenCounts } from './seen.ts';
 export { purgeExpired } from './retention.ts';
 export {
 	exportAccount,
@@ -72,6 +73,7 @@ export {
 	type AccountPost,
 	type AccountProfile,
 	type AccountReport,
+	type AccountSeen,
 	type GroupComment,
 	type GroupEvent,
 	type GroupExport,

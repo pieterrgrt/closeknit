@@ -4,4 +4,4 @@
 import { groupFrame } from '#lib/server/group.js';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = ({ locals, url }) => groupFrame(locals, url);
+export const load: LayoutServerLoad = async ({ locals, url }) => groupFrame(locals, url);

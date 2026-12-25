@@ -183,6 +183,8 @@ export const passkeys = pgTable(
 export const memberships = pgTable(
 	'memberships',
 	{
+		/** The row's own id, for tables such as `last_seen` that point at a membership. */
+		id: uuid('id').notNull().defaultRandom(),
 		groupId: uuid('group_id')
 			.notNull()
 			.references(() => groups.id, { onDelete: 'cascade' }),
@@ -199,6 +201,7 @@ export const memberships = pgTable(
 	},
 	(t) => [
 		primaryKey({ columns: [t.groupId, t.userId] }),
+		unique('memberships_id_unique').on(t.id),
 		index('memberships_user_id_idx').on(t.userId),
 		check('memberships_role', sql`${t.role} in ('owner', 'admin', 'member')`),
 		check('memberships_status', sql`${t.status} in ('pending', 'active')`),
@@ -218,6 +221,31 @@ export const memberships = pgTable(
 		pgPolicy('memberships_delete', {
 			for: 'delete',
 			using: sql`${t.groupId} = app.current_group_id() and ${t.role} <> 'owner' and (${t.userId} = app.current_user_id() or app.member_role() = 'owner' or (app.member_role() = 'admin' and ${t.role} = 'member'))`
+		})
+	]
+).enableRLS();
+
+/**
+ * When a member last opened the notice board, chat or calendar of a group, to
+ * show what changed since. One row per membership and area; only the member
+ * reads and writes their own, and the row goes with the membership.
+ */
+export const lastSeen = pgTable(
+	'last_seen',
+	{
+		membershipId: uuid('membership_id')
+			.notNull()
+			.references(() => memberships.id, { onDelete: 'cascade' }),
+		area: text('area', { enum: ['board', 'chat', 'calendar'] }).notNull(),
+		seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.membershipId, t.area] }),
+		check('last_seen_area', sql`${t.area} in ('board', 'chat', 'calendar')`),
+		pgPolicy('last_seen_own', {
+			for: 'all',
+			using: sql`${t.membershipId} = app.my_membership_id()`,
+			withCheck: sql`${t.membershipId} = app.my_membership_id()`
 		})
 	]
 ).enableRLS();
