@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import Filters from '#lib/components/Filters.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
+	import NewMark from '#lib/components/NewMark.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { eventText } from '#lib/i18n/events.js';
 	import type { PageProps } from './$types';
@@ -32,6 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				<!-- resolve() takes no query with a route that has a parameter. -->
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={resolve('/(groep)/agenda/[id]', { id: event.id }) + data.query}>{event.title}</a>
+				<NewMark lang={data.lang} since={data.since} at={event.createdAt} mine={event.mine} />
 			</h3>
 			{#if event.canceled}<p><span class="tag">{t.canceled}</span></p>{/if}
 			<p class="meta">

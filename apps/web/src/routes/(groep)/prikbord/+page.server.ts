@@ -9,6 +9,7 @@ import {
 	hasSqlState,
 	listPosts,
 	listSubgroups,
+	markSeen,
 	type Post
 } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
@@ -28,7 +29,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
 	const before = parseId(url.searchParams.get('before'));
 	const q = cleanSearch(url.searchParams.get('q'));
-	const board = await listPosts(getDb(), scope, { subgroupId: floor, before, q: q || null });
+	// Opening the board is what makes its messages seen; what came after the visit before is new.
+	const [board, since] = await Promise.all([
+		listPosts(getDb(), scope, { subgroupId: floor, before, q: q || null }),
+		markSeen(getDb(), scope, 'board')
+	]);
 	const dated = (post: Post) => ({
 		...post,
 		when: formatMoment(post.createdAt, locals.lang),
@@ -39,6 +44,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		floor,
 		q,
 		firstPage: before === null,
+		since,
 		pinned: board.pinned.map(dated),
 		posts: board.posts.map(dated),
 		next: board.next

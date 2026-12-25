@@ -120,6 +120,13 @@
       "when": 1798145701125,
       "tag": "0016_edit",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798217369747,
+      "tag": "0018_last_seen",
+      "breakpoints": true
     }
   ]
 }

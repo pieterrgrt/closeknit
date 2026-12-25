@@ -6,6 +6,7 @@ import {
 	createEvent,
 	hasSqlState,
 	listEvents,
+	markSeen,
 	listSubgroups,
 	type CalendarEvent
 } from '@closeknit/db';
@@ -26,7 +27,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.map(({ id, name }) => ({ id, name }));
 	const floor = floors.find((f) => f.id === url.searchParams.get('floor'))?.id ?? null;
 	const before = parseId(url.searchParams.get('before'));
-	const { upcoming, past, next } = await listEvents(getDb(), scope, { subgroupId: floor, before });
+	// Opening the calendar makes its activities seen; what came after the visit before is new.
+	const [{ upcoming, past, next }, since] = await Promise.all([
+		listEvents(getDb(), scope, { subgroupId: floor, before }),
+		markSeen(getDb(), scope, 'calendar')
+	]);
 	const dated = (event: CalendarEvent) => ({
 		...event,
 		when: formatPeriod(event.startsAt, event.endsAt, locals.lang),
@@ -37,6 +42,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		floors,
 		floor,
 		firstPage: before === null,
+		since,
 		upcoming: upcoming.map(dated),
 		past: past.map(dated),
 		next

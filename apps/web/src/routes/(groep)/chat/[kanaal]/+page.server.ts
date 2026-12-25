@@ -7,6 +7,7 @@ import {
 	hasSqlState,
 	listMessages,
 	listSubgroups,
+	markSeen,
 	sendMessage,
 	type GroupScope
 } from '@closeknit/db';
@@ -36,8 +37,13 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const { scope, isAdmin } = requireGroup(locals);
 	const { subgroupId, name } = await channel(scope, params.kanaal);
 	const before = parseId(url.searchParams.get('before'));
-	const chat = await listMessages(getDb(), scope, subgroupId, before);
+	// Opening a chat makes the messages seen; what came after the visit before is new.
+	const [chat, since] = await Promise.all([
+		listMessages(getDb(), scope, subgroupId, before),
+		markSeen(getDb(), scope, 'chat')
+	]);
 	return {
+		since,
 		kanaal: params.kanaal,
 		floorName: name,
 		firstPage: before === null,

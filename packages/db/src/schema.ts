@@ -295,6 +295,35 @@ export const subgroupMembers = pgTable(
 ).enableRLS();
 
 /**
+ * When a member last opened the notice board, the chat or the calendar of a group, so
+ * that what is new since can be shown. Own rows only, and only readable: writing goes
+ * through `app.mark_seen()`, counting through `app.unseen_counts()`. It goes with the
+ * membership, and so with the account.
+ */
+export const lastSeen = pgTable(
+	'last_seen',
+	{
+		groupId: uuid('group_id').notNull(),
+		userId: uuid('user_id').notNull(),
+		area: text('area', { enum: ['board', 'chat', 'calendar'] }).notNull(),
+		seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.groupId, t.userId, t.area] }),
+		foreignKey({
+			name: 'last_seen_member_fk',
+			columns: [t.groupId, t.userId],
+			foreignColumns: [memberships.groupId, memberships.userId]
+		}).onDelete('cascade'),
+		check('last_seen_area', sql`${t.area} in ('board', 'chat', 'calendar')`),
+		pgPolicy('last_seen_select_own', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
  * Invitations: one link, also shown as a QR code. Only the SHA-256 of the token
  * is stored, so a link can be shown once and never again.
  *

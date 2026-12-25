@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import NewMark from '#lib/components/NewMark.svelte';
 	import Search from '#lib/components/Search.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
@@ -39,6 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		{#if post.urgent}<p class="urgent">{t.urgent}</p>{/if}
 		<h2>
 			<a href={resolve('/(groep)/prikbord/[id]', { id: post.id }) + data.query}>{post.title}</a>
+			<NewMark lang={data.lang} since={data.since} at={post.createdAt} mine={post.mine} />
 		</h2>
 		{#if post.body}<p class="text">{post.body}</p>{/if}
 		<Byline
