@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Urgent-message e-mail can be turned off per group on the group's start page; the message still stands on the notice board. Only the member changes the setting, through `app.set_urgent_mail()` at most ten times per quarter of an hour. The column `urgent_mail` on `memberships` is on for existing members, is included in the account download, and the privacy statement says so.
 - Calendar activities can be put in the calendar of a phone with the button "Add to my calendar" on the activity: an `.ics` file with title, place and description, times in UTC (an hour when there is no end), marked as cancelled when the activity is called off. Only for members who may read the activity, also on a floor. No subscription link.
 - Editing your own message on the notice board and your own activity: the author changes the title and text of a message, or the title, description, start, end and place of an activity. The floor it is for and the answers already given stay. A cancelled activity can no longer be edited, and after a change it says "edited" with the date. Columns `edited_at` on `posts` and `events`, functions `app.update_post()` and `app.update_event()`.
 - Start page of a group: below the member count it shows what is going on: the next three activities, the three newest notice-board messages with pinned ones first, and open polls, each with a link to its page. A message for a floor stays off the start page for people not on that floor.

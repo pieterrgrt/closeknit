@@ -16,6 +16,7 @@ import {
 	deleteComment,
 	deletePost,
 	deleteSubgroup,
+	getMyUrgentMail,
 	getPost,
 	listPosts,
 	listSubgroups,
@@ -23,6 +24,7 @@ import {
 	removeMember,
 	schema,
 	setMyFloor,
+	setMyUrgentMail,
 	setPinned,
 	updatePost,
 	withContext,
@@ -31,7 +33,7 @@ import {
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { actors, comments, posts, users } = schema;
+const { actors, comments, memberships, posts, users } = schema;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 	let testDb: TestDatabase;
@@ -291,6 +293,39 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		const id = await createPost(app.db, scope, { ...note('Stroom', ground!.id), urgent: true });
 		const [row] = await owner.db.select().from(users).where(eq(users.id, noor.userId));
 		expect(await claimUrgentMail(app.db, scope, id)).toEqual([row!.email]);
+	});
+
+	it('leaves out members who turned urgent mail off, and only they change it', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const email = async ({ userId }: GroupScope) =>
+			(await owner.db.select().from(users).where(eq(users.id, userId)))[0]!.email;
+		expect(await getMyUrgentMail(app.db, noor)).toBe(true);
+		expect(await getMyUrgentMail(app.db, sam)).toBe(true);
+
+		expect(await setMyUrgentMail(app.db, noor, false)).toBe(true);
+		expect(await getMyUrgentMail(app.db, noor)).toBe(false);
+		expect(await getMyUrgentMail(app.db, sam)).toBe(true);
+
+		// The app role cannot change the column directly, and nobody waiting can.
+		await expect(
+			withContext(app.db, scope, (tx) =>
+				tx.update(memberships).set({ urgentMail: false }).where(eq(memberships.userId, sam.userId))
+			)
+		).rejects.toThrow();
+		const waitingGroup = await newGroup(true);
+		const waiting = await join(waitingGroup, 'Wacht');
+		expect(await setMyUrgentMail(app.db, waiting, false)).toBe(false);
+		expect(await getMyUrgentMail(app.db, waiting)).toBe(true);
+
+		const first = await createPost(app.db, scope, { ...note('Lekkage'), urgent: true });
+		expect(await claimUrgentMail(app.db, scope, first)).toEqual([await email(sam)]);
+
+		await setMyUrgentMail(app.db, noor, true);
+		await setMyUrgentMail(app.db, sam, false);
+		const second = await createPost(app.db, scope, { ...note('Gaslucht'), urgent: true });
+		expect(await claimUrgentMail(app.db, scope, second)).toEqual([await email(noor)]);
 	});
 
 	it('gives no addresses to or of people who wait, left, or are in another group', async () => {

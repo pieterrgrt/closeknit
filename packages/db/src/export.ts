@@ -144,6 +144,8 @@ export interface AccountGroup extends Partial<AccountActivity> {
 	slug: string;
 	role: Role;
 	status: MemberStatus;
+	/** Whether urgent messages of the group are also sent by e-mail; on by default. */
+	urgentMail: boolean;
 	/** Present only for an active membership. */
 	unit?: string | null;
 	floor?: string | null;
@@ -347,14 +349,20 @@ async function authorNames(tx: Tx, actorIds: string[]): Promise<Map<string, stri
 async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promise<AccountGroup> {
 	return withContext(db, { groupId: group.id, userId }, async (tx) => {
 		const [membership] = await tx
-			.select({ unit: memberships.unit, role: memberships.role, status: memberships.status })
+			.select({
+				unit: memberships.unit,
+				role: memberships.role,
+				status: memberships.status,
+				urgentMail: memberships.urgentMail
+			})
 			.from(memberships)
 			.where(and(eq(memberships.groupId, group.id), eq(memberships.userId, userId)));
 		const base: AccountGroup = {
 			name: group.name,
 			slug: group.slug,
 			role: membership?.role ?? group.role,
-			status: membership?.status ?? group.status
+			status: membership?.status ?? group.status,
+			urgentMail: membership?.urgentMail ?? true
 		};
 		if (membership?.status !== 'active') return base;
 
