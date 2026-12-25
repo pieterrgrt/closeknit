@@ -53,3 +53,46 @@ test('a member offers something, another asks, and the owner of it decides', asy
 	await owner.getByRole('button', { name: 'Delete', exact: true }).click();
 	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
 });
+
+test('members search the lending corner by name and description, and keep the filter', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'zoekuitleen', '/uitleen');
+	await member.getByText('Offer something').click();
+	await member.getByLabel('What is it?').fill('Drill');
+	await member.getByRole('radio', { name: 'Lend' }).check();
+	await member.getByLabel('Description').fill('With a set of bits');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Drill' })).toBeVisible();
+	await member.getByRole('link', { name: 'Back to the lending corner' }).click();
+
+	await owner.getByText('Offer something').click();
+	await owner.getByLabel('What is it?').fill('Ladder');
+	await owner.getByRole('radio', { name: 'Give away' }).check();
+	await owner.getByRole('button', { name: 'Post' }).click();
+	await expect(owner.getByRole('heading', { level: 1, name: 'Ladder' })).toBeVisible();
+	await owner.getByRole('link', { name: 'Back to the lending corner' }).click();
+
+	const search = async (page: typeof owner, q: string) => {
+		await page.getByRole('searchbox', { name: 'Search' }).fill(q);
+		await page.getByRole('button', { name: 'Search' }).click();
+		await expect(page).toHaveURL(new RegExp(`[?&]q=${encodeURIComponent(q)}`));
+	};
+
+	// The description is searched too, and the name in every case.
+	await search(owner, 'BITS');
+	await expect(owner.getByRole('link', { name: 'Drill' })).toBeVisible();
+	await expect(owner.getByRole('link', { name: 'Ladder' })).toHaveCount(0);
+	await search(member, 'drill');
+	await expect(member.getByRole('link', { name: 'Drill' })).toBeVisible();
+	await search(member, 'niets');
+	await expect(member.getByText('Nothing found.')).toBeVisible();
+
+	// A filter keeps the search text.
+	await search(member, 'drill');
+	await member.getByRole('link', { name: 'To borrow' }).click();
+	await expect(member).toHaveURL(/[?&]q=drill/);
+	await expect(member).toHaveURL(/[?&]kind=lend/);
+	await expect(member.getByRole('link', { name: 'Drill' })).toBeVisible();
+	await expectNoSideways(member);
+});

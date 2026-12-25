@@ -3,7 +3,7 @@
 
 import { fail, redirect } from '@sveltejs/kit';
 import { createItem, hasSqlState, listItems, type ItemKind } from '@closeknit/db';
-import { LIMITS, cleanLine, cleanText } from '#lib/group-input.js';
+import { LIMITS, cleanLine, cleanSearch, cleanText } from '#lib/group-input.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { itemsPerUser } from '#lib/server/rate-limit.js';
@@ -16,7 +16,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const { scope } = requireGroup(locals);
 	const kind = parseKind(url.searchParams.get('kind'));
 	const mine = url.searchParams.get('kind') === 'mine';
-	return { kind, mine, items: await listItems(getDb(), scope, { kind, mine }) };
+	const q = cleanSearch(url.searchParams.get('q'));
+	return {
+		kind,
+		mine,
+		q,
+		items: await listItems(getDb(), scope, { kind, mine, q: q || null })
+	};
 };
 
 export const actions: Actions = {

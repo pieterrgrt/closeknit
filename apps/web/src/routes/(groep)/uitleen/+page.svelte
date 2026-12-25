@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Filters from '#lib/components/Filters.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Search from '#lib/components/Search.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import { itemText } from '#lib/i18n/items.js';
@@ -18,9 +19,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const kinds = ['lend', 'give'] as const;
 
 	const list = (extra: string): '' | `?${string}` => {
-		const query = [data.query.slice(1), extra].filter(Boolean).join('&');
+		const query = [data.query.slice(1), data.q && `q=${encodeURIComponent(data.q)}`, extra]
+			.filter(Boolean)
+			.join('&');
 		return query ? `?${query}` : '';
 	};
+	const hidden = $derived({
+		...(data.mine || data.kind ? { kind: data.mine ? 'mine' : data.kind! } : {}),
+		...(data.query ? { lang: data.lang } : {})
+	});
 </script>
 
 <GroupScreen {data} title={t.title}>
@@ -90,6 +97,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		]}
 	/>
 
+	<Search
+		id="item-search"
+		label={t.search}
+		submit={t.searchButton}
+		value={data.q}
+		max={LIMITS.search}
+		{hidden}
+	/>
+
 	{#if data.items.length}
 		<ul class="items" aria-label={t.title}>
 			{#each data.items as item (item.id)}
@@ -121,7 +137,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			{/each}
 		</ul>
 	{:else}
-		<p class="hint">{t.empty}</p>
+		<p class="hint">{data.q ? t.noSearchResults : t.empty}</p>
 	{/if}
 </GroupScreen>
 
