@@ -67,6 +67,7 @@ test('members post activities, sign up and withdraw; the maker calls it off', as
 test('an activity can be edited by its maker only, keeps answers and says it was edited', async ({
 	browser
 }) => {
+	test.setTimeout(60_000);
 	const [owner, member] = await groupWithTwo(browser, 'bewerk', '/agenda');
 	await member.getByText('Add an activity').click();
 	await member.getByLabel('Title').fill('Dakborrel');

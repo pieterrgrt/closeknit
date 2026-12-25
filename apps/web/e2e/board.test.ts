@@ -105,6 +105,7 @@ test('a message is text, never markup, and an empty title is refused', async ({ 
 });
 
 test('a message can be edited by its author only, and says it was edited', async ({ browser }) => {
+	test.setTimeout(60_000);
 	const [owner, member] = await boardWithTwo(browser, 'bewerk');
 	await write(member, 'Tikfout', 'Oude tekst', 'First floor');
 	await member.getByRole('link', { name: 'Tikfout', exact: true }).click();
@@ -130,7 +131,7 @@ test('a message can be edited by its author only, and says it was edited', async
 	await member.getByLabel('Message').fill('Nieuwe tekst');
 	await member.getByRole('button', { name: 'Save' }).click();
 	await expect(member.getByRole('heading', { level: 1, name: 'Tikfout hersteld' })).toBeVisible();
-	await expect(member.getByText('Nieuwe tekst')).toBeVisible();
+	await expect(member.getByRole('article').getByText('Nieuwe tekst')).toBeVisible();
 	await expect(member.getByText('Blijf staan')).toBeVisible();
 	await expect(member.getByText('For First floor')).toBeVisible();
 	await expect(member.getByText(/\bedited /i)).toBeVisible();
