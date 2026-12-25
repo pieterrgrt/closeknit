@@ -262,6 +262,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect((await getEvent(app.db, noor, id))!.event.editedAt!.getTime()).toBe(when);
 
 			await refused(updateEvent(app.db, noor, id, changed({ endsAt: inHours(47) })), '23514');
+			const past = changed({ startsAt: inHours(-1) });
+			await refused(updateEvent(app.db, noor, id, past), '22023');
+			await refused(
+				updateEvent(app.db, noor, id, changed({ startsAt: inHours(24 * 367), endsAt: null })),
+				'22023'
+			);
+			// Somebody else hears nothing about why.
+			expect(await updateEvent(app.db, sam, id, past)).toBe(false);
+			// What has already begun can still get a better description.
+			await owner.db.update(events).set({ startsAt: past.startsAt }).where(eq(events.id, id));
+			expect(await updateEvent(app.db, noor, id, past)).toBe(true);
 			await refused(updateEvent(app.db, noor, id, changed({ title: 'x'.repeat(121) })), '23514');
 
 			expect(await cancelEvent(app.db, noor, id)).toBe(true);

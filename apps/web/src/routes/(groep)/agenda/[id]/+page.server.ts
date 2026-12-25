@@ -102,6 +102,9 @@ export const actions: Actions = {
 				return fail(400, { editError: 'notAllowed' as const, editTyped: typed });
 			}
 		} catch (cause) {
+			if (hasSqlState(cause, '22023')) {
+				return fail(400, { editError: 'starts' as const, editTyped: typed });
+			}
 			if (hasSqlState(cause, '23514')) {
 				return fail(400, { editError: 'ends' as const, editTyped: typed });
 			}

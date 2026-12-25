@@ -68,7 +68,7 @@ test('an activity can be edited by its maker only, keeps answers and says it was
 	browser
 }) => {
 	test.setTimeout(60_000);
-	const [owner, member] = await groupWithTwo(browser, 'bewerk', '/agenda');
+	const [owner, member] = await groupWithTwo(browser, 'verzetten', '/agenda');
 	await member.getByText('Add an activity').click();
 	await member.getByLabel('Title').fill('Dakborrel');
 	await member.getByLabel('Start').fill(inDays(3, '19:00'));
