@@ -22,6 +22,7 @@ import {
 	schema,
 	setDisplayName,
 	setMyFloor,
+	setMyUrgentMail,
 	withContext,
 	type Database,
 	type GroupScope
@@ -149,6 +150,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 			role: 'owner',
 			status: 'active',
 			unit: '10a',
+			urgentMail: true,
 			floor: 'Begane grond',
 			posts: [
 				{
@@ -174,6 +176,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		]) {
 			expect(json).not.toContain(absent);
 		}
+
+		await setMyUrgentMail(app.db, scope, false);
+		expect((await exportAccount(app.db, me.id)).groups[0]).toMatchObject({ urgentMail: false });
 	});
 
 	it('exports group and status for pending members without group content', async () => {
@@ -187,7 +192,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 				name: `Groep ${scope.slug}`,
 				slug: scope.slug,
 				role: 'member',
-				status: 'pending'
+				status: 'pending',
+				urgentMail: true
 			}
 		]);
 	});

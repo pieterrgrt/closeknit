@@ -279,6 +279,27 @@ export async function setMyFloor(
 	});
 }
 
+/** Whether the signed-in member wants e-mail for urgent messages of this group. */
+export async function getMyUrgentMail(db: Db, scope: GroupScope): Promise<boolean> {
+	const rows = await withContext(db, scope, (tx) =>
+		tx
+			.select({ urgentMail: memberships.urgentMail })
+			.from(memberships)
+			.where(and(eq(memberships.groupId, scope.groupId), eq(memberships.userId, scope.userId)))
+	);
+	return rows[0]?.urgentMail ?? true;
+}
+
+/** Turns the e-mail for urgent messages of this group on or off; false without an active membership. */
+export function setMyUrgentMail(db: Db, scope: GroupScope, on: boolean): Promise<boolean> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx.execute<{ done: boolean }>(
+			sql`select app.set_urgent_mail(${on}) as done`
+		);
+		return rows[0]!.done === true;
+	});
+}
+
 /** Makes an invitation. The token is returned once; only its hash is stored. */
 export async function createInvite(
 	db: Db,

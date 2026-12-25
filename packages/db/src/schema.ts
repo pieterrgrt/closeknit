@@ -195,6 +195,8 @@ export const memberships = pgTable(
 		status: text('status', { enum: ['pending', 'active'] }).notNull(),
 		/** House number, as the member wrote it. */
 		unit: text('unit'),
+		/** Whether urgent notice-board messages of this group are also sent by e-mail. */
+		urgentMail: boolean('urgent_mail').notNull().default(true),
 		joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [
