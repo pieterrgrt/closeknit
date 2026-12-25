@@ -2,6 +2,89 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
+import { expectNoSideways, groupWithTwo } from './people.ts';
+
+/** The value of a `datetime-local` field some days from now. */
+const inDays = (days: number, time: string) =>
+	`${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)}T${time}`;
+
+test('the start page of a group shows what is going on, except another floor', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'start', '/');
+	const group = new URL(member.url()).origin;
+
+	// Empty blocks name what is missing; each has a link to its page.
+	await expect(member.getByText('No activities planned.')).toBeVisible();
+	await expect(member.getByText('There is nothing on the notice board yet.')).toBeVisible();
+	await expect(member.getByText('There are no open polls.')).toBeVisible();
+	const seeAll = member.getByRole('link', { name: 'See all' });
+	await expect(seeAll).toHaveCount(3);
+	expect(await seeAll.evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([
+		'/agenda?lang=en',
+		'/prikbord?lang=en',
+		'/peilingen?lang=en'
+	]);
+
+	await member.goto(`${group}/agenda?lang=en`);
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Hofbarbecue');
+	await member.getByLabel('Start', { exact: true }).fill(inDays(3, '19:00'));
+	await member.getByLabel('Place').fill('Binnenplein');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Hofbarbecue' })).toBeVisible();
+
+	await member.goto(`${group}/prikbord?lang=en`);
+	for (const [title, floor] of [
+		['Fiets te leen', null],
+		['Eerste verdieping', 'First floor']
+	] as const) {
+		await member.getByText('Write a message').click();
+		await member.getByLabel('Title').fill(title);
+		await member.getByLabel('Message').fill('Tekst die niet op de startpagina hoort.');
+		if (floor) await member.getByLabel('For', { exact: true }).selectOption(floor);
+		await member.getByRole('button', { name: 'Post' }).click();
+		await expect(member.getByRole('heading', { level: 2, name: title })).toBeVisible();
+	}
+
+	// The owner is not on the first floor; this message is for the ground floor.
+	await owner.goto(`${group}/prikbord?lang=en`);
+	await owner.getByText('Write a message').click();
+	await owner.getByLabel('Title').fill('Kelderklus');
+	await owner.getByLabel('For', { exact: true }).selectOption('Ground floor');
+	await owner.getByRole('button', { name: 'Post' }).click();
+	await expect(owner.getByRole('heading', { level: 2, name: 'Kelderklus' })).toBeVisible();
+
+	await member.goto(`${group}/peilingen?lang=en`);
+	await member.getByText('Make a poll').click();
+	await member.getByLabel('Question').fill('Welke dag?');
+	await member.getByLabel('Answers').fill('Vrijdag\nZaterdag');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { name: 'Welke dag?' })).toBeVisible();
+
+	await member.goto(`${group}/?lang=en`);
+	await expect(member.getByRole('heading', { name: 'Activities' })).toBeVisible();
+	await expect(member.getByRole('heading', { name: 'Notice board' })).toBeVisible();
+	await expect(member.getByRole('heading', { name: 'Polls' })).toBeVisible();
+	await expect(member.getByRole('link', { name: 'Hofbarbecue' })).toBeVisible();
+	await expect(member.getByText(/Binnenplein/)).toBeVisible();
+	await expect(member.getByRole('link', { name: 'Fiets te leen' })).toBeVisible();
+	// On the first floor, one's own floor's message is there, another floor's is not.
+	await expect(member.getByRole('link', { name: 'Eerste verdieping' })).toBeVisible();
+	await expect(member.getByText('Kelderklus')).toHaveCount(0);
+	await expect(member.getByRole('link', { name: 'Welke dag?' })).toBeVisible();
+	await expect(member.getByText('Tekst die niet op de startpagina hoort.')).toHaveCount(0);
+	await expectNoSideways(member);
+
+	// The owner is on no floor and sees only what is for the whole group.
+	await owner.goto(`${group}/?lang=en`);
+	await expect(owner.getByRole('link', { name: 'Hofbarbecue' })).toBeVisible();
+	await expect(owner.getByRole('link', { name: 'Fiets te leen' })).toBeVisible();
+	await expect(owner.getByRole('link', { name: 'Welke dag?' })).toBeVisible();
+	await expect(owner.getByText('Eerste verdieping')).toHaveCount(0);
+	await expect(owner.getByText('Kelderklus')).toHaveCount(0);
+	await expectNoSideways(owner);
+});
 
 for (const [lang, title, first] of [
 	['nl', 'Wat er werkt', 'Ladder te leen, 3 meter'],
