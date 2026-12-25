@@ -29,7 +29,7 @@ test('the start page of a group shows what is going on, except another floor', a
 	await member.goto(`${group}/agenda?lang=en`);
 	await member.getByText('Add an activity').click();
 	await member.getByLabel('Title').fill('Hofbarbecue');
-	await member.getByLabel('Start').fill(inDays(3, '19:00'));
+	await member.getByLabel('Start', { exact: true }).fill(inDays(3, '19:00'));
 	await member.getByLabel('Place').fill('Binnenplein');
 	await member.getByRole('button', { name: 'Post' }).click();
 	await expect(member.getByRole('heading', { level: 1, name: 'Hofbarbecue' })).toBeVisible();
