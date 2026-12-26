@@ -29,6 +29,8 @@ const nl = {
 	yourName: 'Je naam',
 	yourNameHint: 'Zo zien de andere leden je.',
 	create: 'Groep maken',
+	termsHint: 'Voor alles wat leden plaatsen, gelden de',
+	termsLink: 'voorwaarden',
 	errors: {
 		name: 'Vul een naam in van hooguit 80 tekens.',
 		displayName: 'Vul je naam in, hooguit 60 tekens.',
@@ -187,6 +189,8 @@ const en: typeof nl = {
 	yourName: 'Your name',
 	yourNameHint: 'This is how other members see you.',
 	create: 'Create group',
+	termsHint: 'Everything members post is covered by the',
+	termsLink: 'terms',
 	errors: {
 		name: 'Enter a name of at most 80 characters.',
 		displayName: 'Enter your name, at most 60 characters.',

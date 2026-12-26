@@ -151,6 +151,71 @@ export const privacyText: Record<
 	}
 };
 
+/** Terms on content (Art. 14 DSA). Like the privacy statement: only what the app actually does. */
+export const termsText: Record<Lang, { title: string; sections: LegalSection[]; updated: string }> =
+	{
+		nl: {
+			title: 'Voorwaarden',
+			sections: [
+				{
+					heading: 'Wat niet mag',
+					text: [
+						'Je plaatst niets wat strafbaar of onrechtmatig is, niets wat iemand beledigt, bedreigt of pest, geen gegevens of foto’s van iemand zonder toestemming, en geen reclame of spam.'
+					]
+				},
+				{
+					heading: 'Melden',
+					text: [
+						'Elk lid kan een bericht, reactie of chatbericht melden. De eigenaar en beheerders van de groep zien wat er gemeld is en waarom, niet wie het meldde.'
+					]
+				},
+				{
+					heading: 'Beslissen',
+					text: [
+						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen; daar komt nu geen motivering bij.'
+					]
+				},
+				{
+					heading: 'Niet eens met een beslissing?',
+					text: [
+						'Besliste je groep, bespreek het dan met de beheerders. Je kunt ons ook altijd schrijven via het contactpunt in het impressum, of naar de rechter gaan.'
+					]
+				}
+			],
+			updated: 'Stand: 26 december 2026.'
+		},
+		en: {
+			title: 'Terms',
+			sections: [
+				{
+					heading: 'What is not allowed',
+					text: [
+						'You do not post anything criminal or unlawful, anything that insults, threatens or bullies someone, anyone’s data or photos without their consent, or advertising or spam.'
+					]
+				},
+				{
+					heading: 'Reporting',
+					text: [
+						'Every member can report a message, reply or chat message. The group’s owner and admins see what was reported and why, not who reported it.'
+					]
+				},
+				{
+					heading: 'Deciding',
+					text: [
+						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report; no reasons are given for that at present.'
+					]
+				},
+				{
+					heading: 'Do you disagree with a decision?',
+					text: [
+						'If your group decided, discuss it with the admins. You can also always write to us through the point of contact in the Impressum, or go to court.'
+					]
+				}
+			],
+			updated: 'Last updated: 26 December 2026.'
+		}
+	};
+
 /** § 5 DDG. The German version is the binding one and is always shown. */
 export const impressumGerman = {
 	intro: 'Angaben gemäß § 5 DDG',

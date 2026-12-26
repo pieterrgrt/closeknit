@@ -57,6 +57,7 @@ test('the pages anyone can open', async ({ page }) => {
 		'/contact?lang=nl',
 		'/melden?lang=nl',
 		'/privacy?lang=nl',
+		'/voorwaarden?lang=nl',
 		'/bestaat-niet?lang=nl'
 	]);
 });
