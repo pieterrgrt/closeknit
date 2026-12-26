@@ -56,13 +56,12 @@ function fold(line: string): string {
 	return parts.join('\r\n');
 }
 
-/** The `.ics` file for one activity; without an end it lasts an hour from the start. */
-export function icsForActivity(activity: IcsActivity, host: string, now = new Date()): string {
+const PRODID = '-//Aldus Lab and Closeknit contributors//Closeknit//EN';
+
+/** The lines of one `VEVENT`; without an end it lasts an hour from the start. */
+function eventLines(activity: IcsActivity, host: string, now: Date): string[] {
 	const endsAt = activity.endsAt ?? new Date(activity.startsAt.getTime() + 60 * 60 * 1000);
-	const lines = [
-		'BEGIN:VCALENDAR',
-		'VERSION:2.0',
-		'PRODID:-//Aldus Lab and Closeknit contributors//Closeknit//EN',
+	return [
 		'BEGIN:VEVENT',
 		`UID:${activity.id}@${host}`,
 		`DTSTAMP:${utc(now)}`,
@@ -72,8 +71,27 @@ export function icsForActivity(activity: IcsActivity, host: string, now = new Da
 		...(activity.location ? [`LOCATION:${escapeText(activity.location)}`] : []),
 		...(activity.description ? [`DESCRIPTION:${escapeText(activity.description)}`] : []),
 		...(activity.canceled ? ['STATUS:CANCELLED'] : []),
-		'END:VEVENT',
+		'END:VEVENT'
+	];
+}
+
+function calendar(events: IcsActivity[], now: Date, host: string): string {
+	const lines = [
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		`PRODID:${PRODID}`,
+		...events.flatMap((activity) => eventLines(activity, host, now)),
 		'END:VCALENDAR'
 	];
-	return `${lines.map(fold).join('\r\n')}\r\n`;
+	return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/** The `.ics` file for one activity; without an end it lasts an hour from the start. */
+export function icsForActivity(activity: IcsActivity, host: string, now = new Date()): string {
+	return calendar([activity], now, host);
+}
+
+/** The subscribed calendar as an `.ics` file, with every activity as its own event. */
+export function icsForFeed(activities: IcsActivity[], host: string, now = new Date()): string {
+	return calendar(activities, now, host);
 }

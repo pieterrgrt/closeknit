@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { icsForActivity, type IcsActivity } from './ics.ts';
+import { icsForActivity, icsForFeed, type IcsActivity } from './ics.ts';
 
 const now = new Date('2027-01-01T09:30:00Z');
 
@@ -92,5 +92,57 @@ describe('icsForActivity', () => {
 	it('marks a cancelled activity as cancelled', () => {
 		const ics = icsForActivity({ ...base, canceled: true }, 'hof', now);
 		expect(lines(ics)).toContain('STATUS:CANCELLED');
+	});
+});
+
+describe('icsForFeed', () => {
+	it('writes a calendar with one event for each activity, in order', () => {
+		const second: IcsActivity = {
+			...base,
+			id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+			title: 'Coffee',
+			location: '',
+			description: '',
+			startsAt: new Date('2027-02-01T09:00:00Z')
+		};
+		const ics = icsForFeed([base, second], 'hof.closeknit.eu', now);
+		expect(ics.endsWith('\r\n')).toBe(true);
+		expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+		const all = lines(ics);
+		expect(all.slice(0, 3)).toEqual([
+			'BEGIN:VCALENDAR',
+			'VERSION:2.0',
+			expect.stringMatching(/^PRODID:/)
+		]);
+		expect(all.filter((line) => line === 'BEGIN:VEVENT')).toHaveLength(2);
+		expect(all.filter((line) => line === 'END:VEVENT')).toHaveLength(2);
+		expect(all.indexOf(`UID:${base.id}@hof.closeknit.eu`)).toBeLessThan(
+			all.indexOf(`UID:${second.id}@hof.closeknit.eu`)
+		);
+		expect(all).toContain('SUMMARY:Rooftop drinks');
+		expect(all).toContain('SUMMARY:Coffee');
+		expect(all.slice(-1)).toEqual(['END:VCALENDAR']);
+	});
+
+	it('writes an empty calendar when there is nothing to show', () => {
+		const all = lines(icsForFeed([], 'hof', now));
+		expect(all.slice(0, 3)).toEqual([
+			'BEGIN:VCALENDAR',
+			'VERSION:2.0',
+			expect.stringMatching(/^PRODID:/)
+		]);
+		expect(all.at(-1)).toBe('END:VCALENDAR');
+		expect(all).not.toContain('BEGIN:VEVENT');
+	});
+
+	it('folds long lines in every event and keeps the events together', () => {
+		const long = { ...base, title: `Feest 🎉 ${'lang '.repeat(40)}einde` };
+		const ics = icsForFeed([long, { ...long, id: 'other-id', title: 'Kort' }], 'hof', now);
+		for (const line of lines(ics)) {
+			expect(Buffer.byteLength(line, 'utf8')).toBeLessThanOrEqual(75);
+		}
+		const unfolded = lines(ics).join('\r\n').replace(/\r\n /g, '');
+		expect(unfolded.split('\r\n')).toContain(`SUMMARY:${long.title}`);
+		expect(unfolded.split('\r\n')).toContain('SUMMARY:Kort');
 	});
 });
