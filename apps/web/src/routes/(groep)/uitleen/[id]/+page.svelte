@@ -14,6 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let { data, form }: PageProps = $props();
 	const t = $derived(itemText[data.lang]);
 	const typed = $derived(form && 'typed' in form ? form.typed : '');
+	const editError = $derived(form && 'editError' in form ? form.editError : null);
+	const edit = $derived(form && 'editTyped' in form ? form.editTyped : null);
 	const statuses: ItemStatus[] = ['available', 'reserved', 'lent', 'gone'];
 </script>
 
@@ -31,6 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			author={data.item.author}
 			when={data.item.when}
 			at={data.item.createdAt}
+			edited={data.item.edited}
 		/>
 		{#if data.item.description}<p class="text">{data.item.description}</p>{/if}
 	</article>
@@ -38,6 +41,37 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
 
 	{#if data.item.mine}
+		<details open={!!editError}>
+			<summary>{t.edit}</summary>
+			<form method="POST" action="{data.actionQuery}/edit">
+				{#if editError}<p class="error" role="alert">{t.errors[editError]}</p>{/if}
+				<div class="input">
+					<label for="edit-item-title">{t.itemTitle}</label>
+					<input
+						id="edit-item-title"
+						name="title"
+						class="field"
+						required
+						maxlength={LIMITS.itemTitle}
+						value={edit?.title ?? data.item.title}
+						autocomplete="off"
+					/>
+				</div>
+				<div class="input">
+					<label for="edit-item-description"
+						>{t.description} <span class="hint">({t.optional})</span></label
+					>
+					<textarea
+						id="edit-item-description"
+						name="description"
+						class="field"
+						rows="3"
+						maxlength={LIMITS.itemDescription}
+						value={edit?.description ?? data.item.description}></textarea>
+				</div>
+				<button type="submit" class="btn btn-primary">{t.save}</button>
+			</form>
+		</details>
 		<form method="POST" action="{data.actionQuery}/status">
 			<label for="item-status">{t.status}</label>
 			<select

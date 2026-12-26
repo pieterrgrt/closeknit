@@ -25,6 +25,7 @@ const nl = {
 	empty: 'Er staat niets in de uitleenhoek.',
 	noSearchResults: 'Niets gevonden.',
 	back: 'Terug naar de uitleenhoek',
+	edit: 'Bewerken',
 	status: 'Status',
 	statuses: {
 		available: 'Beschikbaar',
@@ -76,6 +77,7 @@ const en: typeof nl = {
 	empty: 'There is nothing in the lending corner.',
 	noSearchResults: 'Nothing found.',
 	back: 'Back to the lending corner',
+	edit: 'Edit',
 	status: 'Status',
 	statuses: { available: 'Available', reserved: 'Reserved', lent: 'Lent out', gone: 'Gone' },
 	statusHint:
