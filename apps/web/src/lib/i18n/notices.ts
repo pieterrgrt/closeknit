@@ -60,6 +60,7 @@ const nl = {
 		comment: 'Reactie',
 		message: 'Chatbericht',
 		event: 'Activiteit',
+		poll: 'Peiling',
 		item: 'Spullen'
 	},
 	notFound:
@@ -122,6 +123,7 @@ const en: typeof nl = {
 		comment: 'Reply',
 		message: 'Chat message',
 		event: 'Activity',
+		poll: 'Poll',
 		item: 'Things'
 	},
 	notFound:

@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { itemText } from '#lib/i18n/items.js';
+	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -100,13 +101,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{/if}
 
 	{#if data.item.removable}
-		<details>
-			<summary>{t.removeItem}</summary>
-			<form method="POST" action="{data.actionQuery}/remove">
-				<p>{t.removeWarning}</p>
-				<button type="submit" class="btn">{t.remove}</button>
-			</form>
-		</details>
+		{#if data.item.mine}
+			<details>
+				<summary>{t.removeItem}</summary>
+				<form method="POST" action="{data.actionQuery}/remove">
+					<p>{t.removeWarning}</p>
+					<button type="submit" class="btn">{t.remove}</button>
+				</form>
+			</details>
+		{:else}
+			<RemoveForm
+				lang={data.lang}
+				action="{data.actionQuery}/remove"
+				label={t.removeItem}
+				id={data.item.id}
+				warning={t.removeWarning}
+				failed={form}
+			/>
+		{/if}
 	{/if}
 </GroupScreen>
 

@@ -123,3 +123,49 @@ test('the owner deletes without a report only with reasons, and the writer sees 
 	}
 	await expect(noor.getByText('Reported as')).toHaveCount(0);
 });
+
+test('the owner deletes an activity, a poll and an item of someone else only with reasons', async ({
+	browser
+}) => {
+	test.setTimeout(90_000);
+	const [owner, noor] = await groupWithTwo(browser, 'reden2', '/uitleen');
+	const group = `http://reden2-${run}.closeknit.localhost:4173`;
+
+	// An item.
+	await noor.getByText('Offer something').click();
+	await noor.getByLabel('What is it?').fill('Ladder');
+	await noor.getByRole('radio', { name: 'Lend' }).check();
+	await noor.getByRole('button', { name: 'Post' }).click();
+	await expect(noor.getByRole('heading', { level: 1, name: 'Ladder' })).toBeVisible();
+	// The maker deletes without reasons: no field for them.
+	await noor.locator('summary', { hasText: 'Delete item' }).click();
+	await expect(noor.getByLabel('Reasons')).toHaveCount(0);
+	const address = noor.url();
+
+	await owner.goto(address);
+	await owner.locator('summary', { hasText: 'Delete' }).click();
+	await expect(owner.getByLabel('Reasons')).toHaveAttribute('required');
+	await owner.getByLabel('Reasons').fill('Alleen voor spullen uit het gebouw.');
+	await owner.getByRole('button', { name: 'Delete' }).click();
+	await owner.waitForURL(/\/uitleen\?/);
+
+	// An activity.
+	const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+	await noor.goto(`${group}/agenda?lang=en`);
+	await noor.getByText('Add an activity').click();
+	await noor.getByLabel('Title').fill('Borrel');
+	await noor.getByLabel('Start').fill(`${start}T19:00`);
+	await noor.getByRole('button', { name: 'Post' }).click();
+	await noor.waitForURL(/\/agenda\/[0-9a-f-]{36}/);
+	await owner.goto(noor.url());
+	await owner.locator('summary', { hasText: 'Delete' }).click();
+	await owner.getByLabel('Reasons').fill('Dubbel met de andere borrel.');
+	await owner.getByRole('button', { name: 'Delete' }).click();
+	await owner.waitForURL(/\/agenda\?/);
+
+	await noor.goto(`${group}/meldingen?lang=en`);
+	for (const reason of ['Alleen voor spullen uit het gebouw.', 'Dubbel met de andere borrel.']) {
+		await expect(noor.getByText(reason)).toBeVisible();
+	}
+	await expectNoSideways(noor);
+});
