@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { parseLocalInput, toLocalInput } from './local-time.js';
+import { parseLocalDate, parseLocalInput, toLocalDate, toLocalInput } from './local-time.js';
 
 describe('local time', () => {
 	it('reads winter and summer time', () => {
@@ -33,6 +33,17 @@ describe('local time', () => {
 	it('goes back to the same text, also at midnight', () => {
 		for (const value of ['2027-01-01T00:00', '2027-06-30T23:59']) {
 			expect(toLocalInput(parseLocalInput(value)!)).toBe(value);
+		}
+	});
+
+	it('reads and writes dates in Europe/Amsterdam', () => {
+		expect(toLocalDate(new Date('2027-01-15T23:30:00Z'))).toBe('2027-01-16');
+		expect(toLocalDate(new Date('2027-07-15T22:30:00Z'))).toBe('2027-07-16');
+		for (const value of ['2027-01-01', '2027-02-28', '2028-02-29']) {
+			expect(parseLocalDate(value)).toBe(value);
+		}
+		for (const value of ['', 'morgen', '2027-02-30', '2027-13-01', '15-01-2027', null]) {
+			expect(parseLocalDate(value)).toBeNull();
 		}
 	});
 });

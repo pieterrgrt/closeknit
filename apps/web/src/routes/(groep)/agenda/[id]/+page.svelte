@@ -48,6 +48,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<time datetime={data.event.startsAt.toISOString()}>{data.event.when}</time>
 			{#if data.event.location}<br />{data.event.location}{/if}
 		</p>
+		{#if data.event.seriesId}
+			<p class="meta">{t.seriesOf(data.event.seriesCount ?? 0)}</p>
+		{/if}
 		{#if data.event.description}<p class="text">{data.event.description}</p>{/if}
 		<Byline
 			lang={data.lang}
@@ -173,6 +176,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<form method="POST" action="{data.actionQuery}/cancel">
 						<p>{t.cancelWarning}</p>
 						<button type="submit" class="btn">{t.cancel}</button>
+					</form>
+				</details>
+			{/if}
+			{#if data.event.seriesId && data.event.mine}
+				<details>
+					<summary>{t.cancelSeries}</summary>
+					<form method="POST" action="{data.actionQuery}/cancelSeries">
+						<p>{t.cancelSeriesWarning}</p>
+						<button type="submit" class="btn">{t.cancelSeries}</button>
 					</form>
 				</details>
 			{/if}

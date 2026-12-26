@@ -139,7 +139,9 @@ export {
 	PAST_SHOWN,
 	UPCOMING_MAX,
 	cancelEvent,
+	cancelEventSeries,
 	createEvent,
+	createEventSeries,
 	deleteEvent,
 	getEvent,
 	listEvents,
@@ -149,7 +151,9 @@ export {
 	type Attendee,
 	type CalendarEvent,
 	type EditedEvent,
-	type NewEvent
+	type EventDetail,
+	type NewEvent,
+	type NewEventSeries
 } from './events.ts';
 export {
 	CLOSED_POLLS_SHOWN,
