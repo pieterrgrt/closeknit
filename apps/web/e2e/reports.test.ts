@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { createGroup, makeInvite, run, signIn } from './people.ts';
+import { createGroup, expectNoSideways, groupWithTwo, makeInvite, run, signIn } from './people.ts';
 
 async function joinAs(browser: Browser, link: string, who: string, name: string): Promise<Page> {
 	const page = await signIn(browser, who, new URL(link).pathname);
@@ -61,4 +61,65 @@ test('a member reports, the owner removes with reasons, the writer sees why', as
 	await expect(writer.getByRole('heading', { name: 'Deleted of yours' })).toBeVisible();
 	await expect(writer.getByText('Reclame hoort niet op het prikbord.')).toBeVisible();
 	await expect(writer.getByText('It is advertising or spam')).toBeVisible();
+});
+
+test('the owner deletes without a report only with reasons, and the writer sees them', async ({
+	browser
+}) => {
+	const [owner, noor] = await groupWithTwo(browser, 'reden', '/prikbord');
+	const group = `http://reden-${run}.closeknit.localhost:4173`;
+	await noor.getByText('Write a message').click();
+	await noor.getByLabel('Title').fill('Goedkope matrassen');
+	await noor.getByRole('button', { name: 'Post' }).click();
+	await noor.getByRole('link', { name: 'Goedkope matrassen', exact: true }).click();
+	await noor.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
+	const address = noor.url();
+	for (const text of ['Bel mij', 'Eigen reactie']) {
+		await noor.getByLabel('Reply', { exact: true }).fill(text);
+		await noor.getByRole('button', { name: 'Post' }).click();
+		await expect(noor.getByText(text, { exact: true })).toBeVisible();
+	}
+	// One's own goes without reasons.
+	const mine = noor.getByRole('listitem').filter({ hasText: 'Eigen reactie' });
+	await mine.getByRole('button', { name: /^Delete the reply/ }).click();
+	await expect(noor.getByText('Eigen reactie')).toHaveCount(0);
+
+	await owner.goto(address);
+	const reply = owner.getByRole('listitem').filter({ hasText: 'Bel mij' });
+	await reply.locator('summary', { hasText: 'Delete' }).click();
+	await expect(reply.getByLabel('Reasons')).toHaveAttribute('required');
+	// Past the check in the browser, the server asks too.
+	await reply.getByLabel('Reasons').fill('   ');
+	await reply.getByRole('button', { name: 'Delete' }).click();
+	await expect(reply.getByRole('alert')).toHaveText('Write reasons of at most 2000 characters.');
+	await expectNoSideways(owner);
+	await reply.getByLabel('Reasons').fill('Geen telefoonnummers op het prikbord.');
+	await reply.getByRole('button', { name: 'Delete' }).click();
+	await expect(owner.getByText('Bel mij')).toHaveCount(0);
+
+	await owner.locator('summary', { hasText: 'Delete' }).click();
+	await owner.getByLabel('Reasons').fill('Reclame van buiten.');
+	await owner.getByRole('button', { name: 'Delete' }).click();
+	await owner.waitForURL(/\/prikbord\?/);
+
+	await noor.goto(`${group}/chat/groep?lang=en`);
+	await noor.getByRole('textbox', { name: /^Message to/ }).fill('Koop matrassen!');
+	await noor.getByRole('button', { name: 'Send' }).click();
+	await owner.goto(`${group}/chat/groep?lang=en`);
+	const said = owner.getByRole('listitem').filter({ hasText: 'Koop matrassen!' });
+	await said.locator('summary', { hasText: 'Delete' }).click();
+	await said.getByLabel('Reasons').fill('Ook niet in de chat.');
+	await said.getByRole('button', { name: 'Delete' }).click();
+	await expect(owner.getByText('Koop matrassen!')).toHaveCount(0);
+
+	await noor.goto(`${group}/meldingen?lang=en`);
+	await expect(noor.getByRole('heading', { name: 'Deleted of yours' })).toBeVisible();
+	for (const reason of [
+		'Geen telefoonnummers op het prikbord.',
+		'Reclame van buiten.',
+		'Ook niet in de chat.'
+	]) {
+		await expect(noor.getByText(reason)).toBeVisible();
+	}
+	await expect(noor.getByText('Reported as')).toHaveCount(0);
 });

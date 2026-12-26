@@ -44,6 +44,8 @@ const nl = {
 	decisionHint: 'Kort en zakelijk: wat er staat en waarom het wel of niet mag.',
 	decide: 'Besluit opslaan',
 	removeWarning: 'Verwijderen is voor altijd, met de reacties erbij.',
+	removeHint:
+		'Kort en zakelijk: waarom dit weg moet. De schrijver leest dit onder Meldingen. Verwijderen is voor altijd.',
 
 	mineTitle: 'Jouw meldingen',
 	noMine: 'Je hebt niets gemeld.',
@@ -55,7 +57,7 @@ const nl = {
 
 	removalsTitle: 'Van jou verwijderd',
 	removalsLead:
-		'Dit is na een melding weggehaald. Deed een eigenaar of beheerder van de groep dat en ben je het er niet mee eens, praat dan met hen.',
+		'Dit is weggehaald, na een melding of zonder. Deed een eigenaar of beheerder van de groep dat en ben je het er niet mee eens, praat dan met hen.',
 	byOperator: (contact: string) =>
 		`Closeknit nam dit besluit, niet je groep. Niet mee eens? Mail naar ${contact}.`,
 	removalLine: (kind: string, written: string, decided: string) =>
@@ -112,6 +114,8 @@ const en: typeof nl = {
 	decisionHint: 'Short and factual: what it says and why it is or is not allowed.',
 	decide: 'Save decision',
 	removeWarning: 'Deleting is for good, replies included.',
+	removeHint:
+		'Short and factual: why this has to go. The writer reads this under Reports. Deleting is for good.',
 
 	mineTitle: 'Your reports',
 	noMine: 'You have not reported anything.',
@@ -123,7 +127,7 @@ const en: typeof nl = {
 
 	removalsTitle: 'Deleted of yours',
 	removalsLead:
-		'This was taken down after a report. If an owner or admin of the group did that and you disagree, talk to them.',
+		'This was taken down, after a report or without one. If an owner or admin of the group did that and you disagree, talk to them.',
 	byOperator: (contact) =>
 		`Closeknit made this decision, not your group. If you disagree, e-mail ${contact}.`,
 	removalLine: (kind, written, decided) => `${kind} of ${written}, deleted ${decided}`,

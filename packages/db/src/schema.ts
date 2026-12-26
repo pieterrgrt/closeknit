@@ -581,6 +581,38 @@ export const reports = pgTable(
 ).enableRLS();
 
 /**
+ * What an owner or admin deleted of someone else without a report, and why, so the
+ * writer can read it (DSA art. 17). No copy of the text. Closed to the app role:
+ * written through `app.remove_with_reason()`, read by the writer through
+ * `app.my_direct_removals()`.
+ */
+export const removals = pgTable(
+	'removals',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id')
+			.notNull()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		subjectKind: text('subject_kind').notNull(),
+		subjectAuthorActorId: uuid('subject_author_actor_id')
+			.notNull()
+			.references(() => actors.id, { onDelete: 'cascade' }),
+		subjectCreatedAt: timestamp('subject_created_at', { withTimezone: true }).notNull(),
+		reason: text('reason').notNull(),
+		removedByActorId: uuid('removed_by_actor_id').references(() => actors.id, {
+			onDelete: 'set null'
+		}),
+		removedAt: timestamp('removed_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		index('removals_subject_author_idx').on(t.groupId, t.subjectAuthorActorId),
+		index('removals_removed_at_idx').on(t.removedAt),
+		check('removals_subject_kind', sql`${t.subjectKind} in ('post', 'comment', 'message')`),
+		check('removals_reason_length', sql`char_length(${t.reason}) between 1 and 2000`)
+	]
+).enableRLS();
+
+/**
  * The chat: one conversation for the whole group (`subgroup_id` null) and one per
  * floor. A floor's chat is only for the members of that floor; it goes with the
  * floor when that is removed. Nothing is edited: a message is sent or deleted.

@@ -11,7 +11,7 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { withContext } from './context.ts';
-import { myActor, withAuthors, type Author } from './board.ts';
+import { isMine, myActor, withAuthors, type Author } from './board.ts';
 import type { GroupScope } from './groups.ts';
 import { messages } from './schema.ts';
 
@@ -88,7 +88,10 @@ export async function sendMessage(
 	});
 }
 
-/** Deletes a message, for good; false if there is none, or no right to. */
+/**
+ * Deletes one's own message, for good; false if there is none. That of someone else
+ * goes through `removeWithReason()`.
+ */
 export async function deleteMessage(
 	db: Db,
 	scope: GroupScope,
@@ -98,7 +101,9 @@ export async function deleteMessage(
 	const rows = await withContext(db, scope, (tx) =>
 		tx
 			.delete(messages)
-			.where(and(inChat(scope, subgroupId), eq(messages.id, messageId)))
+			.where(
+				and(inChat(scope, subgroupId), eq(messages.id, messageId), isMine(messages.authorActorId))
+			)
 			.returning({ id: messages.id })
 	);
 	return rows.length > 0;

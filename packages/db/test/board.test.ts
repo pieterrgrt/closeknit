@@ -213,7 +213,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		expect(new Set(seen).size).toBe(seen.length);
 	});
 
-	it('lets authors delete their own, owners and admins everything, and others nothing', async () => {
+	it('lets authors delete their own, and nobody that of someone else without reasons', async () => {
 		const scope = await newGroup();
 		const noor = await join(scope, 'Noor');
 		const sam = await join(scope, 'Sam');
@@ -226,7 +226,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		expect(await deleteComment(app.db, noor, post, reply)).toBe(true);
 
 		await createComment(app.db, sam, post, 'Reactie');
-		expect(await deletePost(app.db, scope, post)).toBe(true);
+		expect(await deletePost(app.db, scope, post)).toBe(false);
+		expect(await deletePost(app.db, noor, post)).toBe(true);
 		const left = await owner.db.select().from(comments).where(eq(comments.postId, post));
 		expect(left).toHaveLength(0);
 	});

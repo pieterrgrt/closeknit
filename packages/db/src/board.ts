@@ -9,11 +9,16 @@
  */
 
 import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Db, Tx } from './client.ts';
 import { callInContext as call, withContext } from './context.ts';
 import type { GroupScope } from './groups.ts';
 import { comments, posts, subgroups } from './schema.ts';
 import { likePattern } from './search.ts';
+
+/** Whether the signed-in user wrote it; the policy on `actors` shows no other actor. */
+export const isMine = (author: AnyPgColumn): SQL =>
+	sql`${author} in (select a.id from actors a where a.user_id = app.current_user_id())`;
 
 /** Who wrote something. Without a name if they never gave one. */
 export interface Author {
@@ -264,18 +269,23 @@ export async function setPinned(
 	return rows.length > 0;
 }
 
-/** Deletes a message with its replies, for good; false if there is none, or no right to. */
+/**
+ * Deletes one's own message with its replies, for good; false if there is none. That
+ * of someone else goes through `removeWithReason()`.
+ */
 export async function deletePost(db: Db, scope: GroupScope, postId: string): Promise<boolean> {
 	const rows = await withContext(db, scope, (tx) =>
 		tx
 			.delete(posts)
-			.where(and(eq(posts.groupId, scope.groupId), eq(posts.id, postId)))
+			.where(
+				and(eq(posts.groupId, scope.groupId), eq(posts.id, postId), isMine(posts.authorActorId))
+			)
 			.returning({ id: posts.id })
 	);
 	return rows.length > 0;
 }
 
-/** Deletes a reply, for good; false if there is none, or no right to. */
+/** Deletes one's own reply, for good; false if there is none. */
 export async function deleteComment(
 	db: Db,
 	scope: GroupScope,
@@ -289,7 +299,8 @@ export async function deleteComment(
 				and(
 					eq(comments.groupId, scope.groupId),
 					eq(comments.postId, postId),
-					eq(comments.id, commentId)
+					eq(comments.id, commentId),
+					isMine(comments.authorActorId)
 				)
 			)
 			.returning({ id: comments.id })
