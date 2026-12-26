@@ -81,10 +81,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<p class="meta">
 							{t.removalLine(n.kinds[removal.kind], removal.writtenWhen, removal.decidedWhen)}
 						</p>
-						<p>
-							<span class="label">{t.groundLabel}:</span>
-							{{ ...n.reasons, ...t.reasons }[removal.reason]}
-						</p>
+						{#if removal.reason}
+							<p>
+								<span class="label">{t.groundLabel}:</span>
+								{{ ...n.reasons, ...t.reasons }[removal.reason]}
+							</p>
+						{/if}
 						{#if removal.byOperator}<p class="hint">{t.byOperator(CONTACT)}</p>{/if}
 						<p class="text">{removal.decisionReason}</p>
 					</li>

@@ -24,6 +24,7 @@ import {
 	listSubgroups,
 	markSeen,
 	redeemInvite,
+	removeWithReason,
 	resolveGroupSlug,
 	schema,
 	sendMessage,
@@ -101,6 +102,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('handing over and deleting', () 
 			await createReport(app.db, other, { postId: post, commentId: null }, 'spam', '');
 			await createReport(app.db, me, { postId: post, commentId: reply }, 'other', '');
 		}
+		// And one thing the owner removed with reasons.
+		const gone = await sendMessage(app.db, b, null, 'Reclame');
+		expect(await removeWithReason(app.db, a, 'message', gone, 'Geen reclame')).toBe(true);
 	}
 
 	const inGroup = [
@@ -111,7 +115,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('handing over and deleting', () 
 		'posts',
 		'comments',
 		'messages',
-		'reports'
+		'reports',
+		'removals'
 	];
 
 	async function rowsPerTable(groupId: string): Promise<Record<string, number>> {
@@ -247,7 +252,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('handing over and deleting', () 
 			posts: 1,
 			comments: 1,
 			messages: 2,
-			reports: 0
+			reports: 0,
+			removals: 0
 		});
 		expect(await deleteAccount(app.db, userId)).toBe(false);
 	});

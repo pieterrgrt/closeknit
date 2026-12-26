@@ -16,6 +16,7 @@ import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { chatPerUser } from '#lib/server/rate-limit.js';
+import { takeRemoval } from '#lib/server/remove.js';
 import { takeReport } from '#lib/server/report.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -58,7 +59,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	};
 };
 
-// Who may write and delete is checked in the database: the policies on `messages`.
+// Who may write and delete is checked in the database: the policies on `messages`
+// and `app.remove_with_reason()`.
 export const actions: Actions = {
 	send: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);
@@ -84,12 +86,13 @@ export const actions: Actions = {
 		return takeReport(event, (id) => (id ? { messageId: id } : error(404)));
 	},
 	remove: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals);
-		const { subgroupId } = await channel(scope, params.kanaal);
-		const id = parseId((await request.formData()).get('id'));
-		if (!id || !(await deleteMessage(getDb(), scope, subgroupId, id))) {
-			return fail(400, { error: 'notAllowed' as const, typed: '' });
-		}
+		const group = requireGroup(locals);
+		const { subgroupId } = await channel(group.scope, params.kanaal);
+		const form = await request.formData();
+		const refused = await takeRemoval(group, form, 'message', parseId(form.get('id')), (own) =>
+			deleteMessage(getDb(), group.scope, subgroupId, own)
+		);
+		if (refused) return refused;
 		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
 	}
 };

@@ -110,6 +110,7 @@ export {
 	listMyRemovals,
 	listMyReports,
 	listOpenReports,
+	removeWithReason,
 	type Decision,
 	type MyReport,
 	type OpenReport,

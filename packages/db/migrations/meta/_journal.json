@@ -134,6 +134,13 @@
       "when": 1798217369747,
       "tag": "0018_last_seen",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798295757603,
+      "tag": "0019_removals",
+      "breakpoints": true
     }
   ]
 }

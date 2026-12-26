@@ -23,6 +23,7 @@ import {
 	listOpenReports,
 	listSubgroups,
 	redeemInvite,
+	removeWithReason,
 	schema,
 	sendMessage,
 	setMyFloor,
@@ -281,6 +282,96 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('reports', () => {
 		}
 		expect(await claimReportMail(app.db, sam, mine)).toEqual([await email(scope)]);
 		expect(await claimReportMail(app.db, sam, mine)).toEqual([]);
+	});
+
+	it('lets an owner or admin delete without a report, with reasons the writer sees', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const kim = await join(scope, 'Kim');
+		await makeAdmin(sam);
+		const post = await createPost(app.db, noor, note('Te koop'));
+		const reply = await createComment(app.db, noor, post, 'Bel me');
+		const message = await sendMessage(app.db, noor, null, 'Koop dan');
+
+		// Not without reasons, not by a member, and not one's own.
+		for (const reason of ['', 'x'.repeat(2001)]) {
+			await expect(removeWithReason(app.db, scope, 'post', post, reason)).rejects.toThrow();
+		}
+		expect(await removeWithReason(app.db, kim, 'post', post, 'Weg')).toBe(false);
+		expect(await removeWithReason(app.db, noor, 'post', post, 'Weg')).toBe(false);
+		const own = await createPost(app.db, scope, note('Van de eigenaar'));
+		expect(await removeWithReason(app.db, scope, 'post', own, 'Weg')).toBe(false);
+		// Nor from another group.
+		expect(await removeWithReason(app.db, await newGroup(), 'post', post, 'Weg')).toBe(false);
+		expect(await listMyRemovals(app.db, noor)).toEqual([]);
+
+		expect(await removeWithReason(app.db, sam, 'comment', reply, 'Geen nummers')).toBe(true);
+		expect(await removeWithReason(app.db, scope, 'message', message, 'Geen reclame')).toBe(true);
+		expect(await removeWithReason(app.db, scope, 'post', post, 'Reclame')).toBe(true);
+		expect(await removeWithReason(app.db, scope, 'post', post, 'Reclame')).toBe(false);
+		expect(await getPost(app.db, noor, post)).toBeNull();
+		expect((await listMessages(app.db, noor, null)).messages).toEqual([]);
+
+		expect(await listMyRemovals(app.db, noor)).toMatchObject([
+			{ kind: 'post', reason: null, decisionReason: 'Reclame', byOperator: false },
+			{ kind: 'message', reason: null, decisionReason: 'Geen reclame' },
+			{ kind: 'comment', reason: null, decisionReason: 'Geen nummers' }
+		]);
+		for (const other of [scope, sam, kim, { ...(await newGroup()), userId: noor.userId }]) {
+			expect(await listMyRemovals(app.db, other)).toEqual([]);
+		}
+	});
+
+	it('closes the open reports about it, and tells the writer once', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const post = await createPost(app.db, noor, note('Te koop'));
+		const reply = await createComment(app.db, sam, post, 'Oplichter');
+		await createReport(app.db, sam, { postId: post, commentId: null }, 'spam', '');
+		await createReport(app.db, noor, { postId: post, commentId: reply }, 'harassment', '');
+
+		expect(await removeWithReason(app.db, scope, 'post', post, 'Reclame')).toBe(true);
+		expect(await listOpenReports(app.db, scope)).toEqual([]);
+		for (const reporter of [sam, noor]) {
+			expect(await listMyReports(app.db, reporter)).toMatchObject([
+				{ status: 'removed', decisionReason: 'Reclame' }
+			]);
+		}
+		expect(await listMyRemovals(app.db, noor)).toMatchObject([{ kind: 'post', reason: 'spam' }]);
+		expect(await listMyRemovals(app.db, sam)).toMatchObject([
+			{ kind: 'comment', reason: 'harassment' }
+		]);
+
+		// Only a reply was reported: then the writer of the message still gets reasons.
+		const second = await createPost(app.db, noor, note('Nog eens'));
+		const under = await createComment(app.db, sam, second, 'Weer jij');
+		await createReport(app.db, noor, { postId: second, commentId: under }, 'harassment', '');
+		expect(await removeWithReason(app.db, scope, 'post', second, 'Weer reclame')).toBe(true);
+		expect((await listMyRemovals(app.db, noor))[0]).toMatchObject({
+			kind: 'post',
+			reason: null,
+			decisionReason: 'Weer reclame'
+		});
+	});
+
+	it('does not let an admin delete in the chat of a floor they are not on', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const floor = (await listSubgroups(app.db, scope))[0]!.id;
+		await setMyFloor(app.db, noor, floor);
+		const message = await sendMessage(app.db, noor, floor, 'Op de gang');
+		expect(await removeWithReason(app.db, scope, 'message', message, 'Weg')).toBe(false);
+		await setMyFloor(app.db, scope, floor);
+		expect(await removeWithReason(app.db, scope, 'message', message, 'Weg')).toBe(true);
+	});
+
+	it('gives the app role no way to read or write removals itself', async () => {
+		const scope = await newGroup();
+		const { removals } = schema;
+		await expect(withContext(app.db, scope, (tx) => tx.select().from(removals))).rejects.toThrow();
+		await expect(withContext(app.db, scope, (tx) => tx.delete(removals))).rejects.toThrow();
 	});
 
 	it('keeps groups apart and gives the app role no way to write reports itself', async () => {

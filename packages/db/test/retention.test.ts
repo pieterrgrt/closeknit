@@ -17,6 +17,7 @@ import {
 	getSessionUser,
 	purgeExpired,
 	redeemInvite,
+	removeWithReason,
 	schema,
 	type Database,
 	type GroupScope
@@ -98,5 +99,18 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('retention', () => {
 		expect(left.map((r) => r.id).sort()).toEqual([recent, open].sort());
 		// The reported messages themselves stay.
 		expect(await owner.db.select().from(schema.posts)).toHaveLength(3);
+
+		// The reasons for something removed without a report go after the same period.
+		const { removals } = schema;
+		for (const title of ['oud', 'net niet']) {
+			const id = await createPost(app.db, noor, { title, body: '', subgroupId: null });
+			expect(await removeWithReason(app.db, scope, 'post', id, title)).toBe(true);
+		}
+		await owner.db
+			.update(removals)
+			.set({ removedAt: sql`now() - interval '6 months'` })
+			.where(eq(removals.reason, 'oud'));
+		expect((await purgeExpired(app.db)).reports).toBe(1);
+		expect((await owner.db.select().from(removals)).map((r) => r.reason)).toEqual(['net niet']);
 	});
 });

@@ -31,14 +31,14 @@ export const privacyText: Record<
 				text: [
 					'Je e-mailadres, om je een inloglink te sturen, om je te mailen als iemand in je groep iets dringends op het prikbord zet en, als je eigenaar of beheerder van een groep bent, als daar iets is gemeld; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Per groep onthouden we of je die dringende e-mails wilt ontvangen. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
-					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Meldingen die je doet of die over jouw berichten gaan.',
+					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Meldingen die je doet of die over jouw berichten gaan. Verwijdert een eigenaar of beheerder zonder melding een bericht, reactie of chatbericht van jou: de motivering, wie het deed en wanneer, en van wanneer het was, niet de tekst.',
 					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
 				]
 			},
 			{
 				heading: 'Waarom',
 				text: [
-					'Om Closeknit te laten werken: je laten inloggen, je groep tonen en je berichten aan je buren laten zien (art. 6 lid 1 sub b AVG). Meldingen behandelen we omdat de Digital Services Act dat vraagt (art. 6 lid 1 sub c AVG; art. 16 en 17 DSA). Logboeken houden we om de dienst veilig te houden (art. 6 lid 1 sub f AVG).'
+					'Om Closeknit te laten werken: je laten inloggen, je groep tonen en je berichten aan je buren laten zien (art. 6 lid 1 sub b AVG). Meldingen behandelen we en motiveringen bewaren we omdat de Digital Services Act dat vraagt (art. 6 lid 1 sub c AVG; art. 16 en 17 DSA). Logboeken houden we om de dienst veilig te houden (art. 6 lid 1 sub f AVG).'
 				]
 			},
 			{
@@ -56,9 +56,9 @@ export const privacyText: Record<
 			{
 				heading: 'Hoe lang',
 				text: [
-					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten, reacties, activiteiten, peilingen en spullen kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook als die ze kan zien. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en meldingen gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
+					'Je account en je gegevens bewaren we tot ze worden verwijderd. Berichten, reacties, activiteiten, peilingen en spullen kun je zelf wissen zolang je lid bent, en de beheerder van je groep kan dat ook als die ze kan zien. Ze blijven staan als je de groep verlaat; mail ons dan, of verwijder je account. Dat kan op de inlogpagina: je profiel, lidmaatschappen, berichten, reacties, chat, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen, meldingen en motiveringen over jouw berichten gaan dan meteen weg. Ben je eigenaar van een groep, dan draag je die eerst over of verwijder je hem met alles erin.',
 					'Een inloglink werkt 15 minuten en één keer. Het e-mailadres dat bij een link hoort, wissen we vanaf een dag nadat de link is verlopen, bij de eerstvolgende aanvraag. Je blijft 30 dagen ingelogd; de gegevens van een verlopen sessie wissen we binnen een uur.',
-					'Een melding wissen we zes maanden na de beslissing, of eerder als de groep verdwijnt of het account wordt verwijderd van wie de melding deed of over wie ze gaat. Een melding waarover nog niet is beslist, blijft staan.',
+					'Een melding wissen we zes maanden na de beslissing, of eerder als de groep verdwijnt of het account wordt verwijderd van wie de melding deed of over wie ze gaat. Een melding waarover nog niet is beslist, blijft staan. De motivering bij iets wat zonder melding is verwijderd, wissen we zes maanden na het verwijderen, of eerder als de groep of het account van de schrijver verdwijnt.',
 					'De webserver die http doorstuurt naar https houdt een logboek met IP-adressen bij, dat we 14 dagen bewaren. Logboeken van de app kunnen bij een fout je e-mailadres bevatten, en onze mailserver legt in zijn logboek vast naar welk adres elke e-mail gaat. Ook die logboeken wissen we na 14 dagen.'
 				]
 			},
@@ -77,12 +77,12 @@ export const privacyText: Record<
 			{
 				heading: 'Je rechten',
 				text: [
-					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten, reacties, chatberichten, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en de meldingen die je deed downloaden. Voor de rest, zoals wat je schreef in een groep die je hebt verlaten en meldingen over jou, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
+					'Op de inlogpagina kun je onder ‘Gegevens downloaden’ je profiel, passkeys, groepen, berichten, reacties, chatberichten, activiteiten, aanmeldingen, peilingen, stemmen, spullen, aanvragen en de meldingen die je deed downloaden. Voor de rest, zoals wat je schreef in een groep die je hebt verlaten en meldingen en motiveringen over jou, mail je ons. Je kunt je gegevens laten inzien, verbeteren of verwijderen, de verwerking laten beperken, ze laten overdragen en bezwaar maken (art. 15–21 AVG).',
 					`Mail daarvoor naar ${CONTACT}. Je kunt ook een klacht indienen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit, of bij de toezichthouder in je eigen land.`
 				]
 			}
 		],
-		updated: 'Stand: 25 december 2026.'
+		updated: 'Stand: 26 december 2026.'
 	},
 	en: {
 		title: 'Privacy',
@@ -96,14 +96,14 @@ export const privacyText: Record<
 				text: [
 					'Your e-mail address, to send you a sign-in link, to e-mail you when someone in your group posts something urgent on the notice board and, if you are the owner or an admin of a group, when something there has been reported; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Per group we keep whether you want to receive those urgent e-mails. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
-					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. Reports you make or that concern your messages.',
+					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. Reports you make or that concern your messages. If an owner or admin deletes a message, reply or chat message of yours without a report: the reasons, who did it and when, and when it was written, not the text.',
 					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
 				]
 			},
 			{
 				heading: 'Why',
 				text: [
-					'To make Closeknit work: to sign you in, show your group and show your messages to your neighbours (Art. 6(1)(b) GDPR). We handle reports because the Digital Services Act requires it (Art. 6(1)(c) GDPR; Art. 16 and 17 DSA). We keep logs to keep the service secure (Art. 6(1)(f) GDPR).'
+					'To make Closeknit work: to sign you in, show your group and show your messages to your neighbours (Art. 6(1)(b) GDPR). We handle reports and keep reasons because the Digital Services Act requires it (Art. 6(1)(c) GDPR; Art. 16 and 17 DSA). We keep logs to keep the service secure (Art. 6(1)(f) GDPR).'
 				]
 			},
 			{
@@ -121,9 +121,9 @@ export const privacyText: Record<
 			{
 				heading: 'How long',
 				text: [
-					'We keep your account and your data until they are deleted. You can delete your messages, replies, activities, polls and things yourself while you are a member, and so can your group’s admin if they can see them. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat, activities, sign-ups, polls, votes, things, requests and reports then go at once. If you own a group, you first hand it over or delete it with everything in it.',
+					'We keep your account and your data until they are deleted. You can delete your messages, replies, activities, polls and things yourself while you are a member, and so can your group’s admin if they can see them. They remain if you leave the group; e-mail us then, or delete your account. You can do that on the sign-in page: your profile, memberships, messages, replies, chat, activities, sign-ups, polls, votes, things, requests, reports and the reasons about your messages then go at once. If you own a group, you first hand it over or delete it with everything in it.',
 					'A sign-in link works for 15 minutes, once. We delete the e-mail address stored with a link from one day after it expired, at the next request. You stay signed in for 30 days; we delete the record of an expired session within an hour.',
-					'We delete a report six months after the decision, or earlier if the group or the account of the person who made the report, or whom it concerns, is deleted. A report that has not been decided yet stays.',
+					'We delete a report six months after the decision, or earlier if the group or the account of the person who made the report, or whom it concerns, is deleted. A report that has not been decided yet stays. We delete the reasons for something removed without a report six months after the removal, or earlier if the group or the writer’s account is deleted.',
 					'The web server that forwards http to https keeps a log with IP addresses, which we keep for 14 days. The app’s logs can contain your e-mail address when something fails, and our mail server records in its log which address each e-mail goes to. We delete those logs after 14 days as well.'
 				]
 			},
@@ -142,12 +142,12 @@ export const privacyText: Record<
 			{
 				heading: 'Your rights',
 				text: [
-					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages, replies, chat messages, activities, sign-ups, polls, votes, things, requests and the reports you made. For the rest, such as what you wrote in a group you have left and reports about you, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
+					'On the sign-in page, ‘Download data’ gives you your profile, passkeys, groups, messages, replies, chat messages, activities, sign-ups, polls, votes, things, requests and the reports you made. For the rest, such as what you wrote in a group you have left and reports and reasons about you, e-mail us. You can ask to see, correct or delete your data, restrict its processing, receive it in a portable form and object (Art. 15–21 GDPR).',
 					`E-mail ${CONTACT} for this. You can also complain to the Berliner Beauftragte für Datenschutz und Informationsfreiheit, or to the supervisory authority in your own country.`
 				]
 			}
 		],
-		updated: 'Last updated: 25 December 2026.'
+		updated: 'Last updated: 26 December 2026.'
 	}
 };
 
@@ -172,7 +172,7 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Beslissen',
 					text: [
-						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen; daar komt nu geen motivering bij.'
+						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen. Bij een bericht, reactie of chatbericht van een ander schrijft die daar een motivering bij, en die ziet de schrijver. Reacties die met een bericht mee verdwijnen, krijgen geen eigen motivering. Bij een activiteit, peiling of voorwerp komt nu geen motivering.'
 					]
 				},
 				{
@@ -202,7 +202,7 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Deciding',
 					text: [
-						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report; no reasons are given for that at present.'
+						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report. For someone else’s message, reply or chat message they give reasons, which the writer sees. Replies that go along with a deleted message get no reasons of their own. For an activity, poll or thing no reasons are given at present.'
 					]
 				},
 				{

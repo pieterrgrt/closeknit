@@ -125,7 +125,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
 		expect([...older.messages, ...newest.messages].map((m) => m.body)).toEqual(sent);
 	});
 
-	it('lets authors delete their own, owners and admins everything, and others nothing', async () => {
+	it('lets authors delete their own, and nobody that of someone else without reasons', async () => {
 		const scope = await newGroup();
 		const noor = await join(scope, 'Noor');
 		const sem = await join(scope, 'Sem');
@@ -133,7 +133,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
 		const fromSem = await sendMessage(app.db, sem, null, 'Van Sem');
 		expect(await deleteMessage(app.db, sem, null, fromNoor)).toBe(false);
 		expect(await deleteMessage(app.db, noor, null, fromNoor)).toBe(true);
-		expect(await deleteMessage(app.db, scope, null, fromSem)).toBe(true);
+		expect(await deleteMessage(app.db, scope, null, fromSem)).toBe(false);
+		expect(await deleteMessage(app.db, sem, null, fromSem)).toBe(true);
 		const left = await owner.db.select().from(messages).where(eq(messages.groupId, scope.groupId));
 		expect(left).toEqual([]);
 	});

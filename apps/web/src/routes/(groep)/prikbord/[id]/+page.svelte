@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
@@ -99,7 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</form>
 				</details>
 			{/if}
-			{#if data.post.removable}
+			{#if data.post.mine}
 				<details>
 					<summary>{t.removePost}</summary>
 					<form method="POST" action="{data.actionQuery}/remove">
@@ -107,6 +108,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<button type="submit" class="btn">{t.remove}</button>
 					</form>
 				</details>
+			{:else if data.post.removable}
+				<RemoveForm
+					lang={data.lang}
+					action="{data.actionQuery}/remove"
+					label={t.removePost}
+					id={data.post.id}
+					warning={t.removePostWarning}
+					failed={form}
+				/>
 			{/if}
 		</div>
 	{/if}
@@ -134,7 +144,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								sent={reported === comment.id}
 							/>
 						{/if}
-						{#if comment.removable}
+						{#if comment.mine}
 							<form method="POST" action="{data.actionQuery}/removeComment">
 								<input type="hidden" name="id" value={comment.id} />
 								<button
@@ -143,6 +153,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 									aria-label={t.removeComment(comment.author.name ?? t.noName)}>{t.remove}</button
 								>
 							</form>
+						{:else if comment.removable}
+							<RemoveForm
+								lang={data.lang}
+								action="{data.actionQuery}/removeComment"
+								label={t.removeComment(comment.author.name ?? t.noName)}
+								id={comment.id}
+								failed={form}
+							/>
 						{/if}
 					</li>
 				{/each}

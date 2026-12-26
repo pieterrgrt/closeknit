@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import NewMark from '#lib/components/NewMark.svelte';
+	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
@@ -22,9 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const b = $derived(boardText[data.lang]);
 	const r = $derived(reportText[data.lang]);
 	// Back to the same page of the chat, so the answer is next to the message.
-	const reportAction = $derived(
-		`${data.actionQuery}${data.before ? `before=${data.before}&` : ''}/report`
-	);
+	const samePage = $derived(`${data.actionQuery}${data.before ? `before=${data.before}&` : ''}`);
+	const reportAction = $derived(`${samePage}/report`);
 	const reported = $derived(form && 'reported' in form ? form.reported : null);
 	const reportError = (id: string) =>
 		form && 'reportError' in form && form.target === id ? form.reportError : null;
@@ -94,16 +94,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							sent={reported === message.id}
 						/>
 					{/if}
-					{#if message.removable}
+					{#if message.mine}
 						<form method="POST" action="{data.actionQuery}/remove">
 							<input type="hidden" name="id" value={message.id} />
-							<button
-								type="submit"
-								class="link"
-								aria-label={message.mine ? t.removeOwn : t.remove(message.author.name ?? b.noName)}
-								>{b.remove}</button
-							>
+							<button type="submit" class="link" aria-label={t.removeOwn}>{b.remove}</button>
 						</form>
+					{:else if message.removable}
+						<RemoveForm
+							lang={data.lang}
+							action="{samePage}/remove"
+							label={t.remove(message.author.name ?? b.noName)}
+							id={message.id}
+							failed={form}
+						/>
 					{/if}
 				</li>
 			{/each}
@@ -137,7 +140,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				required
 				maxlength={LIMITS.chatMessage}
 				placeholder={t.message(name)}
-				value={form?.typed ?? ''}></textarea>
+				value={form && 'typed' in form ? form.typed : ''}></textarea>
 			<button type="submit" class="btn btn-primary send">
 				<Icon name="send" size={20} />
 				{t.send}

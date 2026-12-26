@@ -6,7 +6,8 @@
  *
  * Members report through `app.report()` and `app.report_message()`, owners and
  * admins decide through `app.decide_report()`; the app role cannot write to `reports` itself. Who
- * reported something is never shown, not even to admins.
+ * reported something is never shown, not even to admins. Without a report they delete
+ * through `app.remove_with_reason()`, which asks for reasons too.
  */
 
 import { and, desc, eq, sql } from 'drizzle-orm';
@@ -57,11 +58,12 @@ export interface MyReport {
 	postTitle: string | null;
 }
 
-/** Something of the signed-in member that was removed after a report or a notice. */
+/** Something of the signed-in member that was removed by someone else. */
 export interface Removal {
 	kind: ReportKind | NoticeKind;
 	subjectCreatedAt: Date;
-	reason: ReportReason | NoticeReason;
+	/** What it was reported as; null if an owner or admin removed it without a report. */
+	reason: ReportReason | NoticeReason | null;
 	decisionReason: string;
 	decidedAt: Date;
 	/** Decided by Closeknit, not by the group. */
@@ -201,7 +203,7 @@ export async function listMyReports(db: Db, scope: GroupScope): Promise<MyReport
 	});
 }
 
-/** What of the signed-in member was removed after a report, newest first. */
+/** What of the signed-in member someone else removed, with or without a report; newest first. */
 export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal[]> {
 	return withContext(db, scope, async (tx) => {
 		const rows = await tx.execute<{
@@ -211,7 +213,11 @@ export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal
 			decision_reason: string;
 			decided_at: string | Date;
 			by_operator: boolean;
-		}>(sql`select * from app.my_removals()`);
+		}>(sql`select * from app.my_removals()
+			union all
+			select subject_kind, subject_created_at, null, reason, removed_at, false
+				from app.my_direct_removals()
+			order by decided_at desc`);
 		return rows.map((r) => ({
 			kind: r.subject_kind,
 			subjectCreatedAt: new Date(r.subject_created_at),
@@ -220,6 +226,26 @@ export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal
 			decidedAt: new Date(r.decided_at),
 			byOperator: r.by_operator
 		}));
+	});
+}
+
+/**
+ * As an owner or admin, deletes something someone else wrote, for good, and keeps the
+ * reasons for the writer. Closes the open reports about it with the same reasons.
+ * False if it is not there (any more), is one's own, or there is no right to.
+ */
+export async function removeWithReason(
+	db: Db,
+	scope: GroupScope,
+	kind: ReportKind,
+	subjectId: string,
+	reason: string
+): Promise<boolean> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx.execute<{ ok: boolean }>(
+			sql`select app.remove_with_reason(${kind}, ${subjectId}::uuid, ${reason}) as ok`
+		);
+		return rows[0]!.ok === true;
 	});
 }
 

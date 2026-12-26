@@ -16,6 +16,7 @@ import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { writesPerUser } from '#lib/server/rate-limit.js';
+import { takeRemoval } from '#lib/server/remove.js';
 import { takeReport } from '#lib/server/report.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -42,7 +43,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	};
 };
 
-// Who may pin and delete is checked in the database: the policies on `posts` and `comments`.
+// Who may pin and delete is checked in the database: the policies on `posts` and
+// `comments`, and `app.remove_with_reason()`.
 export const actions: Actions = {
 	comment: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);
@@ -70,12 +72,13 @@ export const actions: Actions = {
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
 	removeComment: async ({ request, params, locals, url }) => {
-		const { scope } = requireGroup(locals);
+		const group = requireGroup(locals);
 		const id = postId(params);
-		const commentId = parseId((await request.formData()).get('id'));
-		if (!commentId || !(await deleteComment(getDb(), scope, id, commentId))) {
-			return fail(400, { error: 'notAllowed' as const });
-		}
+		const form = await request.formData();
+		const refused = await takeRemoval(group, form, 'comment', parseId(form.get('id')), (own) =>
+			deleteComment(getDb(), group.scope, id, own)
+		);
+		if (refused) return refused;
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
 	report: async (event) => {
@@ -102,11 +105,13 @@ export const actions: Actions = {
 		}
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},
-	remove: async ({ params, locals, url }) => {
-		const { scope } = requireGroup(locals);
-		if (!(await deletePost(getDb(), scope, postId(params)))) {
-			return fail(400, { error: 'notAllowed' as const });
-		}
+	remove: async ({ request, params, locals, url }) => {
+		const group = requireGroup(locals);
+		const form = await request.formData();
+		const refused = await takeRemoval(group, form, 'post', postId(params), (own) =>
+			deletePost(getDb(), group.scope, own)
+		);
+		if (refused) return refused;
 		redirect(303, `/prikbord${langQuery(url)}`);
 	}
 };
