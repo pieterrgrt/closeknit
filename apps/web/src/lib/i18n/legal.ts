@@ -151,6 +151,71 @@ export const privacyText: Record<
 	}
 };
 
+/** Terms on content (Art. 14 DSA). Like the privacy statement: only what the app actually does. */
+export const termsText: Record<Lang, { title: string; sections: LegalSection[]; updated: string }> =
+	{
+		nl: {
+			title: 'Voorwaarden',
+			sections: [
+				{
+					heading: 'Wat niet mag',
+					text: [
+						'Je plaatst niets wat strafbaar of onrechtmatig is, niets wat iemand beledigt, bedreigt of pest, geen gegevens of foto’s van iemand zonder toestemming, en geen reclame of spam.'
+					]
+				},
+				{
+					heading: 'Melden',
+					text: [
+						'Elk lid kan een bericht, reactie of chatbericht melden. De eigenaar en beheerders van de groep zien wat er gemeld is en waarom, niet wie het meldde.'
+					]
+				},
+				{
+					heading: 'Beslissen',
+					text: [
+						'Een eigenaar of beheerder, dus een mens, beslist of iets blijft staan of wordt verwijderd en schrijft daar een motivering bij. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie iets is verwijderd, ziet de reden.'
+					]
+				},
+				{
+					heading: 'Niet eens met een beslissing?',
+					text: [
+						'Bespreek het met de beheerders van je groep, of schrijf ons via het contactpunt in het impressum. Je kunt ook naar de rechter.'
+					]
+				}
+			],
+			updated: 'Stand: 26 december 2026.'
+		},
+		en: {
+			title: 'Terms',
+			sections: [
+				{
+					heading: 'What is not allowed',
+					text: [
+						'You do not post anything criminal or unlawful, anything that insults, threatens or bullies someone, anyone’s data or photos without their consent, or advertising or spam.'
+					]
+				},
+				{
+					heading: 'Reporting',
+					text: [
+						'Every member can report a message, reply or chat message. The group’s owner and admins see what was reported and why, not who reported it.'
+					]
+				},
+				{
+					heading: 'Deciding',
+					text: [
+						'An owner or admin, so a person, decides whether something stays or is removed and gives reasons. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed sees the reason.'
+					]
+				},
+				{
+					heading: 'Do you disagree with a decision?',
+					text: [
+						'Discuss it with your group’s admins, or write to us through the point of contact in the Impressum. You can also go to court.'
+					]
+				}
+			],
+			updated: 'Last updated: 26 December 2026.'
+		}
+	};
+
 /** § 5 DDG. The German version is the binding one and is always shown. */
 export const impressumGerman = {
 	intro: 'Angaben gemäß § 5 DDG',

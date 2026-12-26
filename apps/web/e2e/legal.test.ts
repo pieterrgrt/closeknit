@@ -23,6 +23,20 @@ for (const path of ['/privacy', '/impressum', '/contact']) {
 	}
 }
 
+for (const [lang, title] of [
+	['nl', 'Voorwaarden'],
+	['en', 'Terms']
+]) {
+	test(`the footer leads to the terms in ${lang}, which fit a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/inloggen?lang=${lang}`);
+		await page.getByRole('contentinfo').getByRole('link', { name: title }).click();
+		await expect(page).toHaveURL(new RegExp(`/voorwaarden\\?lang=${lang}$`));
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+	});
+}
+
 test('the contact form checks, keeps what was typed, and confirms', async ({ page }) => {
 	await page.goto('/impressum?lang=nl');
 	await page.getByRole('link', { name: 'contactformulier', exact: true }).click();

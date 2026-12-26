@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import { LIMITS, slugify } from '#lib/group-input.js';
 	import { groupText } from '#lib/i18n/groups.js';
@@ -119,6 +120,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			<p id="displayName-hint" class="hint">{t.yourNameHint}</p>
 			{@render problem('displayName')}
 		</div>
+
+		<p class="hint">
+			{t.termsHint}
+			<a href={resolve(`/voorwaarden?lang=${data.lang}`)}>{t.termsLink}</a>.
+		</p>
 
 		<button type="submit" class="btn btn-primary big">{t.create}</button>
 	</form>
