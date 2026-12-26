@@ -1,6 +1,6 @@
 {
   "id": "6f1a25ce-4731-451e-9336-6b11b21792d6",
-  "prevId": "9592cc90-d257-45d6-b1c6-6f522f8f1e88",
+  "prevId": "eb0dc3cf-dd49-491c-9079-7ce31d2b9a03",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1366,6 +1366,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "urgent_mail": {
+          "name": "urgent_mail",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         },
         "joined_at": {
           "name": "joined_at",

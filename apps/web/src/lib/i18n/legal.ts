@@ -29,7 +29,7 @@ export const privacyText: Record<
 			{
 				heading: 'Wat we opslaan',
 				text: [
-					'Je e-mailadres, om je een inloglink te sturen, om je te mailen als iemand in je groep iets dringends op het prikbord zet en, als je eigenaar of beheerder van een groep bent, als daar iets is gemeld; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
+					'Je e-mailadres, om je een inloglink te sturen, om je te mailen als iemand in je groep iets dringends op het prikbord zet en, als je eigenaar of beheerder van een groep bent, als daar iets is gemeld; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Per groep onthouden we of je die dringende e-mails wilt ontvangen. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
 					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Meldingen die je doet of die over jouw berichten gaan.',
 					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
@@ -82,7 +82,7 @@ export const privacyText: Record<
 				]
 			}
 		],
-		updated: 'Stand: 23 december 2026.'
+		updated: 'Stand: 25 december 2026.'
 	},
 	en: {
 		title: 'Privacy',
@@ -94,7 +94,7 @@ export const privacyText: Record<
 			{
 				heading: 'What we store',
 				text: [
-					'Your e-mail address, to send you a sign-in link, to e-mail you when someone in your group posts something urgent on the notice board and, if you are the owner or an admin of a group, when something there has been reported; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
+					'Your e-mail address, to send you a sign-in link, to e-mail you when someone in your group posts something urgent on the notice board and, if you are the owner or an admin of a group, when something there has been reported; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Per group we keep whether you want to receive those urgent e-mails. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
 					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. Reports you make or that concern your messages.',
 					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
@@ -147,7 +147,7 @@ export const privacyText: Record<
 				]
 			}
 		],
-		updated: 'Last updated: 23 December 2026.'
+		updated: 'Last updated: 25 December 2026.'
 	}
 };
 

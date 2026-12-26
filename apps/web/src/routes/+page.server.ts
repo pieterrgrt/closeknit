@@ -5,19 +5,22 @@ import { fail, redirect } from '@sveltejs/kit';
 import {
 	addFloor,
 	deleteSubgroup,
+	getMyUrgentMail,
 	hasSqlState,
 	listEvents,
 	listMembers,
 	listPolls,
 	listPosts,
 	listSubgroups,
-	setMyFloor
+	setMyFloor,
+	setMyUrgentMail
 } from '@closeknit/db';
 import { LIMITS, cleanLine, parseId } from '#lib/group-input.js';
 import { formatPeriod } from '#lib/i18n/events.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { groupFrame, langQuery, requireGroup } from '#lib/server/group.js';
+import { settingsPerUser } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // `/` is the home page of the site, and on a subdomain that of the group. Whoever
@@ -29,12 +32,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 	const { scope } = requireGroup(locals);
 	const db = getDb();
-	const [members, floors, calendar, board, polls] = await Promise.all([
+	const [members, floors, calendar, board, polls, urgentMail] = await Promise.all([
 		listMembers(db, scope),
 		listSubgroups(db, scope),
 		listEvents(db, scope),
 		listPosts(db, scope),
-		listPolls(db, scope)
+		listPolls(db, scope),
+		getMyUrgentMail(db, scope)
 	]);
 	const active = members.filter((m) => m.status === 'active').length;
 	// A message for a floor is only on the start page for the people on that floor.
@@ -71,6 +75,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		home: false as const,
 		...(await groupFrame(locals, url)),
 		floors,
+		urgentMail,
 		memberCount: active,
 		pendingCount: members.length - active,
 		events,
@@ -88,6 +93,17 @@ export const actions: Actions = {
 		const id = parseId(value);
 		if (id && !floors.some((f) => f.id === id)) return fail(400, { error: 'notAllowed' as const });
 		await setMyFloor(getDb(), scope, id);
+		redirect(303, `/${langQuery(url)}`);
+	},
+	urgentMail: async ({ request, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		if (!settingsPerUser.take(scope.userId)) {
+			return fail(429, { error: 'tooManyAttempts' as const });
+		}
+		const on = (await request.formData()).get('urgentMail') === 'on';
+		if (!(await setMyUrgentMail(getDb(), scope, on))) {
+			return fail(400, { error: 'notAllowed' as const });
+		}
 		redirect(303, `/${langQuery(url)}`);
 	},
 	addFloor: async ({ request, locals, url }) => {
