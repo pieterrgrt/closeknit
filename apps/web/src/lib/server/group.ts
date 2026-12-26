@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
-import { groupForMember, resolveGroupSlug, type GroupScope } from '@closeknit/db';
+import {
+	groupForMember,
+	resolveGroupSlug,
+	unseenCounts,
+	type GroupScope,
+	type SeenArea,
+	type UnseenCounts
+} from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
 import type { LangQuery } from '#lib/i18n/login.js';
 import { getDb } from './db.js';
@@ -61,9 +68,29 @@ export function requireGroup(locals: App.Locals): GroupAccess {
 	};
 }
 
+/** The page whose messages are marked as seen on this request, if it is one. */
+function areaOf(pathname: string): SeenArea | null {
+	if (pathname === '/prikbord' || pathname.startsWith('/prikbord/')) return 'board';
+	if (pathname === '/chat' || pathname.startsWith('/chat/')) return 'chat';
+	if (pathname === '/agenda' || pathname.startsWith('/agenda/')) return 'calendar';
+	return null;
+}
+
+/**
+ * What is new on the board, in the chat and in the calendar, for the dots in the
+ * navigation. The page being opened marks itself as seen at the same moment, so its
+ * own dot does not show.
+ */
+async function unseenFor(scope: GroupScope, url: URL): Promise<UnseenCounts> {
+	const counts = await unseenCounts(getDb(), scope);
+	const here = areaOf(url.pathname);
+	if (here) counts[here] = 0;
+	return counts;
+}
+
 /** What the frame of every page in a group needs; see GroupScreen. */
-export function groupFrame(locals: App.Locals, url: URL) {
-	const { group, isAdmin } = requireGroup(locals);
+export async function groupFrame(locals: App.Locals, url: URL) {
+	const { group, isAdmin, scope } = requireGroup(locals);
 	const query = langQuery(url);
 	return {
 		lang: locals.lang,
@@ -72,7 +99,8 @@ export function groupFrame(locals: App.Locals, url: URL) {
 		actionQuery: query ? (`${query}&` as const) : ('?' as const),
 		groupName: group.name,
 		isAdmin,
-		groupsUrl: `${siteRoot(url, ORIGIN).origin}/groepen${query}`
+		groupsUrl: `${siteRoot(url, ORIGIN).origin}/groepen${query}`,
+		unseen: await unseenFor(scope, url)
 	};
 }
 

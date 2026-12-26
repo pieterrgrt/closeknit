@@ -25,6 +25,7 @@ import {
 import type { Attendance } from './events.ts';
 import type { ItemKind, ItemStatus } from './items.ts';
 import { pollAnswers } from './polls.ts';
+import type { SeenArea } from './seen.ts';
 import type { ReportKind, ReportReason, ReportStatus } from './reports.ts';
 import {
 	actors,
@@ -32,6 +33,7 @@ import {
 	eventAttendees,
 	events,
 	items,
+	lastSeen,
 	memberships,
 	messages,
 	polls,
@@ -153,6 +155,8 @@ export interface AccountGroup extends Partial<AccountActivity> {
 	comments?: AccountComment[];
 	messages?: AccountMessage[];
 	reports?: AccountReport[];
+	/** When the member last opened the board, the chat and the calendar. */
+	lastSeen?: { area: SeenArea; seenAt: Date }[];
 }
 
 export interface AccountExport {
@@ -389,9 +393,14 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 		const [activity] = await tx.execute<{ data: AccountActivity }>(
 			sql`select app.my_activity() as data`
 		);
+		const seenRows = await tx
+			.select({ area: lastSeen.area, seenAt: lastSeen.seenAt })
+			.from(lastSeen)
+			.orderBy(asc(lastSeen.area));
 		return {
 			...base,
 			...activity!.data,
+			lastSeen: seenRows,
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
 			posts: postRows.map(({ id, title, body, pinned, urgent, floor, createdAt }) => ({

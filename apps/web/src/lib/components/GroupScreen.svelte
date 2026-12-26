@@ -16,7 +16,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		title,
 		children
 	}: {
-		data: { lang: Lang; query: LangQuery; groupName: string; isAdmin: boolean; groupsUrl: string };
+		data: {
+			lang: Lang;
+			query: LangQuery;
+			groupName: string;
+			isAdmin: boolean;
+			groupsUrl: string;
+			unseen?: { board: number; chat: number; calendar: number };
+		};
 		title: string;
 		children: Snippet;
 	} = $props();
@@ -29,21 +36,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const inLending = $derived(page.url.pathname.startsWith('/uitleen'));
 </script>
 
+<!-- A number in a frame, never colour alone; the name says what it counts. -->
+{#snippet count(n: number, label: (n: number) => string)}
+	{#if n > 0}
+		<span class="new" role="img" aria-label={label(n)}>{t.newCount(n)}</span>
+	{/if}
+{/snippet}
+
 <AuthScreen lang={data.lang} {title} name={data.groupName} top>
 	{#snippet nav()}
 		<nav aria-label={data.groupName}>
 			<a href={resolve(`/${data.query}`)} aria-current={here('/')}>{t.navHome}</a>
 			<a
 				href={resolve(`/(groep)/prikbord${data.query}`)}
-				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}>{t.navBoard}</a
+				aria-current={here('/prikbord') ?? (onBoard ? 'true' : undefined)}
+				>{t.navBoard}{@render count(data.unseen?.board ?? 0, t.newBoardLabel)}</a
 			>
 			<a
 				href={resolve(`/(groep)/chat${data.query}`)}
-				aria-current={here('/chat') ?? (inChat ? 'true' : undefined)}>{t.navChat}</a
+				aria-current={here('/chat') ?? (inChat ? 'true' : undefined)}
+				>{t.navChat}{@render count(data.unseen?.chat ?? 0, t.newChatLabel)}</a
 			>
 			<a
 				href={resolve(`/(groep)/agenda${data.query}`)}
-				aria-current={here('/agenda') ?? (inCalendar ? 'true' : undefined)}>{t.navEvents}</a
+				aria-current={here('/agenda') ?? (inCalendar ? 'true' : undefined)}
+				>{t.navEvents}{@render count(data.unseen?.calendar ?? 0, t.newEventsLabel)}</a
 			>
 			<a href={resolve(`/(groep)/peilingen${data.query}`)} aria-current={here('/peilingen')}
 				>{t.navPolls}</a
@@ -93,6 +110,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		font-weight: 600;
 		text-align: center;
 		text-decoration: none;
+	}
+
+	.new {
+		margin-inline-start: 6px;
+		min-width: 1.5em;
+		padding: 0 4px;
+		border: var(--line);
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 0.8em;
+		line-height: 1.5;
+		text-align: center;
 	}
 
 	nav a:hover {

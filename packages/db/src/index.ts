@@ -177,3 +177,4 @@ export {
 	type ItemStatus,
 	type NewItem
 } from './items.ts';
+export { UNSEEN_MAX, markSeen, unseenCounts, type SeenArea, type UnseenCounts } from './seen.ts';

@@ -73,7 +73,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}));
 	return {
 		home: false as const,
-		...groupFrame(locals, url),
+		...(await groupFrame(locals, url)),
 		floors,
 		urgentMail,
 		memberCount: active,

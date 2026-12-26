@@ -57,6 +57,24 @@ const nl = {
 	navMembers: 'Leden',
 	navInvite: 'Uitnodigen',
 	navReports: 'Meldingen',
+	// The dot in the navigation: a number up to 9, `9+` from ten; the name says it in words.
+	newCount: (n: number) => (n > 9 ? '9+' : String(n)),
+	newBoardLabel: (n: number) =>
+		n > 9 ? 'meer dan 9 nieuwe berichten' : n === 1 ? '1 nieuw bericht' : `${n} nieuwe berichten`,
+	newChatLabel: (n: number) =>
+		n > 9
+			? 'meer dan 9 nieuwe chatberichten'
+			: n === 1
+				? '1 nieuw chatbericht'
+				: `${n} nieuwe chatberichten`,
+	newEventsLabel: (n: number) =>
+		n > 9
+			? 'meer dan 9 nieuwe activiteiten'
+			: n === 1
+				? '1 nieuwe activiteit'
+				: `${n} nieuwe activiteiten`,
+	/** On a message that came after the last visit. */
+	isNew: 'Nieuw',
 	allGroups: 'Al je groepen',
 	memberCount: (n: number) => (n === 1 ? '1 lid' : `${n} leden`),
 	pendingCount: (n: number) =>
@@ -197,6 +215,18 @@ const en: typeof nl = {
 	navMembers: 'Members',
 	navInvite: 'Invite',
 	navReports: 'Reports',
+	newCount: (n: number) => (n > 9 ? '9+' : String(n)),
+	newBoardLabel: (n: number) =>
+		n > 9 ? 'more than 9 new messages' : n === 1 ? '1 new message' : `${n} new messages`,
+	newChatLabel: (n: number) =>
+		n > 9
+			? 'more than 9 new chat messages'
+			: n === 1
+				? '1 new chat message'
+				: `${n} new chat messages`,
+	newEventsLabel: (n: number) =>
+		n > 9 ? 'more than 9 new activities' : n === 1 ? '1 new activity' : `${n} new activities`,
+	isNew: 'New',
 	allGroups: 'All your groups',
 	memberCount: (n) => (n === 1 ? '1 member' : `${n} members`),
 	pendingCount: (n) =>

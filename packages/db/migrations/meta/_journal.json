@@ -127,6 +127,13 @@
       "when": 1798203282269,
       "tag": "0017_urgent_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798217369747,
+      "tag": "0018_last_seen",
+      "breakpoints": true
     }
   ]
 }

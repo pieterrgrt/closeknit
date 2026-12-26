@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { resolve } from '$app/paths';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import NewMark from '#lib/components/NewMark.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
@@ -74,6 +75,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
 						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
 						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
+						<NewMark
+							lang={data.lang}
+							since={data.since}
+							at={message.createdAt}
+							mine={message.mine}
+						/>
 					</p>
 					<p class="bubble">{message.body}</p>
 					{#if !message.mine}

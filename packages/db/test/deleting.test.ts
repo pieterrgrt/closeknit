@@ -22,6 +22,7 @@ import {
 	listMembers,
 	listMyGroups,
 	listSubgroups,
+	markSeen,
 	redeemInvite,
 	resolveGroupSlug,
 	schema,
@@ -213,6 +214,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('handing over and deleting', () 
 		});
 		const member = { groupId: scope.groupId, userId };
 		await fill(scope, member);
+		await markSeen(app.db, member, 'board');
 		const { token: session } = await createSession(app.db, userId);
 		await addPasskey(app.db, userId, {
 			credentialId: 'vertrekker',
@@ -228,7 +230,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('handing over and deleting', () 
 		expect(await getSessionUser(app.db, session)).toBeNull();
 		// A link sent before does not open a new account.
 		expect(await consumeLoginToken(app.db, openLink)).toBeNull();
-		for (const table of ['users', 'sessions', 'passkeys', 'memberships', 'actors']) {
+		for (const table of ['users', 'sessions', 'passkeys', 'memberships', 'actors', 'last_seen']) {
 			const column = sql.identifier(table === 'users' ? 'id' : 'user_id');
 			const rows = await owner.db.execute(
 				sql`select 1 from ${sql.identifier(table)} where ${column} = ${userId}`
