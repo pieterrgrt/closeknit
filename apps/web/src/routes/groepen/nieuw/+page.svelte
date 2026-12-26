@@ -123,7 +123,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 		<p class="hint">
 			{t.termsHint}
-			<a href={resolve(`/voorwaarden?lang=${data.lang}`)}>{t.termsLink}</a>.
+			<a href={resolve(`/voorwaarden?lang=${data.lang}`)} target="_blank">{t.termsLink}</a>.
 		</p>
 
 		<button type="submit" class="btn btn-primary big">{t.create}</button>

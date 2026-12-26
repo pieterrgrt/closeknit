@@ -172,13 +172,13 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Beslissen',
 					text: [
-						'Een eigenaar of beheerder, dus een mens, beslist of iets blijft staan of wordt verwijderd en schrijft daar een motivering bij. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie iets is verwijderd, ziet de reden.'
+						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen; daar komt nu geen motivering bij.'
 					]
 				},
 				{
 					heading: 'Niet eens met een beslissing?',
 					text: [
-						'Bespreek het met de beheerders van je groep, of schrijf ons via het contactpunt in het impressum. Je kunt ook naar de rechter.'
+						'Besliste je groep, bespreek het dan met de beheerders. Je kunt ons ook altijd schrijven via het contactpunt in het impressum, of naar de rechter gaan.'
 					]
 				}
 			],
@@ -202,13 +202,13 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Deciding',
 					text: [
-						'An owner or admin, so a person, decides whether something stays or is removed and gives reasons. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed sees the reason.'
+						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report; no reasons are given for that at present.'
 					]
 				},
 				{
 					heading: 'Do you disagree with a decision?',
 					text: [
-						'Discuss it with your group’s admins, or write to us through the point of contact in the Impressum. You can also go to court.'
+						'If your group decided, discuss it with the admins. You can also always write to us through the point of contact in the Impressum, or go to court.'
 					]
 				}
 			],
