@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		label: string;
 		/** Of the message, reply or chat message. */
 		id: string;
-		/** What else goes with it. */
+		/** What else goes with it, instead of only that it is for good. */
 		warning?: string | null;
 		/** The result of the last try, of any form on the page. */
 		failed?: { removeError?: 'decisionReason'; target?: string; removeTyped?: string } | null;
@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<summary aria-label={label}>{t.remove}</summary>
 	<form method="POST" {action}>
 		<input type="hidden" name="id" value={id} />
-		{#if warning}<p>{warning}</p>{/if}
+		<p>{warning ?? t.removeForGood}</p>
 		{#if mine?.removeError}<p class="error" role="alert">{t.errors[mine.removeError]}</p>{/if}
 		<div class="input">
 			<label for="remove-reason-{id}">{t.decisionReason}</label>

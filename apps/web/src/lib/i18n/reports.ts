@@ -44,8 +44,9 @@ const nl = {
 	decisionHint: 'Kort en zakelijk: wat er staat en waarom het wel of niet mag.',
 	decide: 'Besluit opslaan',
 	removeWarning: 'Verwijderen is voor altijd, met de reacties erbij.',
+	removeForGood: 'Verwijderen is voor altijd.',
 	removeHint:
-		'Kort en zakelijk: waarom dit weg moet. De schrijver leest dit onder Meldingen. Verwijderen is voor altijd.',
+		'Kort en zakelijk: waarom dit weg moet. De schrijver leest dit onder Meldingen, en wie het meldde ook.',
 
 	mineTitle: 'Jouw meldingen',
 	noMine: 'Je hebt niets gemeld.',
@@ -114,8 +115,9 @@ const en: typeof nl = {
 	decisionHint: 'Short and factual: what it says and why it is or is not allowed.',
 	decide: 'Save decision',
 	removeWarning: 'Deleting is for good, replies included.',
+	removeForGood: 'Deleting is for good.',
 	removeHint:
-		'Short and factual: why this has to go. The writer reads this under Reports. Deleting is for good.',
+		'Short and factual: why this has to go. The writer reads this under Reports, and so does anyone who reported it.',
 
 	mineTitle: 'Your reports',
 	noMine: 'You have not reported anything.',

@@ -172,7 +172,7 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Beslissen',
 					text: [
-						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen. Bij een bericht, reactie of chatbericht van een ander schrijft die daar een motivering bij, en die ziet de schrijver. Bij een activiteit, peiling of voorwerp komt nu geen motivering.'
+						'Na een melding beslist een eigenaar of beheerder, dus een mens, of iets blijft staan of wordt verwijderd, en schrijft daar een motivering bij. Besluit de groep na zeven dagen niets, dan kunnen wij beslissen. Meldingen via het formulier zonder account behandelen wij zelf. We gebruiken geen automatische filters. De melder ziet de uitkomst; van wie na een melding iets is verwijderd, ziet de reden. Een eigenaar of beheerder kan ook zonder melding iets verwijderen. Bij een bericht, reactie of chatbericht van een ander schrijft die daar een motivering bij, en die ziet de schrijver. Reacties die met een bericht mee verdwijnen, krijgen geen eigen motivering. Bij een activiteit, peiling of voorwerp komt nu geen motivering.'
 					]
 				},
 				{
@@ -202,7 +202,7 @@ export const termsText: Record<Lang, { title: string; sections: LegalSection[]; 
 				{
 					heading: 'Deciding',
 					text: [
-						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report. For someone else’s message, reply or chat message they give reasons, which the writer sees. For an activity, poll or thing no reasons are given at present.'
+						'After a report, an owner or admin, so a person, decides whether something stays or is removed, and gives reasons. If the group has not decided after seven days, we can decide. We handle reports made through the form without an account ourselves. We use no automatic filters. The person who reported it sees the outcome; the person whose content was removed after a report sees the reason. An owner or admin can also remove something without a report. For someone else’s message, reply or chat message they give reasons, which the writer sees. Replies that go along with a deleted message get no reasons of their own. For an activity, poll or thing no reasons are given at present.'
 					]
 				},
 				{
