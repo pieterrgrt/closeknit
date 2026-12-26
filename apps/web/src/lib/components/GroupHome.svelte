@@ -125,6 +125,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</form>
 	{/if}
 
+	<form method="POST" action="{data.actionQuery}/urgentMail">
+		<label class="check" for="urgent-mail">
+			<input
+				id="urgent-mail"
+				type="checkbox"
+				name="urgentMail"
+				checked={data.urgentMail}
+				aria-describedby="urgent-mail-hint"
+			/>
+			{t.urgentMail}
+		</label>
+		<p id="urgent-mail-hint" class="hint">{t.urgentMailHint}</p>
+		<button type="submit" class="btn">{t.save}</button>
+	</form>
+
 	{#if data.isAdmin}
 		<section class="part" aria-labelledby="floors-heading">
 			<h2 id="floors-heading">{t.manageFloors}</h2>

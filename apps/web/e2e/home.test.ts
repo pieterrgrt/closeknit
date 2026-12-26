@@ -116,6 +116,37 @@ for (const [lang, title, first] of [
 	});
 }
 
+test('a member chooses per group whether urgent messages also come by e-mail', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'dringend', '/');
+	const toggle = member.getByRole('checkbox', { name: 'E-mail for urgent messages' });
+	const form = member.locator('form').filter({ has: toggle });
+	const save = form.getByRole('button', { name: 'Save' });
+	await expect(toggle).toBeChecked();
+	await expect(
+		member.getByText(
+			'You then miss a leak report by e-mail; the message is still on the notice board.'
+		)
+	).toBeVisible();
+
+	await toggle.uncheck();
+	await save.click();
+	await expect(toggle).not.toBeChecked();
+	await member.reload();
+	await expect(toggle).not.toBeChecked();
+
+	// The setting is for this member alone, in this group.
+	await owner.reload();
+	await expect(owner.getByRole('checkbox', { name: 'E-mail for urgent messages' })).toBeChecked();
+
+	await toggle.check();
+	await save.click();
+	await expect(toggle).toBeChecked();
+	await member.reload();
+	await expect(toggle).toBeChecked();
+});
+
 test('the home page leads to the example in its own language', async ({ page }) => {
 	for (const [lang, link] of [
 		['nl', 'Open het voorbeeld'],

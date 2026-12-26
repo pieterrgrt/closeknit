@@ -63,6 +63,9 @@ const nl = {
 		n === 1 ? '1 persoon wacht op goedkeuring' : `${n} mensen wachten op goedkeuring`,
 	yourFloor: 'Jouw verdieping',
 	noFloor: 'Geen',
+	urgentMail: 'E-mail bij dringende berichten',
+	urgentMailHint:
+		'Je mist dan een lekkage-melding per e-mail; het bericht staat wel op het prikbord.',
 	manageFloors: 'Verdiepingen beheren',
 	addFloor: 'Verdieping toevoegen',
 	add: 'Toevoegen',
@@ -200,6 +203,9 @@ const en: typeof nl = {
 		n === 1 ? '1 person is waiting for approval' : `${n} people are waiting for approval`,
 	yourFloor: 'Your floor',
 	noFloor: 'None',
+	urgentMail: 'E-mail for urgent messages',
+	urgentMailHint:
+		'You then miss a leak report by e-mail; the message is still on the notice board.',
 	manageFloors: 'Manage floors',
 	addFloor: 'Add a floor',
 	add: 'Add',
