@@ -136,19 +136,26 @@ export {
 	type OverdueReport
 } from './notices.ts';
 export {
+	FEED_DAYS,
 	PAST_SHOWN,
 	UPCOMING_MAX,
 	cancelEvent,
+	createCalendarFeed,
 	createEvent,
 	deleteEvent,
+	feedContext,
 	getEvent,
+	hasCalendarFeed,
 	listEvents,
+	listFeedEvents,
+	revokeCalendarFeed,
 	setAttendance,
 	updateEvent,
 	type Attendance,
 	type Attendee,
 	type CalendarEvent,
 	type EditedEvent,
+	type FeedEvent,
 	type NewEvent
 } from './events.ts';
 export {

@@ -141,6 +141,13 @@
       "when": 1798295757603,
       "tag": "0019_removals",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798320726502,
+      "tag": "0020_calendar_feeds",
+      "breakpoints": true
     }
   ]
 }
