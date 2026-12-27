@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
 	CHAT_PAGE,
@@ -16,6 +16,7 @@ import {
 	listSubgroups,
 	redeemInvite,
 	schema,
+	searchMessages,
 	sendMessage,
 	setMyFloor,
 	withContext,
@@ -108,6 +109,57 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
 		await setMyFloor(app.db, sem, ground);
 		expect((await listMessages(app.db, sem, ground)).messages).toHaveLength(1);
 		expect((await listMessages(app.db, sem, first)).messages).toEqual([]);
+	});
+
+	it('searches the chats you may read, newest first, and leaves other floors out', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await floors(scope);
+		const noor = await join(scope, 'Noor', ground);
+		const sem = await join(scope, 'Sem', first);
+		await sendMessage(app.db, scope, null, 'Wie heeft er een ladder?');
+		await sendMessage(app.db, noor, ground, 'Ladder op de gang, nummer 4');
+		await sendMessage(app.db, sem, first, 'Ladder bij het raam');
+		await sendMessage(app.db, scope, null, 'Korting 50% op de stoep');
+		await sendMessage(app.db, scope, null, 'Korting 500');
+		await sendMessage(app.db, scope, null, 'Pad C:\\tmp');
+		const bodies = async (who: GroupScope, q: string) =>
+			(await searchMessages(app.db, who, q)).messages.map((m) => m.body);
+
+		expect(await bodies(scope, 'ladder')).toEqual(['Wie heeft er een ladder?']);
+		expect(await bodies(noor, 'ladder')).toEqual([
+			'Wie heeft er een ladder?',
+			'Ladder op de gang, nummer 4'
+		]);
+		expect((await searchMessages(app.db, noor, 'ladder')).messages[1]).toMatchObject({
+			author: { name: 'Noor', unit: '4a' },
+			subgroupId: ground
+		});
+		expect(await bodies(sem, 'ladder')).toEqual(['Wie heeft er een ladder?', 'Ladder bij het raam']);
+		// Nothing from the chat of a floor you are not on, also not as owner.
+		expect(await bodies(scope, 'raam')).toEqual([]);
+		expect(await bodies(noor, 'raam')).toEqual([]);
+		// Percent, underscore and backslash are what was typed, not wildcards.
+		expect(await bodies(scope, '50%')).toEqual(['Korting 50% op de stoep']);
+		expect(await bodies(scope, 'Korting 5_0')).toEqual([]);
+		expect(await bodies(scope, 'Korting 5%0')).toEqual([]);
+		expect(await bodies(scope, 'C:\\tmp')).toEqual(['Pad C:\\tmp']);
+		// Another group sees nothing.
+		expect(await bodies(await newGroup(), 'ladder')).toEqual([]);
+	});
+
+	it('pages through search results without doubles or gaps', async () => {
+		const scope = await newGroup();
+		await sendMessage(app.db, scope, null, 'eerst');
+		await owner.db.execute(sql`insert into messages (group_id, author_actor_id, body, created_at)
+			select ${scope.groupId}, a.id, 'Zoek ' || n, now() - (n || ' minutes')::interval
+			from actors a, generate_series(1, ${CHAT_PAGE + 1}::int) n where a.user_id = ${scope.userId}`);
+		const page = await searchMessages(app.db, scope, 'zoek');
+		expect(page.messages).toHaveLength(CHAT_PAGE);
+		expect(page.messages[0]!.body).toBe('Zoek 1');
+		expect(page.next).not.toBeNull();
+		const next = await searchMessages(app.db, scope, 'zoek', page.next);
+		expect(next.messages.map((m) => m.body)).toEqual(['Zoek 51']);
+		expect(next.next).toBeNull();
 	});
 
 	it('pages back through the chat without doubles or gaps', async () => {

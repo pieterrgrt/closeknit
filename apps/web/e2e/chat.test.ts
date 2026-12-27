@@ -55,6 +55,56 @@ test('members chat with the whole group and on their own floor', async ({ browse
 	await expect(member).toHaveURL(new URL('/?lang=en', chat).href);
 });
 
+test('members search the chat, find nothing from a floor they are not on, and clear it', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'zoekchat', '/chat');
+	const chat = `http://zoekchat-${run}.closeknit.localhost:4173/chat?lang=en`;
+	await member.goto(chat);
+	await member.getByRole('link', { name: /^Whole group/ }).click();
+	await send(member, 'Wie heeft er een ladder?');
+	await owner.goto(chat);
+	await owner.getByRole('link', { name: /^Whole group/ }).click();
+	await send(owner, 'Ik, kom maar langs');
+	await member.goto(chat);
+	await member.getByRole('link', { name: /^First floor/ }).click();
+	await send(member, 'Fietsen in de gang?');
+
+	const search = async (page: Page, q: string) => {
+		await page.getByRole('searchbox', { name: 'Search' }).fill(q);
+		await page.getByRole('button', { name: 'Search' }).click();
+		await expect(page).toHaveURL((url) => url.searchParams.get('q') === q);
+	};
+
+	// The owner finds a message in the whole group, with writer, date and channel, and gets there.
+	await owner.goto(chat);
+	await owner.getByRole('link', { name: /^Whole group/ }).click();
+	await search(owner, 'ladder');
+	await expect(owner.getByText('Noor · no. 12b')).toBeVisible();
+	await expect(owner.locator('.results time')).toHaveCount(1);
+	await expect(owner.locator('.results').getByText('Whole group')).toBeVisible();
+	await owner.getByRole('link', { name: 'Wie heeft er een ladder?' }).click();
+	await expect(owner).toHaveURL(/#message-/);
+	await expect(owner.getByText('Wie heeft er een ladder?', { exact: true })).toBeVisible();
+
+	// No message from a floor chat the owner is not on; clearing brings the chat back.
+	await search(owner, 'fietsen');
+	await expect(owner.getByText('No messages found for ‘fietsen’.')).toBeVisible();
+	await owner.getByRole('link', { name: 'Clear search' }).click();
+	await expect(owner).not.toHaveURL((url) => url.searchParams.has('q'));
+	await expect(owner.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
+	await expect(owner.getByText('Ik, kom maar langs')).toBeVisible();
+
+	// The member finds the message on their own floor; the link goes to that channel.
+	await member.goto(chat);
+	await member.getByRole('link', { name: /^First floor/ }).click();
+	await search(member, 'fietsen');
+	await member.getByRole('link', { name: 'Fietsen in de gang?' }).click();
+	await expect(member).toHaveURL(/\/chat\/[0-9a-f-]{36}\?lang=en#message-/);
+	await expect(member.getByRole('heading', { level: 1, name: 'First floor' })).toBeVisible();
+	await expect(member.getByText('Fietsen in de gang?', { exact: true })).toBeVisible();
+});
+
 test('a neighbour reports a floor message; the owner sees only that one and removes it', async ({
 	browser
 }) => {
