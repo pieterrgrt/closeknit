@@ -8,12 +8,13 @@
  * in the database that check membership, role and floor.
  */
 
-import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
+import { generateToken, hashToken } from './auth.ts';
 import type { Db, Tx } from './client.ts';
 import { callInContext as call, withContext } from './context.ts';
 import { withAuthors, type Author } from './board.ts';
 import type { GroupScope } from './groups.ts';
-import { eventAttendees, events, subgroups } from './schema.ts';
+import { calendarFeeds, eventAttendees, events, subgroups } from './schema.ts';
 
 export type Attendance = 'going' | 'maybe';
 
@@ -298,4 +299,92 @@ export function setAttendance(
 			? sql`app.clear_attendance(${eventId}::uuid)`
 			: sql`app.set_attendance(${eventId}::uuid, ${status})`
 	);
+}
+
+/** How far back a subscription feed goes. */
+export const FEED_DAYS = 30;
+
+/** An activity in a subscription feed: what an `.ics` file needs. */
+export interface FeedEvent {
+	id: string;
+	title: string;
+	description: string;
+	location: string;
+	startsAt: Date;
+	endsAt: Date | null;
+	canceled: boolean;
+}
+
+/**
+ * Makes or replaces the signed-in member's subscription link for the group and
+ * answers the token. Only its hash is stored, so this is the only moment the link
+ * exists in plain text. Null without an active membership.
+ */
+export async function createCalendarFeed(db: Db, scope: GroupScope): Promise<string | null> {
+	const token = generateToken();
+	const done = await call(db, scope, sql`app.create_calendar_feed(${hashToken(token)})`);
+	return done ? token : null;
+}
+
+/** Withdraws the signed-in member's subscription link. False if there was none. */
+export function revokeCalendarFeed(db: Db, scope: GroupScope): Promise<boolean> {
+	return call(db, scope, sql`app.revoke_calendar_feed()`);
+}
+
+/** Whether the signed-in member has a subscription link in this group. */
+export async function hasCalendarFeed(db: Db, scope: GroupScope): Promise<boolean> {
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx
+			.select({ id: calendarFeeds.id })
+			.from(calendarFeeds)
+			.where(and(eq(calendarFeeds.groupId, scope.groupId), eq(calendarFeeds.userId, scope.userId)))
+			.limit(1);
+		return rows.length > 0;
+	});
+}
+
+/**
+ * The group and member behind a subscription token, or null when the token is
+ * unknown or the member is no longer active in the group.
+ */
+export async function feedContext(db: Db, token: string): Promise<GroupScope | null> {
+	const rows = await db.execute<{ group_id: string; user_id: string }>(
+		sql`select group_id, user_id from app.feed_context(${hashToken(token)})`
+	);
+	const row = rows[0];
+	return row ? { groupId: row.group_id, userId: row.user_id } : null;
+}
+
+/**
+ * What goes into a member's feed: activities of the group and of the floors that
+ * member is on, without cancelled ones and without what ended more than `FEED_DAYS`
+ * ago. Row Level Security decides which floors the member sees.
+ */
+export async function listFeedEvents(
+	db: Db,
+	scope: GroupScope,
+	now = new Date()
+): Promise<FeedEvent[]> {
+	const cutoff = new Date(now.getTime() - FEED_DAYS * 24 * 60 * 60 * 1000);
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx
+			.select({
+				id: events.id,
+				title: events.title,
+				description: events.description,
+				location: events.location,
+				startsAt: events.startsAt,
+				endsAt: events.endsAt
+			})
+			.from(events)
+			.where(
+				and(
+					eq(events.groupId, scope.groupId),
+					isNull(events.canceledAt),
+					sql`coalesce(${events.endsAt}, ${events.startsAt}) >= ${cutoff.toISOString()}::timestamptz`
+				)
+			)
+			.orderBy(asc(events.startsAt), asc(events.id));
+		return rows.map((row) => ({ ...row, canceled: false }));
+	});
 }

@@ -63,6 +63,16 @@ const nl = {
 	remove: 'Verwijderen',
 	removeEvent: 'Activiteit verwijderen',
 	removeWarning: 'De activiteit en de aanmeldingen zijn dan weg. Terughalen kan niet.',
+	subscribe: 'Abonneren',
+	subscribeLead: 'Wie deze link heeft, kan de agenda van de groep zien, ook zonder in te loggen.',
+	makeFeed: 'Link maken',
+	newFeed: 'Nieuwe link maken',
+	feedOnce:
+		'Deze link zie je alleen nu. Met een nieuwe link werkt de oude niet meer. Verlaat je de groep, dan stopt de link.',
+	feedLink: 'Link naar de agenda',
+	copy: 'Link kopiëren',
+	copied: 'Gekopieerd.',
+	copyFailed: 'Kopiëren lukte niet. Selecteer de link en kopieer hem zelf.',
 	errors: {
 		title: 'Vul een titel in van hooguit 120 tekens.',
 		starts: 'Kies een begin dat nog moet komen en hooguit een jaar vooruit ligt.',
@@ -138,6 +148,16 @@ const en: typeof nl = {
 	remove: 'Delete',
 	removeEvent: 'Delete activity',
 	removeWarning: 'The activity and the answers will be gone. This cannot be undone.',
+	subscribe: 'Subscribe',
+	subscribeLead: 'Anyone with this link can see the group’s calendar, also without signing in.',
+	makeFeed: 'Make a link',
+	newFeed: 'Make a new link',
+	feedOnce:
+		'You only see this link now. A new link stops the old one from working. If you leave the group, the link stops too.',
+	feedLink: 'Link to the calendar',
+	copy: 'Copy link',
+	copied: 'Copied.',
+	copyFailed: 'Copying did not work. Select the link and copy it yourself.',
 	errors: {
 		title: 'Enter a title of at most 120 characters.',
 		starts: 'Choose a start that is still to come and at most a year ahead.',

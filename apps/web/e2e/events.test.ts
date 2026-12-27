@@ -201,6 +201,97 @@ test('a member puts an activity in their calendar; others get 404', async ({ bro
 	expect((await outsider.goto(`${outsiderGroup}${address}`))?.status()).toBe(404);
 });
 
+test('a member subscribes with a personal link that works without signing in and can be renewed', async ({
+	browser
+}) => {
+	test.setTimeout(90_000);
+	const [, member] = await groupWithTwo(browser, 'abonneren', '/agenda');
+
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Rooftop drinks');
+	await member.getByLabel('Start').fill(inDays(3, '19:00'));
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Rooftop drinks' })).toBeVisible();
+	await member.getByRole('link', { name: 'Back to the calendar' }).click();
+
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Painting the hallway');
+	await member.getByLabel('Start').fill(inDays(4, '10:00'));
+	await member.getByLabel('For', { exact: true }).selectOption('First floor');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(
+		member.getByRole('heading', { level: 1, name: 'Painting the hallway' })
+	).toBeVisible();
+	await member.getByRole('link', { name: 'Back to the calendar' }).click();
+
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Called off');
+	await member.getByLabel('Start').fill(inDays(5, '10:00'));
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Called off' })).toBeVisible();
+	await member.locator('summary', { hasText: 'Cancel it' }).click();
+	await member.getByRole('button', { name: 'Cancel it' }).click();
+	await expect(member.getByText('Cancelled', { exact: true })).toBeVisible();
+	await member.getByRole('link', { name: 'Back to the calendar' }).click();
+
+	await member.locator('summary', { hasText: 'Subscribe' }).click();
+	await expect(
+		member.getByText('Anyone with this link can see the group’s calendar, also without signing in.')
+	).toBeVisible();
+	await member.getByRole('button', { name: 'Make a link', exact: true }).click();
+	const linkField = member.getByLabel('Link to the calendar');
+	await expect(linkField).toBeVisible();
+	const firstLink = await linkField.inputValue();
+	const parsed = new URL(firstLink);
+	expect(parsed.origin).toBe(new URL(member.url()).origin);
+	expect(parsed.pathname).toMatch(/^\/agenda\/abonnement\/[A-Za-z0-9_-]{32,}\.ics$/);
+	await expect(member.getByRole('button', { name: 'Copy link', exact: true })).toBeVisible();
+	await expect(member.getByRole('button', { name: 'Make a new link', exact: true })).toBeVisible();
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+
+	const anonymous = await browser.newContext({
+		extraHTTPHeaders: { 'x-forwarded-proto': 'http' }
+	});
+	try {
+		const response = await anonymous.request.get(firstLink);
+		expect(response.status()).toBe(200);
+		expect(response.headers()['cache-control']).toBe('private, no-store');
+		expect(response.headers()['content-type']).toContain('text/calendar');
+		const text = await response.text();
+		expect(text.replace(/\r\n /g, '')).toContain('SUMMARY:Rooftop drinks');
+		expect(text.replace(/\r\n /g, '')).toContain('SUMMARY:Painting the hallway');
+		expect(text).not.toContain('Called off');
+		// An unknown token gives 404.
+		expect(
+			(await anonymous.request.get(`${parsed.origin}/agenda/abonnement/unknown.ics`)).status()
+		).toBe(404);
+	} finally {
+		await anonymous.close();
+	}
+
+	await member.getByRole('button', { name: 'Make a new link', exact: true }).click();
+	await expect(linkField).not.toHaveValue(firstLink);
+	const secondLink = await linkField.inputValue();
+	expect(secondLink).not.toBe(firstLink);
+
+	const afterRenewal = await browser.newContext({
+		extraHTTPHeaders: { 'x-forwarded-proto': 'http' }
+	});
+	try {
+		expect((await afterRenewal.request.get(firstLink)).status()).toBe(404);
+		const response = await afterRenewal.request.get(secondLink);
+		expect(response.status()).toBe(200);
+		const text = await response.text();
+		expect(text.replace(/\r\n /g, '')).toContain('SUMMARY:Rooftop drinks');
+		expect(text.replace(/\r\n /g, '')).toContain('SUMMARY:Painting the hallway');
+	} finally {
+		await afterRenewal.close();
+	}
+});
+
 test('a repeated activity fills the calendar and its maker cancels the whole series', async ({
 	browser
 }) => {

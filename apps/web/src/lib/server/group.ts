@@ -21,6 +21,9 @@ export function langQuery(url: URL): LangQuery {
 	return lang === 'nl' || lang === 'en' ? `?lang=${lang}` : '';
 }
 
+/** Opened by a calendar app with the token in the address, without a session. */
+const CALENDAR_FEED_ROUTE = '/(groep)/agenda/abonnement/[token].ics';
+
 /**
  * Decides who gets in on a group's subdomain. Only active members do; their
  * group ends up in `locals.group`. Everyone else goes to the site, with the same
@@ -44,6 +47,8 @@ export async function enterGroup(event: RequestEvent): Promise<void> {
 	// `/` is the home page of the site and of a group; the rest of a group is in (groep).
 	if (route.id !== '/' && !route.id.startsWith('/(groep)'))
 		return leave(`${url.pathname}${url.search}`, 404);
+	// The subscription link carries its own token; the route checks it.
+	if (route.id === CALENDAR_FEED_ROUTE) return;
 	if (!locals.userId)
 		return leave(`/inloggen?next=/groepen${langQuery(url).replace('?', '&')}`, 401);
 	const groupId = await resolveGroupSlug(getDb(), label);

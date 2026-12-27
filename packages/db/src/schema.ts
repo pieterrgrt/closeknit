@@ -326,6 +326,38 @@ export const lastSeen = pgTable(
 ).enableRLS();
 
 /**
+ * A member's subscription link for the group calendar: one per member per group.
+ * Only the SHA-256 of the token is stored, so the link is shown once when it is
+ * made. The app role sees only its own row; making, revoking and looking up a
+ * feed before any context exists go through `app.create_calendar_feed()`,
+ * `app.revoke_calendar_feed()` and `app.feed_context()`. It goes with the
+ * membership and the account.
+ */
+export const calendarFeeds = pgTable(
+	'calendar_feeds',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		userId: uuid('user_id').notNull(),
+		tokenHash: text('token_hash').notNull().unique(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		unique('calendar_feeds_member_unique').on(t.groupId, t.userId),
+		index('calendar_feeds_group_idx').on(t.groupId),
+		foreignKey({
+			name: 'calendar_feeds_member_fk',
+			columns: [t.groupId, t.userId],
+			foreignColumns: [memberships.groupId, memberships.userId]
+		}).onDelete('cascade'),
+		pgPolicy('calendar_feeds_select_own', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
  * Invitations: one link, also shown as a QR code. Only the SHA-256 of the token
  * is stored, so a link can be shown once and never again.
  *
