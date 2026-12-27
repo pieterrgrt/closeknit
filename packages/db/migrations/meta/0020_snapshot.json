@@ -1,5 +1,5 @@
 {
-  "id": "877df8ab-d693-4672-8328-0e871f7bfa05",
+  "id": "e1d24527-3beb-44fa-897b-ee9cd5c7dc9a",
   "prevId": "bbe14672-2de0-452e-a3f8-7d27be0136ff",
   "version": "7",
   "dialect": "postgresql",
@@ -115,6 +115,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "ap_id": {
           "name": "ap_id",
@@ -1071,6 +1077,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2953,7 +2965,7 @@
       "checkConstraints": {
         "removals_subject_kind": {
           "name": "removals_subject_kind",
-          "value": "\"removals\".\"subject_kind\" in ('post', 'comment', 'message', 'event', 'poll', 'item')"
+          "value": "\"removals\".\"subject_kind\" in ('post', 'comment', 'message')"
         },
         "removals_reason_length": {
           "name": "removals_reason_length",

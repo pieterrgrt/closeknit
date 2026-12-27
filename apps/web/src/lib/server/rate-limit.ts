@@ -112,3 +112,5 @@ export const noticesPerIp = new RateLimiter(5, 4 * QUARTER_HOUR);
 export const noticesOverall = new RateLimiter(30, 4 * QUARTER_HOUR);
 /** Confirmations of a notice per e-mail address: five per day, as anyone can type any address. */
 export const receiptsPerAddress = new RateLimiter(5, 96 * QUARTER_HOUR);
+/** Requests for a calendar subscription link per token (keyed by its hash): thirty per minute. */
+export const feedPerToken = new RateLimiter(30, 60 * 1000);

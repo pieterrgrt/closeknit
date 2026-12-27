@@ -11,6 +11,7 @@ import {
 	createGroup,
 	createInvite,
 	createLoginToken,
+	createItem,
 	createPost,
 	createReport,
 	decideReport,
@@ -23,6 +24,9 @@ import {
 	setDisplayName,
 	setMyFloor,
 	setMyUrgentMail,
+	updateComment,
+	updateItem,
+	updatePost,
 	withContext,
 	type Database,
 	type GroupScope
@@ -111,9 +115,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		const [floor] = await listSubgroups(app.db, scope);
 		await setMyFloor(app.db, scope, floor!.id);
 		const ownPost = await createPost(app.db, scope, {
-			title: 'Mijn bericht',
-			body: 'Mijn eigen tekst',
+			title: 'Oud',
+			body: 'Oud',
 			subgroupId: floor!.id
+		});
+		await updatePost(app.db, scope, ownPost, {
+			title: 'Mijn bericht',
+			body: 'Mijn eigen tekst'
 		});
 		const member = await join(scope, 'Noor');
 		const asMember = { groupId: scope.groupId, userId: member };
@@ -122,7 +130,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 			body: 'Tekst van iemand anders',
 			subgroupId: null
 		});
-		await createComment(app.db, scope, otherPost, 'Mijn eigen reactie');
+		const ownReply = await createComment(app.db, scope, otherPost, 'Oud');
+		await updateComment(app.db, scope, ownReply, 'Mijn eigen reactie');
 		await createComment(app.db, asMember, ownPost, 'Reactie van iemand anders');
 
 		const otherGroup = await newGroup(outsider.id, 'andere');
@@ -162,6 +171,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 			],
 			comments: [{ postId: otherPost, body: 'Mijn eigen reactie' }]
 		});
+		expect(exported.groups[0]!.posts![0]).not.toHaveProperty('editedAt');
+		expect(exported.groups[0]!.comments![0]).not.toHaveProperty('editedAt');
 		const json = JSON.stringify(exported);
 		for (const absent of [
 			outsider.email,
@@ -216,6 +227,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		});
 		await createComment(app.db, asMember, ownPost, 'Noor reageert');
 		await createComment(app.db, scope, memberPost, 'Olga reageert');
+		const thing = await createItem(app.db, asMember, {
+			kind: 'lend',
+			title: 'Oud',
+			description: ''
+		});
+		await updateItem(app.db, asMember, thing, { title: 'Stoel', description: '' });
 		const admin = await join(scope, 'Beheerder');
 		await owner.db
 			.update(memberships)
@@ -254,6 +271,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 				expect.objectContaining({ body: 'Olga reageert', authorName: 'Olga' })
 			])
 		);
+		expect(exported!.items[0]).not.toHaveProperty('editedAt');
 		const json = JSON.stringify(exported);
 		expect(json).not.toContain('@example.eu');
 		expect(json).not.toContain('token');

@@ -4,6 +4,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	cancelEvent,
+	cancelEventSeries,
 	deleteEvent,
 	getEvent,
 	hasSqlState,
@@ -63,6 +64,14 @@ export const actions: Actions = {
 		const { scope } = requireGroup(locals);
 		const id = eventId(params);
 		if (!(await cancelEvent(getDb(), scope, id))) {
+			return fail(400, { error: 'notAllowed' as const });
+		}
+		redirect(303, `/agenda/${id}${langQuery(url)}`);
+	},
+	cancelSeries: async ({ params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = eventId(params);
+		if (!(await cancelEventSeries(getDb(), scope, id))) {
 			return fail(400, { error: 'notAllowed' as const });
 		}
 		redirect(303, `/agenda/${id}${langQuery(url)}`);

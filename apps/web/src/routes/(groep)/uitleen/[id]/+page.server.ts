@@ -7,15 +7,16 @@ import {
 	getItem,
 	requestItem,
 	setItemStatus,
+	updateItem,
 	withdrawRequest,
 	type ItemStatus
 } from '@closeknit/db';
-import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
+import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { itemText } from '#lib/i18n/items.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
-import { requestsPerUser } from '#lib/server/rate-limit.js';
+import { requestsPerUser, writesPerUser } from '#lib/server/rate-limit.js';
 import { takeRemoval } from '#lib/server/remove.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -32,7 +33,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		when: formatMoment(row.createdAt, locals.lang)
 	});
 	return {
-		item: { ...dated(found.item), removable: found.item.mine || isAdmin },
+		item: {
+			...dated(found.item),
+			edited: found.item.editedAt ? formatMoment(found.item.editedAt, locals.lang) : null,
+			removable: found.item.mine || isAdmin
+		},
 		requests: found.requests.map(dated)
 	};
 };
@@ -48,6 +53,28 @@ export const actions: Actions = {
 			!(await setItemStatus(getDb(), scope, id, status as ItemStatus))
 		) {
 			return fail(400, { error: 'notAllowed' as const });
+		}
+		redirect(303, `/uitleen/${id}${langQuery(url)}`);
+	},
+	edit: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = itemId(params);
+		const data = await request.formData();
+		const typed = {
+			title: String(data.get('title') ?? ''),
+			description: String(data.get('description') ?? '')
+		};
+		const title = cleanLine(typed.title, LIMITS.itemTitle);
+		if (title === null) return fail(400, { editError: 'title' as const, editTyped: typed });
+		const description = cleanText(typed.description, LIMITS.itemDescription);
+		if (description === null) {
+			return fail(400, { editError: 'description' as const, editTyped: typed });
+		}
+		if (!writesPerUser.take(scope.userId)) {
+			return fail(429, { editError: 'tooFast' as const, editTyped: typed });
+		}
+		if (!(await updateItem(getDb(), scope, id, { title, description }))) {
+			return fail(400, { editError: 'notAllowed' as const, editTyped: typed });
 		}
 		redirect(303, `/uitleen/${id}${langQuery(url)}`);
 	},

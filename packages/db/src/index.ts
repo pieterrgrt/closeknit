@@ -93,6 +93,7 @@ export {
 	getPost,
 	listPosts,
 	setPinned,
+	updateComment,
 	updatePost,
 	type Author,
 	type Comment,
@@ -137,20 +138,31 @@ export {
 	type OverdueReport
 } from './notices.ts';
 export {
+	FEED_DAYS,
 	PAST_SHOWN,
 	UPCOMING_MAX,
 	cancelEvent,
+	createCalendarFeed,
+	cancelEventSeries,
 	createEvent,
+	createEventSeries,
 	deleteEvent,
+	feedContext,
 	getEvent,
+	hasCalendarFeed,
 	listEvents,
+	listFeedEvents,
+	revokeCalendarFeed,
 	setAttendance,
 	updateEvent,
 	type Attendance,
 	type Attendee,
 	type CalendarEvent,
 	type EditedEvent,
-	type NewEvent
+	type FeedEvent,
+	type EventDetail,
+	type NewEvent,
+	type NewEventSeries
 } from './events.ts';
 export {
 	CLOSED_POLLS_SHOWN,
@@ -172,6 +184,7 @@ export {
 	listItems,
 	requestItem,
 	setItemStatus,
+	updateItem,
 	withdrawRequest,
 	type Item,
 	type ItemKind,

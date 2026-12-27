@@ -21,6 +21,18 @@ export function toLocalInput(date: Date): string {
 	return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
+/** The day in Europe/Amsterdam a moment falls on: `2026-12-31`. */
+export function toLocalDate(date: Date): string {
+	return toLocalInput(date).slice(0, 10);
+}
+
+/** A real date as a `date` field gives it (`2027-01-31`), or null if it is none. */
+export function parseLocalDate(value: unknown): string | null {
+	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+	const noon = parseLocalInput(`${value}T12:00`);
+	return noon && toLocalDate(noon) === value ? value : null;
+}
+
 /**
  * The moment behind the value of a `datetime-local` field, or null if it is none.
  * An hour skipped when summer time starts does not exist and gives null; of the

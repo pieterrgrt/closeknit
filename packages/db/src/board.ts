@@ -50,6 +50,8 @@ export interface Comment {
 	mine: boolean;
 	body: string;
 	createdAt: Date;
+	/** When the author last changed the text; null until then. */
+	editedAt: Date | null;
 }
 
 export interface NewPost {
@@ -188,7 +190,8 @@ export async function getPost(
 				id: comments.id,
 				actorId: comments.authorActorId,
 				body: comments.body,
-				createdAt: comments.createdAt
+				createdAt: comments.createdAt,
+				editedAt: comments.editedAt
 			})
 			.from(comments)
 			.where(and(eq(comments.groupId, scope.groupId), eq(comments.postId, postId)))
@@ -234,6 +237,16 @@ export async function claimUrgentMail(
 		);
 		return rows.map((r) => r.email);
 	});
+}
+
+/** Changes the text of one's own reply, for good; false if there is none, or no right to. */
+export function updateComment(
+	db: Db,
+	scope: GroupScope,
+	commentId: string,
+	body: string
+): Promise<boolean> {
+	return call(db, scope, sql`app.update_comment(${commentId}::uuid, ${body})`);
 }
 
 /** Replies to a message. Throws 23503 if the message is not (or no longer) in this group. */
