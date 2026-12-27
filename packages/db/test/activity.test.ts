@@ -39,6 +39,7 @@ import {
 	setItemStatus,
 	setMyFloor,
 	updateEvent,
+	updateItem,
 	vote,
 	withContext,
 	withdrawRequest,
@@ -50,7 +51,7 @@ import {
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { events, eventAttendees, itemRequests, items, polls, pollVotes } = schema;
+const { events, eventAttendees, itemRequests, items, memberships, polls, pollVotes } = schema;
 
 const HOUR = 60 * 60 * 1000;
 const inHours = (n: number) => new Date(Date.now() + n * HOUR);
@@ -744,6 +745,45 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			await refused(createItem(app.db, noor, { ...drill, title: 'x'.repeat(101) }), '23514');
 			await refused(createItem(app.db, { ...scope, userId: await newUser() }, drill), '42501');
 			expect(await listItems(app.db, await newGroup())).toEqual([]);
+		});
+
+		it('lets only the maker edit an item, keeps its kind and status, and marks it edited', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sam = await join(scope, 'Sam');
+			const id = await createItem(app.db, noor, drill);
+			expect(await setItemStatus(app.db, noor, id, 'reserved')).toBe(true);
+			await owner.db
+				.update(memberships)
+				.set({ role: 'admin' })
+				.where(eq(memberships.userId, sam.userId));
+			const change = { title: 'Boormachine met koffer', description: 'Met twee accu’s' };
+
+			expect((await getItem(app.db, noor, id))!.item.editedAt).toBeNull();
+			expect(await updateItem(app.db, sam, id, change)).toBe(false);
+			expect(await updateItem(app.db, scope, id, change)).toBe(false);
+			expect(await updateItem(app.db, await newGroup(), id, change)).toBe(false);
+			expect(await updateItem(app.db, noor, id, change)).toBe(true);
+			const seen = (await getItem(app.db, sam, id))!;
+			expect(seen.item).toMatchObject({
+				kind: 'lend',
+				status: 'reserved',
+				title: 'Boormachine met koffer',
+				description: 'Met twee accu’s',
+				author: { name: 'Noor' }
+			});
+			expect(seen.item.editedAt).toBeInstanceOf(Date);
+
+			// Saving the same text again does not move the moment of the last change.
+			const when = seen.item.editedAt!.getTime();
+			expect(await updateItem(app.db, noor, id, change)).toBe(true);
+			expect((await getItem(app.db, noor, id))!.item.editedAt!.getTime()).toBe(when);
+
+			await refused(updateItem(app.db, noor, id, { ...change, title: 'x'.repeat(101) }), '23514');
+			await refused(
+				updateItem(app.db, noor, id, { ...change, description: 'x'.repeat(1001) }),
+				'23514'
+			);
 		});
 
 		it('searches things by name and description, and keeps wildcards literal', async () => {

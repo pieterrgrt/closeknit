@@ -24,6 +24,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		form && 'reportError' in form && form.target === target ? form.reportError : null;
 	const editError = $derived(form && 'editError' in form ? form.editError : null);
 	const edit = $derived(form && 'editTyped' in form ? form.editTyped : null);
+	const commentError = (target: string) =>
+		form && 'editCommentError' in form && form.target === target ? form.editCommentError : null;
+	const commentEdit = (target: string) =>
+		form && 'editCommentTyped' in form && form.target === target ? form.editCommentTyped : null;
 </script>
 
 <GroupScreen {data} title={data.post.title}>
@@ -126,12 +130,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		{#if data.comments.length}
 			<ul class="comments">
 				{#each data.comments as comment (comment.id)}
+					{@const error = commentError(comment.id)}
+					{@const editedBody = commentEdit(comment.id)}
 					<li>
 						<Byline
 							lang={data.lang}
 							author={comment.author}
 							when={comment.when}
 							at={comment.createdAt}
+							edited={comment.edited}
 						/>
 						<p class="text">{comment.body}</p>
 						{#if !comment.mine}
@@ -145,14 +152,35 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							/>
 						{/if}
 						{#if comment.mine}
-							<form method="POST" action="{data.actionQuery}/removeComment">
-								<input type="hidden" name="id" value={comment.id} />
-								<button
-									type="submit"
-									class="link"
-									aria-label={t.removeComment(comment.author.name ?? t.noName)}>{t.remove}</button
-								>
-							</form>
+							<div class="manage">
+								<details open={!!error}>
+									<summary>{t.edit}</summary>
+									<form method="POST" action="{data.actionQuery}/editComment">
+										<input type="hidden" name="id" value={comment.id} />
+										{#if error}<p class="error" role="alert">{t.errors[error]}</p>{/if}
+										<div class="input">
+											<label for="edit-comment-{comment.id}">{t.editReply}</label>
+											<textarea
+												id="edit-comment-{comment.id}"
+												name="body"
+												class="field"
+												rows="3"
+												required
+												maxlength={LIMITS.comment}
+												value={editedBody ?? comment.body}></textarea>
+										</div>
+										<button type="submit" class="btn btn-primary">{t.save}</button>
+									</form>
+								</details>
+								<form method="POST" action="{data.actionQuery}/removeComment">
+									<input type="hidden" name="id" value={comment.id} />
+									<button
+										type="submit"
+										class="link"
+										aria-label={t.removeComment(comment.author.name ?? t.noName)}>{t.remove}</button
+									>
+								</form>
+							</div>
 						{:else if comment.removable}
 							<RemoveForm
 								lang={data.lang}
