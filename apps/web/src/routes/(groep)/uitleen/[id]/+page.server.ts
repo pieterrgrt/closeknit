@@ -17,6 +17,7 @@ import { itemText } from '#lib/i18n/items.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { requestsPerUser, writesPerUser } from '#lib/server/rate-limit.js';
+import { takeRemoval } from '#lib/server/remove.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function itemId(params: { id: string }): string {
@@ -95,11 +96,16 @@ export const actions: Actions = {
 		await withdrawRequest(getDb(), scope, id);
 		redirect(303, `/uitleen/${id}${langQuery(url)}`);
 	},
-	remove: async ({ params, locals, url }) => {
-		const { scope } = requireGroup(locals);
-		if (!(await deleteItem(getDb(), scope, itemId(params)))) {
-			return fail(400, { error: 'notAllowed' as const });
-		}
+	remove: async ({ request, params, locals, url }) => {
+		const group = requireGroup(locals);
+		const refused = await takeRemoval(
+			group,
+			await request.formData(),
+			'item',
+			itemId(params),
+			(own) => deleteItem(getDb(), group.scope, own)
+		);
+		if (refused) return refused;
 		redirect(303, `/uitleen${langQuery(url)}`);
 	}
 };

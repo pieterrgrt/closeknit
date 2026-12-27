@@ -641,7 +641,10 @@ export const removals = pgTable(
 	(t) => [
 		index('removals_subject_author_idx').on(t.groupId, t.subjectAuthorActorId),
 		index('removals_removed_at_idx').on(t.removedAt),
-		check('removals_subject_kind', sql`${t.subjectKind} in ('post', 'comment', 'message')`),
+		check(
+			'removals_subject_kind',
+			sql`${t.subjectKind} in ('post', 'comment', 'message', 'event', 'poll', 'item')`
+		),
 		check('removals_reason_length', sql`char_length(${t.reason}) between 1 and 2000`)
 	]
 ).enableRLS();

@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { boardText } from '#lib/i18n/board.js';
 	import { eventText } from '#lib/i18n/events.js';
 	import { toLocalInput } from '#lib/local-time.js';
+	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -188,13 +189,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					</form>
 				</details>
 			{/if}
-			<details>
-				<summary>{t.removeEvent}</summary>
-				<form method="POST" action="{data.actionQuery}/remove">
-					<p>{t.removeWarning}</p>
-					<button type="submit" class="btn">{t.remove}</button>
-				</form>
-			</details>
+			{#if data.event.mine}
+				<details>
+					<summary>{t.removeEvent}</summary>
+					<form method="POST" action="{data.actionQuery}/remove">
+						<p>{t.removeWarning}</p>
+						<button type="submit" class="btn">{t.remove}</button>
+					</form>
+				</details>
+			{:else}
+				<RemoveForm
+					lang={data.lang}
+					action="{data.actionQuery}/remove"
+					label={t.removeEvent}
+					id={data.event.id}
+					warning={t.removeWarning}
+					failed={form}
+				/>
+			{/if}
 		</div>
 	{/if}
 </GroupScreen>

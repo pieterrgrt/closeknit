@@ -32,7 +32,9 @@ import {
 	listPolls,
 	listSubgroups,
 	redeemInvite,
+	listMyRemovals,
 	removeMember,
+	removeWithReason,
 	requestItem,
 	schema,
 	setAttendance,
@@ -353,7 +355,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect(await cancelEvent(app.db, noor, id)).toBe(true);
 			expect((await getEvent(app.db, sem, id))!.event.canceled).toBe(true);
 			expect(await setAttendance(app.db, sem, id, 'going')).toBe(false);
-			expect(await deleteEvent(app.db, scope, id)).toBe(true);
+			// An owner deletes that of someone else only with reasons.
+			expect(await deleteEvent(app.db, scope, id)).toBe(false);
+			expect(await removeWithReason(app.db, scope, 'event', id, 'Dubbel')).toBe(true);
 			expect(await getEvent(app.db, noor, id)).toBeNull();
 		});
 	});
@@ -842,12 +846,73 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			await removeMember(app.db, scope, noor.userId);
 			expect((await getItem(app.db, sem, id))!.item.ownerActive).toBe(false);
 			expect(await requestItem(app.db, sem, id, '')).toBe(false);
-			// The owner of the group may delete it, another member may not.
+			// The owner of the group may delete it, with reasons, another member may not.
 			expect(await deleteItem(app.db, sem, id)).toBe(false);
-			expect(await deleteItem(app.db, scope, id)).toBe(true);
+			expect(await deleteItem(app.db, scope, id)).toBe(false);
+			expect(await removeWithReason(app.db, sem, 'item', id, 'Weg')).toBe(false);
+			expect(await removeWithReason(app.db, scope, 'item', id, 'Niet van de flat')).toBe(true);
 			const left = await owner.db.select().from(itemRequests).where(eq(itemRequests.itemId, id));
 			expect(left).toEqual([]);
 		});
+	});
+
+	it('lets an owner or admin delete an activity, poll or item of someone else only with reasons', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sem = await join(scope, 'Sem');
+		const admin = await join(scope, 'Ada');
+		await owner.db.execute(
+			sql`update memberships set role = 'admin' where group_id = ${scope.groupId} and user_id = ${admin.userId}`
+		);
+		const kinds = [
+			['event', () => createEvent(app.db, noor, event()), deleteEvent],
+			['poll', () => createPoll(app.db, noor, poll()), deletePoll],
+			[
+				'item',
+				() => createItem(app.db, noor, { kind: 'lend', title: 'Ladder', description: '' }),
+				deleteItem
+			]
+		] as const;
+		for (const [kind, make, own] of kinds) {
+			const id = await make();
+			for (const reason of ['', 'x'.repeat(2001)]) {
+				await expect(removeWithReason(app.db, scope, kind, id, reason)).rejects.toThrow();
+			}
+			// Not without reasons, not by an admin who deletes it for nothing, not by a member.
+			expect(await own(app.db, scope, id)).toBe(false);
+			expect(await own(app.db, admin, id)).toBe(false);
+			expect(await removeWithReason(app.db, sem, kind, id, 'Weg')).toBe(false);
+			expect(await removeWithReason(app.db, await newGroup(), kind, id, 'Weg')).toBe(false);
+			expect(await removeWithReason(app.db, admin, kind, id, 'Past niet bij de groep')).toBe(true);
+			expect(await removeWithReason(app.db, admin, kind, id, 'Past niet bij de groep')).toBe(false);
+			// The maker still deletes their own at once, and is not asked why.
+			const mine = await make();
+			expect(await removeWithReason(app.db, noor, kind, mine, 'Weg')).toBe(false);
+			expect(await own(app.db, noor, mine)).toBe(true);
+		}
+		expect(await listMyRemovals(app.db, noor)).toMatchObject([
+			{ kind: 'item', reason: null, decisionReason: 'Past niet bij de groep', byOperator: false },
+			{ kind: 'poll', reason: null, decisionReason: 'Past niet bij de groep' },
+			{ kind: 'event', reason: null, decisionReason: 'Past niet bij de groep' }
+		]);
+		expect(await listMyRemovals(app.db, sem)).toEqual([]);
+	});
+
+	it('keeps the activity and the poll of a floor from an admin who is not on it', async () => {
+		const scope = await newGroup();
+		const [ground] = await floors(scope);
+		const noor = await join(scope, 'Noor', ground);
+		const admin = await join(scope, 'Ada');
+		await owner.db.execute(
+			sql`update memberships set role = 'admin' where group_id = ${scope.groupId} and user_id = ${admin.userId}`
+		);
+		const id = await createEvent(app.db, noor, event({ subgroupId: ground! }));
+		const question = await createPoll(app.db, noor, poll({ subgroupId: ground! }));
+		expect(await removeWithReason(app.db, admin, 'event', id, 'Weg')).toBe(false);
+		expect(await removeWithReason(app.db, admin, 'poll', question, 'Weg')).toBe(false);
+		await setMyFloor(app.db, admin, ground!);
+		expect(await removeWithReason(app.db, admin, 'event', id, 'Weg')).toBe(true);
+		expect(await removeWithReason(app.db, admin, 'poll', question, 'Weg')).toBe(true);
 	});
 
 	it('puts all of it in the downloads, without who voted or asked', async () => {

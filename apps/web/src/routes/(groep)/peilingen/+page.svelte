@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { percentage } from '#lib/demo/format.js';
 	import { LIMITS } from '#lib/group-input.js';
 	import { pollText } from '#lib/i18n/polls.js';
+	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -110,11 +111,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						<button type="submit" class="btn">{t.close}</button>
 					</form>
 				{/if}
-				<form method="POST" action="{data.actionQuery}/remove">
-					<input type="hidden" name="poll" value={poll.id} />
-					<p>{t.removeWarning}</p>
-					<button type="submit" class="btn">{t.remove}</button>
-				</form>
+				{#if poll.mine}
+					<form method="POST" action="{data.actionQuery}/remove">
+						<input type="hidden" name="poll" value={poll.id} />
+						<p>{t.removeWarning}</p>
+						<button type="submit" class="btn">{t.remove}</button>
+					</form>
+				{:else}
+					<RemoveForm
+						lang={data.lang}
+						action="{data.actionQuery}/remove"
+						label="{t.remove}: {poll.question}"
+						id={poll.id}
+						warning={t.removeWarning}
+						failed={form}
+					/>
+				{/if}
 			</details>
 		{/if}
 	</li>

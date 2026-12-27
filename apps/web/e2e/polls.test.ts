@@ -42,8 +42,11 @@ test('members vote in secret, change their vote, and the poll closes', async ({ 
 	await expect(owner.getByText('2 people voted')).toBeVisible();
 	await owner.goto(owner.url().replace('lang=en', 'lang=nl'));
 	await expect(owner.getByText('2 mensen stemden')).toBeVisible();
-	await owner.getByText('Beheren').click();
-	await owner.getByRole('button', { name: 'Verwijderen' }).click();
+	// The maker deletes their own poll without reasons.
+	await member.getByText('Manage').click();
+	await member.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(member.getByRole('heading', { name: 'Which day?' })).toHaveCount(0);
+	await owner.reload();
 	await expect(owner.getByRole('heading', { name: 'Which day?' })).toHaveCount(0);
 });
 

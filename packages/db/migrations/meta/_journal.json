@@ -162,6 +162,13 @@
       "when": 1798379331699,
       "tag": "0022_calendar_feeds",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798379673810,
+      "tag": "0023_removals_more_kinds",
+      "breakpoints": true
     }
   ]
 }

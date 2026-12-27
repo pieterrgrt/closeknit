@@ -22,6 +22,8 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 export type ReportStatus = 'open' | 'removed' | 'kept';
 /** A message on the notice board, a reply to one, or a chat message. */
 export type ReportKind = 'post' | 'comment' | 'message';
+/** What an owner or admin can delete with reasons: a `ReportKind`, an activity, a poll or an item. */
+export type RemovalKind = ReportKind | 'event' | 'poll' | 'item';
 export type Decision = Exclude<ReportStatus, 'open'>;
 
 /** What a report is about: a message, or a reply to one. */
@@ -60,7 +62,7 @@ export interface MyReport {
 
 /** Something of the signed-in member that was removed by someone else. */
 export interface Removal {
-	kind: ReportKind | NoticeKind;
+	kind: RemovalKind | NoticeKind;
 	subjectCreatedAt: Date;
 	/** What it was reported as; null if an owner or admin removed it without a report. */
 	reason: ReportReason | NoticeReason | null;
@@ -230,14 +232,14 @@ export async function listMyRemovals(db: Db, scope: GroupScope): Promise<Removal
 }
 
 /**
- * As an owner or admin, deletes something someone else wrote, for good, and keeps the
+ * As an owner or admin, deletes something someone else wrote or made, for good, and keeps the
  * reasons for the writer. Closes the open reports about it with the same reasons.
  * False if it is not there (any more), is one's own, or there is no right to.
  */
 export async function removeWithReason(
 	db: Db,
 	scope: GroupScope,
-	kind: ReportKind,
+	kind: RemovalKind,
 	subjectId: string,
 	reason: string
 ): Promise<boolean> {

@@ -116,6 +116,7 @@ export {
 	type MyReport,
 	type OpenReport,
 	type Removal,
+	type RemovalKind,
 	type ReportKind,
 	type ReportReason,
 	type ReportStatus,

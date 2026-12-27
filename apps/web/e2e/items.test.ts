@@ -49,9 +49,12 @@ test('a member offers something, another asks, and the owner of it decides', asy
 	await owner.reload();
 	await owner.getByRole('button', { name: 'Withdraw request' }).click();
 	await expect(owner.getByRole('button', { name: 'Send request' })).toBeVisible();
-	await owner.getByText('Delete item').click();
-	await owner.getByRole('button', { name: 'Delete', exact: true }).click();
-	await expect(owner.getByText('There is nothing in the lending corner.')).toBeVisible();
+	// The maker deletes their own item without reasons.
+	await member.goto(thing);
+	await member.getByText('Delete item').click();
+	await member.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(member.getByText('There is nothing in the lending corner.')).toBeVisible();
+	expect((await owner.goto(thing))?.status()).toBe(404);
 });
 
 test('members search the lending corner by name and description, and keep the filter', async ({
