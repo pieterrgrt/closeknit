@@ -9,6 +9,7 @@ import {
 	getPost,
 	hasSqlState,
 	setPinned,
+	updateComment,
 	updatePost
 } from '@closeknit/db';
 import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
@@ -29,16 +30,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const found = await getPost(getDb(), scope, postId(params));
 	if (!found) error(404);
 	// What the policies allow, so no button leads nowhere.
-	const shown = <T extends { createdAt: Date; mine: boolean }>(row: T) => ({
+	const shown = <T extends { createdAt: Date; mine: boolean; editedAt: Date | null }>(row: T) => ({
 		...row,
 		when: formatMoment(row.createdAt, locals.lang),
+		edited: row.editedAt ? formatMoment(row.editedAt, locals.lang) : null,
 		removable: row.mine || isAdmin
 	});
 	return {
-		post: {
-			...shown(found.post),
-			edited: found.post.editedAt ? formatMoment(found.post.editedAt, locals.lang) : null
-		},
+		post: shown(found.post),
 		comments: found.comments.map(shown)
 	};
 };
@@ -102,6 +101,36 @@ export const actions: Actions = {
 		}
 		if (!(await updatePost(getDb(), scope, id, { title, body }))) {
 			return fail(400, { editError: 'notAllowed' as const, editTyped: typed });
+		}
+		redirect(303, `/prikbord/${id}${langQuery(url)}`);
+	},
+	editComment: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		const id = postId(params);
+		const data = await request.formData();
+		const commentId = parseId(data.get('id'));
+		const typed = String(data.get('body') ?? '');
+		const target = commentId ?? '';
+		if (!commentId) {
+			return fail(400, {
+				editCommentError: 'notAllowed' as const,
+				editCommentTyped: typed,
+				target
+			});
+		}
+		const body = cleanText(typed, LIMITS.comment);
+		if (!body) {
+			return fail(400, { editCommentError: 'comment' as const, editCommentTyped: typed, target });
+		}
+		if (!writesPerUser.take(scope.userId)) {
+			return fail(429, { editCommentError: 'tooFast' as const, editCommentTyped: typed, target });
+		}
+		if (!(await updateComment(getDb(), scope, commentId, body))) {
+			return fail(400, {
+				editCommentError: 'notAllowed' as const,
+				editCommentTyped: typed,
+				target
+			});
 		}
 		redirect(303, `/prikbord/${id}${langQuery(url)}`);
 	},

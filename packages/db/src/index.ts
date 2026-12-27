@@ -93,6 +93,7 @@ export {
 	getPost,
 	listPosts,
 	setPinned,
+	updateComment,
 	updatePost,
 	type Author,
 	type Comment,
@@ -141,7 +142,9 @@ export {
 	UPCOMING_MAX,
 	cancelEvent,
 	createCalendarFeed,
+	cancelEventSeries,
 	createEvent,
+	createEventSeries,
 	deleteEvent,
 	feedContext,
 	getEvent,
@@ -156,7 +159,9 @@ export {
 	type CalendarEvent,
 	type EditedEvent,
 	type FeedEvent,
-	type NewEvent
+	type EventDetail,
+	type NewEvent,
+	type NewEventSeries
 } from './events.ts';
 export {
 	CLOSED_POLLS_SHOWN,
@@ -178,6 +183,7 @@ export {
 	listItems,
 	requestItem,
 	setItemStatus,
+	updateItem,
 	withdrawRequest,
 	type Item,
 	type ItemKind,

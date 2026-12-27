@@ -27,6 +27,7 @@ import {
 	setMyUrgentMail,
 	setPinned,
 	updatePost,
+	updateComment,
 	withContext,
 	type Database,
 	type GroupScope
@@ -264,6 +265,34 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notice board', () => {
 		await expect(
 			updatePost(app.db, noor, id, { title: 'x'.repeat(121), body: '' })
 		).rejects.toThrow();
+	});
+
+	it('lets only the author edit a reply, and marks it edited', async () => {
+		const scope = await newGroup();
+		const noor = await join(scope, 'Noor');
+		const sam = await join(scope, 'Sam');
+		const id = await createPost(app.db, scope, note('Bericht'));
+		const reply = await createComment(app.db, noor, id, 'Tikfout');
+		await owner.db
+			.update(memberships)
+			.set({ role: 'admin' })
+			.where(eq(memberships.userId, sam.userId));
+
+		expect((await getPost(app.db, noor, id))!.comments[0]!.editedAt).toBeNull();
+		expect(await updateComment(app.db, sam, reply, 'Aangepast')).toBe(false);
+		expect(await updateComment(app.db, scope, reply, 'Aangepast')).toBe(false);
+		expect(await updateComment(app.db, await newGroup(), reply, 'Aangepast')).toBe(false);
+		expect(await updateComment(app.db, noor, reply, 'Aangepast')).toBe(true);
+		const seen = (await getPost(app.db, sam, id))!;
+		expect(seen.comments).toMatchObject([{ body: 'Aangepast', mine: false }]);
+		expect(seen.comments[0]!.editedAt).toBeInstanceOf(Date);
+
+		// Saving the same text again does not move the moment of the last change.
+		const when = seen.comments[0]!.editedAt!.getTime();
+		expect(await updateComment(app.db, noor, reply, 'Aangepast')).toBe(true);
+		expect((await getPost(app.db, noor, id))!.comments[0]!.editedAt!.getTime()).toBe(when);
+
+		await expect(updateComment(app.db, noor, reply, 'x'.repeat(2001))).rejects.toThrow();
 	});
 
 	it('is closed to people outside the group and people who wait', async () => {

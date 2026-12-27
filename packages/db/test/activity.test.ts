@@ -7,10 +7,12 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
 	cancelEvent,
+	cancelEventSeries,
 	closePoll,
 	consumeLoginToken,
 	createDb,
 	createEvent,
+	createEventSeries,
 	createGroup,
 	createInvite,
 	createItem,
@@ -37,6 +39,7 @@ import {
 	setItemStatus,
 	setMyFloor,
 	updateEvent,
+	updateItem,
 	vote,
 	withContext,
 	withdrawRequest,
@@ -48,7 +51,7 @@ import {
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { events, eventAttendees, itemRequests, items, polls, pollVotes } = schema;
+const { events, eventAttendees, itemRequests, items, memberships, polls, pollVotes } = schema;
 
 const HOUR = 60 * 60 * 1000;
 const inHours = (n: number) => new Date(Date.now() + n * HOUR);
@@ -122,6 +125,67 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		subgroupId: null,
 		...changes
 	});
+
+	const dayForm = new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'Europe/Amsterdam',
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit'
+	});
+	const clockForm = new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'Europe/Amsterdam',
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23'
+	});
+	const dayParts = (date: Date) =>
+		Object.fromEntries(dayForm.formatToParts(date).map(({ type, value }) => [type, value]));
+	const clockParts = (date: Date) =>
+		Object.fromEntries(clockForm.formatToParts(date).map(({ type, value }) => [type, value]));
+	const localDay = (date: Date) => {
+		const p = dayParts(date);
+		return `${p.year}-${p.month}-${p.day}`;
+	};
+	const localClock = (date: Date) => {
+		const p = clockParts(date);
+		return `${p.hour}:${p.minute}`;
+	};
+	const addDays = (day: string, days: number) => {
+		const [y, m, d] = day.split('-').map(Number);
+		return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
+	};
+	const offsetOf = (date: Date) => {
+		const name = new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Europe/Amsterdam',
+			timeZoneName: 'longOffset'
+		})
+			.formatToParts(date)
+			.find((p) => p.type === 'timeZoneName')!.value;
+		const m = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(name)!;
+		return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0));
+	};
+	const localMoment = (day: string, time: string) => {
+		const [y, m, d] = day.split('-').map(Number);
+		const [hour, minute] = time.split(':').map(Number);
+		for (const offset of [60, 120]) {
+			const date = new Date(Date.UTC(y!, m! - 1, d!, hour!, minute!) - offset * 60 * 1000);
+			if (localDay(date) === day && localClock(date) === time) return date;
+		}
+		throw new Error(`no local moment for ${day} ${time}`);
+	};
+	/** The next day the clock in Europe/Amsterdam changes. */
+	const nextClockChange = (from: Date) => {
+		let day = addDays(localDay(from), 1);
+		let offset = offsetOf(localMoment(day, '12:00'));
+		for (let i = 0; i < 370; i++) {
+			const next = addDays(day, 1);
+			const nextOffset = offsetOf(localMoment(next, '12:00'));
+			if (nextOffset !== offset) return next;
+			day = next;
+			offset = nextOffset;
+		}
+		throw new Error('no clock change in a year');
+	};
 
 	const poll = (changes: Partial<NewPoll> = {}): NewPoll => ({
 		question: 'Welke dag?',
@@ -291,6 +355,216 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect(await setAttendance(app.db, sem, id, 'going')).toBe(false);
 			expect(await deleteEvent(app.db, scope, id)).toBe(true);
 			expect(await getEvent(app.db, noor, id)).toBeNull();
+		});
+	});
+
+	describe('recurring activities', () => {
+		it('creates one activity every week or every two weeks, as one series', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const first = inHours(24);
+			const startDay = localDay(first);
+			const weekly = await createEventSeries(app.db, noor, {
+				...event({ title: 'Buurtlunch', location: 'Binnentuin', startsAt: first }),
+				everyWeeks: 1,
+				until: addDays(startDay, 21)
+			});
+			expect(weekly).toHaveLength(4);
+			const listed = (await listEvents(app.db, noor)).upcoming;
+			expect(listed.map((e) => [e.title, e.location, localDay(e.startsAt)])).toEqual(
+				[0, 7, 14, 21].map((days) => ['Buurtlunch', 'Binnentuin', addDays(startDay, days)])
+			);
+			expect(listed.every((e) => e.seriesId !== null && e.seriesId === listed[0]!.seriesId)).toBe(
+				true
+			);
+			const seen = (await getEvent(app.db, noor, weekly[1]!))!;
+			expect(seen.event).toMatchObject({
+				title: 'Buurtlunch',
+				location: 'Binnentuin',
+				seriesId: listed[0]!.seriesId,
+				seriesCount: 4
+			});
+
+			const other = await newGroup();
+			const zweewekelijks = await createEventSeries(app.db, other, {
+				...event({ title: 'Afvalronde', startsAt: first }),
+				everyWeeks: 2,
+				until: addDays(startDay, 28)
+			});
+			expect(zweewekelijks).toHaveLength(3);
+			const biweekly = (await listEvents(app.db, other)).upcoming;
+			expect(biweekly.map((e) => localDay(e.startsAt))).toEqual(
+				[0, 14, 28].map((days) => addDays(startDay, days))
+			);
+			// A one-off is not part of a series.
+			const oneOff = await createEvent(app.db, scope, event({ title: 'Eenmalig' }));
+			const oneSeen = (await getEvent(app.db, noor, oneOff))!;
+			expect(oneSeen.event).toMatchObject({ seriesId: null, seriesCount: null });
+		});
+
+		it('keeps the clock time across summer and winter time', async () => {
+			const firstChange = nextClockChange(new Date());
+			const secondChange = nextClockChange(localMoment(firstChange, '12:00'));
+			for (const change of [firstChange, secondChange]) {
+				const scope = await newGroup();
+				const noor = await join(scope, 'Noor');
+				const startDay = addDays(change, -7);
+				const ids = await createEventSeries(app.db, noor, {
+					...event({
+						title: 'Avondwandeling',
+						startsAt: localMoment(startDay, '19:00'),
+						endsAt: localMoment(startDay, '21:00')
+					}),
+					everyWeeks: 1,
+					until: addDays(startDay, 14)
+				});
+				expect(ids).toHaveLength(3);
+				const times = (await listEvents(app.db, noor)).upcoming;
+				expect(
+					times.map((e) => [localDay(e.startsAt), localClock(e.startsAt), localClock(e.endsAt!)])
+				).toEqual([
+					[startDay, '19:00', '21:00'],
+					[change, '19:00', '21:00'],
+					[addDays(change, 7), '19:00', '21:00']
+				]);
+				// The week before the change is on the other side of it in UTC.
+				expect(times[0]!.startsAt.getUTCHours()).not.toBe(times[1]!.startsAt.getUTCHours());
+			}
+		});
+
+		it('stops at 26 activities and checks the dates and the interval', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const first = inHours(24);
+			const startDay = localDay(first);
+			const base = {
+				...event({ startsAt: first }),
+				everyWeeks: 1 as const
+			};
+			const ids = await createEventSeries(app.db, noor, {
+				...base,
+				until: addDays(startDay, 25 * 7)
+			});
+			expect(ids).toHaveLength(26);
+			await refused(
+				createEventSeries(app.db, noor, {
+					...base,
+					title: 'Een te lange reeks',
+					until: addDays(startDay, 26 * 7)
+				}),
+				'22023'
+			);
+			await refused(
+				createEventSeries(app.db, noor, { ...base, until: addDays(startDay, -1) }),
+				'22023'
+			);
+			await refused(
+				createEventSeries(app.db, noor, { ...base, everyWeeks: 3 as 1, until: startDay }),
+				'22023'
+			);
+			await refused(
+				createEventSeries(app.db, noor, {
+					...base,
+					startsAt: inHours(-1),
+					until: localDay(inHours(-1))
+				}),
+				'22023'
+			);
+			await refused(
+				createEventSeries(app.db, noor, {
+					...base,
+					startsAt: inHours(24 * 370),
+					until: addDays(localDay(inHours(24 * 370)), 7)
+				}),
+				'22023'
+			);
+			await refused(
+				createEventSeries(app.db, noor, {
+					...base,
+					endsAt: inHours(23),
+					until: addDays(startDay, 7)
+				}),
+				'23514'
+			);
+			// The failed attempts left nothing behind.
+			expect((await listEvents(app.db, noor)).upcoming).toHaveLength(26);
+
+			// The first date counts as now for the year ahead.
+			const far = inHours(24 * 360);
+			const farIds = await createEventSeries(app.db, noor, {
+				...event({ title: 'Ver vooruit', startsAt: far }),
+				everyWeeks: 2,
+				until: addDays(localDay(far), 14)
+			});
+			expect(farIds).toHaveLength(2);
+		});
+
+		it('keeps a series on its floor, edits and deletes per activity, and only its maker calls it off', async () => {
+			const scope = await newGroup();
+			const [ground, firstFloor] = await floors(scope);
+			const noor = await join(scope, 'Noor', ground);
+			const sem = await join(scope, 'Sem', ground);
+			const upstairs = await join(scope, 'Boven', firstFloor);
+			const first = inHours(24);
+			const ids = await createEventSeries(app.db, noor, {
+				...event({ title: 'Afvalronde', location: 'Gang', startsAt: first, subgroupId: ground }),
+				everyWeeks: 1,
+				until: addDays(localDay(first), 14)
+			});
+			expect(ids).toHaveLength(3);
+			const seriesId = (await getEvent(app.db, noor, ids[0]!))!.event.seriesId!;
+			expect((await getEvent(app.db, noor, ids[0]!))!.event).toMatchObject({
+				subgroup: 'Begane grond',
+				seriesCount: 3
+			});
+			expect((await listEvents(app.db, sem)).upcoming).toHaveLength(3);
+			expect((await listEvents(app.db, upstairs)).upcoming).toEqual([]);
+			expect(await getEvent(app.db, upstairs, ids[0]!)).toBeNull();
+			await refused(
+				createEventSeries(app.db, upstairs, {
+					...event({ startsAt: first, subgroupId: ground }),
+					everyWeeks: 1,
+					until: addDays(localDay(first), 7)
+				}),
+				'42501'
+			);
+			expect(await cancelEventSeries(app.db, sem, ids[1]!)).toBe(false);
+			expect(await cancelEventSeries(app.db, scope, ids[1]!)).toBe(false);
+			expect(await deleteEvent(app.db, sem, ids[1]!)).toBe(false);
+
+			// Editing and deleting stay with one activity.
+			expect(
+				await updateEvent(app.db, noor, ids[0]!, {
+					title: 'Afvalronde oud',
+					description: '',
+					location: 'Gang',
+					startsAt: first,
+					endsAt: null
+				})
+			).toBe(true);
+			expect((await getEvent(app.db, noor, ids[1]!))!.event.title).toBe('Afvalronde');
+
+			// What is past stays when the maker calls off the whole series.
+			await owner.db
+				.update(events)
+				.set({ startsAt: inHours(-24), endsAt: null })
+				.where(eq(events.id, ids[0]!));
+			expect(await cancelEventSeries(app.db, noor, ids[0]!)).toBe(true);
+			const rows = await owner.db
+				.select({ id: events.id, canceled: events.canceledAt })
+				.from(events)
+				.where(eq(events.seriesId, seriesId));
+			const canceled = new Map(rows.map((r) => [r.id, r.canceled]));
+			expect(canceled.get(ids[0]!)).toBeNull();
+			expect(canceled.get(ids[1]!)).toBeInstanceOf(Date);
+			expect(canceled.get(ids[2]!)).toBeInstanceOf(Date);
+
+			expect(await deleteEvent(app.db, noor, ids[1]!)).toBe(true);
+			expect(await getEvent(app.db, noor, ids[1]!)).toBeNull();
+			expect((await getEvent(app.db, noor, ids[0]!))!.event.seriesCount).toBe(2);
+
+			const oneOff = await createEvent(app.db, scope, event());
+			expect(await cancelEventSeries(app.db, scope, oneOff)).toBe(false);
 		});
 	});
 
@@ -471,6 +745,45 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			await refused(createItem(app.db, noor, { ...drill, title: 'x'.repeat(101) }), '23514');
 			await refused(createItem(app.db, { ...scope, userId: await newUser() }, drill), '42501');
 			expect(await listItems(app.db, await newGroup())).toEqual([]);
+		});
+
+		it('lets only the maker edit an item, keeps its kind and status, and marks it edited', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sam = await join(scope, 'Sam');
+			const id = await createItem(app.db, noor, drill);
+			expect(await setItemStatus(app.db, noor, id, 'reserved')).toBe(true);
+			await owner.db
+				.update(memberships)
+				.set({ role: 'admin' })
+				.where(eq(memberships.userId, sam.userId));
+			const change = { title: 'Boormachine met koffer', description: 'Met twee accu’s' };
+
+			expect((await getItem(app.db, noor, id))!.item.editedAt).toBeNull();
+			expect(await updateItem(app.db, sam, id, change)).toBe(false);
+			expect(await updateItem(app.db, scope, id, change)).toBe(false);
+			expect(await updateItem(app.db, await newGroup(), id, change)).toBe(false);
+			expect(await updateItem(app.db, noor, id, change)).toBe(true);
+			const seen = (await getItem(app.db, sam, id))!;
+			expect(seen.item).toMatchObject({
+				kind: 'lend',
+				status: 'reserved',
+				title: 'Boormachine met koffer',
+				description: 'Met twee accu’s',
+				author: { name: 'Noor' }
+			});
+			expect(seen.item.editedAt).toBeInstanceOf(Date);
+
+			// Saving the same text again does not move the moment of the last change.
+			const when = seen.item.editedAt!.getTime();
+			expect(await updateItem(app.db, noor, id, change)).toBe(true);
+			expect((await getItem(app.db, noor, id))!.item.editedAt!.getTime()).toBe(when);
+
+			await refused(updateItem(app.db, noor, id, { ...change, title: 'x'.repeat(101) }), '23514');
+			await refused(
+				updateItem(app.db, noor, id, { ...change, description: 'x'.repeat(1001) }),
+				'23514'
+			);
 		});
 
 		it('searches things by name and description, and keeps wildcards literal', async () => {

@@ -6,6 +6,7 @@ import {
 	createCalendarFeed,
 	createEvent,
 	hasCalendarFeed,
+	createEventSeries,
 	hasSqlState,
 	listEvents,
 	markSeen,
@@ -16,7 +17,7 @@ import { ORIGIN } from '$app/env/private';
 import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
 import { dayParts, formatPeriod } from '#lib/i18n/events.js';
 import { formatMoment } from '#lib/i18n/groups.js';
-import { parseLocalInput } from '#lib/local-time.js';
+import { parseLocalDate, parseLocalInput, toLocalDate } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { eventsPerUser } from '#lib/server/rate-limit.js';
@@ -66,7 +67,9 @@ export const actions: Actions = {
 			ends: text('ends'),
 			location: text('location'),
 			description: text('description'),
-			floor: parseId(data.get('floor')) ?? ''
+			floor: parseId(data.get('floor')) ?? '',
+			repeat: text('repeat'),
+			until: text('until')
 		};
 		const title = cleanLine(typed.title, LIMITS.eventTitle);
 		if (title === null) return fail(400, { error: 'title' as const, typed });
@@ -80,19 +83,53 @@ export const actions: Actions = {
 		if (location === null) return fail(400, { error: 'location' as const, typed });
 		const description = cleanText(typed.description, LIMITS.eventDescription);
 		if (description === null) return fail(400, { error: 'description' as const, typed });
+		if (typed.repeat !== '' && typed.repeat !== '1' && typed.repeat !== '2') {
+			return fail(400, { error: 'repeat' as const, typed });
+		}
+		let until: string | null = null;
+		if (typed.repeat) {
+			until = parseLocalDate(typed.until);
+			if (!until || until < toLocalDate(startsAt)) {
+				return fail(400, { error: 'until' as const, typed });
+			}
+			const now = new Date();
+			const horizon = new Date(now);
+			horizon.setUTCFullYear(horizon.getUTCFullYear() + 1);
+			if (startsAt < now || startsAt > horizon) {
+				return fail(400, { error: 'starts' as const, typed });
+			}
+		}
+		// A whole series counts as one activity here.
 		if (!eventsPerUser.take(scope.userId)) return fail(429, { error: 'tooFast' as const, typed });
 		let id: string;
 		try {
-			id = await createEvent(getDb(), scope, {
-				title,
-				description,
-				location,
-				startsAt,
-				endsAt,
-				subgroupId: typed.floor || null
-			});
+			if (typed.repeat && until) {
+				const ids = await createEventSeries(getDb(), scope, {
+					title,
+					description,
+					location,
+					startsAt,
+					endsAt,
+					subgroupId: typed.floor || null,
+					everyWeeks: typed.repeat === '1' ? 1 : 2,
+					until
+				});
+				id = ids[0]!;
+			} else {
+				id = await createEvent(getDb(), scope, {
+					title,
+					description,
+					location,
+					startsAt,
+					endsAt,
+					subgroupId: typed.floor || null
+				});
+			}
 		} catch (cause) {
-			if (hasSqlState(cause, '22023')) return fail(400, { error: 'starts' as const, typed });
+			if (hasSqlState(cause, '22023')) {
+				const error = typed.repeat ? ('until' as const) : ('starts' as const);
+				return fail(400, { error, typed });
+			}
 			// Moved to another floor in the meantime.
 			if (hasSqlState(cause, '42501')) return fail(403, { error: 'notAllowed' as const, typed });
 			throw cause;

@@ -32,6 +32,8 @@ export interface Item {
 	/** False once the owner has left the group: nobody would read a request. */
 	ownerActive: boolean;
 	createdAt: Date;
+	/** When the owner last changed the title or description; null until then. */
+	editedAt: Date | null;
 	/** The signed-in user asked for it. */
 	requested: boolean;
 	/** How many people asked; only for the owner, otherwise null. */
@@ -74,7 +76,8 @@ async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promi
 			description: items.description,
 			status: items.status,
 			ownerActive: sql<boolean>`app.is_active_actor(${items.ownerActorId})`,
-			createdAt: items.createdAt
+			createdAt: items.createdAt,
+			editedAt: items.editedAt
 		})
 		.from(items)
 		.where(where)
@@ -165,6 +168,16 @@ export async function createItem(db: Db, scope: GroupScope, item: NewItem): Prom
 		)
 	);
 	return rows[0]!.id;
+}
+
+/** Changes the title and description of one's own thing, for good; false if there is none, or no right to. */
+export function updateItem(
+	db: Db,
+	scope: GroupScope,
+	itemId: string,
+	item: { title: string; description: string }
+): Promise<boolean> {
+	return call(db, scope, sql`app.update_item(${itemId}::uuid, ${item.title}, ${item.description})`);
 }
 
 /** Only for the owner of the thing; false for anybody else. */

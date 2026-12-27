@@ -77,7 +77,7 @@ test('the owner deletes without a report only with reasons, and the writer sees 
 	for (const text of ['Bel mij', 'Eigen reactie']) {
 		await noor.getByLabel('Reply', { exact: true }).fill(text);
 		await noor.getByRole('button', { name: 'Post' }).click();
-		await expect(noor.getByText(text, { exact: true })).toBeVisible();
+		await expect(noor.locator('.comments li p.text', { hasText: text })).toBeVisible();
 	}
 	// One's own goes without reasons.
 	const mine = noor.getByRole('listitem').filter({ hasText: 'Eigen reactie' });

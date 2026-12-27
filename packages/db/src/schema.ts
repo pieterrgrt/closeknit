@@ -507,6 +507,8 @@ export const comments = pgTable(
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),
 		body: text('body').notNull(),
+		/** When the author last changed the text; null until then. */
+		editedAt: timestamp('edited_at', { withTimezone: true }),
 		apId: text('ap_id').unique(),
 		originServer: text('origin_server'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
@@ -710,6 +712,8 @@ export const events = pgTable(
 			.references(() => groups.id, { onDelete: 'cascade' }),
 		/** Null: for the whole group. */
 		subgroupId: uuid('subgroup_id'),
+		/** The series this activity repeats in, or null for a one-off. */
+		seriesId: uuid('series_id'),
 		authorActorId: uuid('author_actor_id')
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),
@@ -897,7 +901,9 @@ export const items = pgTable(
 		originServer: text('origin_server'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		/** When the status last changed. */
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		/** When the owner last changed the title or description; null until then. */
+		editedAt: timestamp('edited_at', { withTimezone: true })
 	},
 	(t) => [
 		unique('items_group_id_id_unique').on(t.groupId, t.id),

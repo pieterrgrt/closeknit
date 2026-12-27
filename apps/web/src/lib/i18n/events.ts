@@ -15,6 +15,12 @@ const nl = {
 	location: 'Plek',
 	description: 'Beschrijving',
 	optional: 'mag leeg blijven',
+	repeat: 'Herhaalt',
+	repeatNone: 'Niet',
+	repeatWeekly: 'Elke week',
+	repeatEveryTwoWeeks: 'Elke twee weken',
+	until: 'Tot en met',
+	untilHint: 'De laatste datum waarop de activiteit terugkomt.',
 	audience: 'Voor',
 	everyone: 'Hele groep',
 	audienceHint: 'Een activiteit voor je verdieping zien alleen de leden van die verdieping.',
@@ -31,6 +37,10 @@ const nl = {
 	newest: 'Terug naar wat komt',
 	back: 'Terug naar de agenda',
 	canceled: 'Gaat niet door',
+	seriesOf: (n: number) => `Onderdeel van een reeks van ${n}`,
+	cancelSeries: 'Hele reeks afgelasten',
+	cancelSeriesWarning:
+		'Alle komende activiteiten van deze reeks gaan op afgelast. Wat al voorbij is, blijft staan. Terugdraaien kan niet.',
 	addToCalendar: 'Zet in mijn agenda',
 	by: 'Geplaatst door',
 	counts: (going: number, maybe: number) =>
@@ -69,6 +79,8 @@ const nl = {
 		ends: 'Het einde moet na het begin liggen.',
 		location: 'De plek mag hooguit 120 tekens zijn.',
 		description: 'De beschrijving mag hooguit 2000 tekens zijn.',
+		repeat: 'Kies hoe vaak de activiteit terugkomt.',
+		until: 'Kies een einddatum vanaf het begin, binnen een jaar en voor hooguit 26 keer.',
 		tooFast: 'Dat waren er veel in korte tijd. Probeer het over een kwartier opnieuw.',
 		notAllowed: 'Dat kan niet (meer).'
 	}
@@ -84,6 +96,12 @@ const en: typeof nl = {
 	location: 'Place',
 	description: 'Description',
 	optional: 'may be left empty',
+	repeat: 'Repeats',
+	repeatNone: 'Not',
+	repeatWeekly: 'Every week',
+	repeatEveryTwoWeeks: 'Every two weeks',
+	until: 'Until',
+	untilHint: 'The last date the activity comes back.',
 	audience: 'For',
 	everyone: 'Whole group',
 	audienceHint: 'An activity for your floor is seen only by the members of that floor.',
@@ -100,6 +118,10 @@ const en: typeof nl = {
 	newest: 'Back to what is coming',
 	back: 'Back to the calendar',
 	canceled: 'Cancelled',
+	seriesOf: (n) => `Part of a series of ${n}`,
+	cancelSeries: 'Cancel whole series',
+	cancelSeriesWarning:
+		'All upcoming activities in this series are cancelled. What has passed stays as it is. This cannot be undone.',
 	addToCalendar: 'Add to my calendar',
 	by: 'Posted by',
 	counts: (going, maybe) =>
@@ -142,6 +164,8 @@ const en: typeof nl = {
 		ends: 'The end must be after the start.',
 		location: 'The place can be at most 120 characters.',
 		description: 'The description can be at most 2000 characters.',
+		repeat: 'Choose how often the activity comes back.',
+		until: 'Choose an end date from the start, within a year and at most 26 times.',
 		tooFast: 'That was a lot in a short time. Try again in a quarter of an hour.',
 		notAllowed: 'That is not possible (any more).'
 	}
