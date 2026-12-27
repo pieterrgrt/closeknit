@@ -13,6 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(eventText[data.lang]);
+	// svelte-ignore state_referenced_locally
+	let repeat = $state(form?.typed.repeat ?? '');
 
 	const floorQuery = $derived(data.floor ? `floor=${data.floor}` : '');
 	const list = (extra: string): '' | `?${string}` => {
@@ -95,6 +97,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					value={form?.typed.ends ?? ''}
 				/>
 			</div>
+			<div class="input">
+				<label for="event-repeat">{t.repeat}</label>
+				<select id="event-repeat" name="repeat" class="field" bind:value={repeat}>
+					<option value="">{t.repeatNone}</option>
+					<option value="1">{t.repeatWeekly}</option>
+					<option value="2">{t.repeatEveryTwoWeeks}</option>
+				</select>
+			</div>
+			{#if repeat}
+				<div class="input">
+					<label for="event-until">{t.until}</label>
+					<input
+						id="event-until"
+						name="until"
+						type="date"
+						class="field"
+						required
+						value={form?.typed.until ?? ''}
+						aria-describedby="event-until-hint"
+					/>
+					<p class="hint" id="event-until-hint">{t.untilHint}</p>
+				</div>
+			{/if}
 			<div class="input">
 				<label for="event-location">{t.location} <span class="hint">({t.optional})</span></label>
 				<input

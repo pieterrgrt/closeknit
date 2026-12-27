@@ -9,6 +9,12 @@ import { createGroup, expectNoSideways, groupWithTwo, makeInvite, run, signIn } 
 const inDays = (days: number, time: string) =>
 	`${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)}T${time}`;
 
+/** The day some days after another `YYYY-MM-DD` day. */
+const addDays = (day: string, days: number) => {
+	const [year, month, date] = day.split('-').map(Number);
+	return new Date(Date.UTC(year!, month! - 1, date! + days)).toISOString().slice(0, 10);
+};
+
 async function downloadCalendar(page: Page) {
 	const pending = page.waitForEvent('download');
 	await page.getByRole('link', { name: 'Add to my calendar', exact: true }).click();
@@ -193,4 +199,57 @@ test('a member puts an activity in their calendar; others get 404', async ({ bro
 	await createGroup(outsider, `Naast ${run}`, false);
 	const outsiderGroup = new URL(outsider.url()).origin;
 	expect((await outsider.goto(`${outsiderGroup}${address}`))?.status()).toBe(404);
+});
+
+test('a repeated activity fills the calendar and its maker cancels the whole series', async ({
+	browser
+}) => {
+	const [owner, member] = await groupWithTwo(browser, 'reeks', '/agenda');
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Buurtlunch');
+	const start = inDays(3, '19:00');
+	const startDay = start.slice(0, 10);
+	await member.getByLabel('Start').fill(start);
+	await member.getByLabel('Place').fill('Binnentuin');
+	await member.getByLabel('Repeats').selectOption('1');
+	await expect(member.getByLabel('Until')).toBeVisible();
+	await member.getByLabel('Until').fill(addDays(startDay, -1));
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('alert')).toHaveText(
+		'Choose an end date from the start, within a year and at most 26 times.'
+	);
+	await expect(member.getByLabel('Title')).toHaveValue('Buurtlunch');
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	await member.getByLabel('Until').fill(addDays(startDay, 21));
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Buurtlunch' })).toBeVisible();
+	await expect(member.getByText('Part of a series of 4', { exact: true })).toBeVisible();
+	const detail = member.url();
+	const agenda = `${new URL(detail).origin}/agenda?lang=en`;
+
+	// The group owner sees the series, but only its maker may cancel it whole.
+	await owner.goto(detail);
+	await expect(owner.getByText('Part of a series of 4', { exact: true })).toBeVisible();
+	await expect(owner.getByText('Cancel whole series')).toHaveCount(0);
+	await owner.getByRole('button', { name: 'I’m coming' }).click();
+	await expect(owner.getByRole('heading', { name: 'Who is coming (1)' })).toBeVisible();
+	await owner.goto(agenda);
+	await expect(owner.getByRole('link', { name: 'Buurtlunch', exact: true })).toHaveCount(4);
+	// An answer counts for one activity only.
+	await owner.getByRole('link', { name: 'Buurtlunch', exact: true }).nth(1).click();
+	await expect(owner.getByRole('heading', { level: 1, name: 'Buurtlunch' })).toBeVisible();
+	await expect(owner.getByRole('heading', { name: /^Who is coming/ })).toHaveCount(0);
+
+	await member.locator('summary', { hasText: 'Cancel whole series' }).click();
+	await member.getByRole('button', { name: 'Cancel whole series' }).click();
+	await expect(member.getByText('Cancelled', { exact: true })).toBeVisible();
+	await owner.reload();
+	await expect(owner.getByText('Cancelled', { exact: true })).toBeVisible();
+	await member.goto(agenda);
+	await expect(member.getByText('Cancelled', { exact: true })).toHaveCount(4);
+	await expectNoSideways(member);
 });

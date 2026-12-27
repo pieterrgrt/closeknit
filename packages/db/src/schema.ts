@@ -680,6 +680,8 @@ export const events = pgTable(
 			.references(() => groups.id, { onDelete: 'cascade' }),
 		/** Null: for the whole group. */
 		subgroupId: uuid('subgroup_id'),
+		/** The series this activity repeats in, or null for a one-off. */
+		seriesId: uuid('series_id'),
 		authorActorId: uuid('author_actor_id')
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),

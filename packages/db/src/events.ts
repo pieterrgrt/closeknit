@@ -31,6 +31,8 @@ export interface CalendarEvent {
 	past: boolean;
 	/** The floor it is for, or null for the whole group. */
 	subgroup: string | null;
+	/** The series this activity is part of, or null for a one-off. */
+	seriesId: string | null;
 	createdAt: Date;
 	/** When the author last changed the activity; null until then. */
 	editedAt: Date | null;
@@ -53,6 +55,19 @@ export interface NewEvent {
 	startsAt: Date;
 	endsAt: Date | null;
 	subgroupId: string | null;
+}
+
+/** A first activity and how often it comes back, through a last day. */
+export interface NewEventSeries extends NewEvent {
+	/** 1 for every week, 2 for every other week. */
+	everyWeeks: 1 | 2;
+	/** Last day (in Europe/Amsterdam) an occurrence may fall on: `2027-01-31`. */
+	until: string;
+}
+
+/** One activity with how many activities its series has. */
+export interface EventDetail extends CalendarEvent {
+	seriesCount: number | null;
 }
 
 /** What the maker can change of an activity; the floor it is for stays as it is. */
@@ -83,6 +98,7 @@ async function selectEvents(
 			canceled: sql<boolean>`${events.canceledAt} is not null`,
 			past: isPast,
 			subgroup: subgroups.name,
+			seriesId: events.seriesId,
 			createdAt: events.createdAt,
 			editedAt: events.editedAt
 		})
@@ -166,7 +182,7 @@ export async function getEvent(
 	db: Db,
 	scope: GroupScope,
 	eventId: string
-): Promise<{ event: CalendarEvent; attendees: Attendee[] } | null> {
+): Promise<{ event: EventDetail; attendees: Attendee[] } | null> {
 	return withContext(db, scope, async (tx) => {
 		const [event] = await selectEvents(
 			tx,
@@ -175,12 +191,20 @@ export async function getEvent(
 			1
 		);
 		if (!event) return null;
+		let seriesCount: number | null = null;
+		if (event.seriesId) {
+			const counted = await tx.execute<{ count: number }>(
+				sql`select count(*)::int as count from public.events e
+					where e.group_id = ${scope.groupId} and e.series_id = ${event.seriesId}`
+			);
+			seriesCount = counted[0]!.count;
+		}
 		const rows = await tx
 			.select({ actorId: eventAttendees.actorId, status: eventAttendees.status })
 			.from(eventAttendees)
 			.where(and(eq(eventAttendees.groupId, scope.groupId), eq(eventAttendees.eventId, eventId)))
 			.orderBy(asc(eventAttendees.createdAt), asc(eventAttendees.actorId));
-		return { event, attendees: await withAuthors(tx, rows) };
+		return { event: { ...event, seriesCount }, attendees: await withAuthors(tx, rows) };
 	});
 }
 
@@ -198,6 +222,28 @@ export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): P
 			${event.endsAt?.toISOString() ?? null}::timestamptz) as id`)
 	);
 	return rows[0]!.id;
+}
+
+/**
+ * Puts a series of activities in the calendar, every week or every other week.
+ * Throws 42501 without the right to (or a floor one is not on), 22023 if the
+ * start is out of range, the last day is before it, or there would be more than
+ * 26 activities or more than a year, and 23514 if it ends before it starts or a
+ * text is too long. Returns the ids, soonest first.
+ */
+export async function createEventSeries(
+	db: Db,
+	scope: GroupScope,
+	event: NewEventSeries
+): Promise<string[]> {
+	const rows = await withContext(db, scope, (tx) =>
+		tx.execute<{ ids: string[] }>(sql`select app.create_event_series(${event.subgroupId}::uuid,
+			${event.title}, ${event.description}, ${event.location},
+			${event.startsAt.toISOString()}::timestamptz,
+			${event.endsAt?.toISOString() ?? null}::timestamptz,
+			${event.everyWeeks}::integer, ${event.until}::date) as ids`)
+	);
+	return rows[0]!.ids;
 }
 
 /**
@@ -223,6 +269,14 @@ export async function updateEvent(
 /** Marks an activity as cancelled; it stays in the calendar. False without the right to. */
 export function cancelEvent(db: Db, scope: GroupScope, eventId: string): Promise<boolean> {
 	return call(db, scope, sql`app.cancel_event(${eventId}::uuid)`);
+}
+
+/**
+ * The maker calls off every coming activity in the series; what is past stays.
+ * False without the right to, or for a one-off activity.
+ */
+export function cancelEventSeries(db: Db, scope: GroupScope, eventId: string): Promise<boolean> {
+	return call(db, scope, sql`app.cancel_event_series(${eventId}::uuid)`);
 }
 
 /** Deletes an activity with its answers, for good. False without the right to. */
