@@ -181,7 +181,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				</details>
 			{/if}
 			{#if data.event.seriesId && data.event.mine}
-				{#if data.event.mine}
+				<details>
+					<summary>{t.cancelSeries}</summary>
+					<form method="POST" action="{data.actionQuery}/cancelSeries">
+						<p>{t.cancelSeriesWarning}</p>
+						<button type="submit" class="btn">{t.cancelSeries}</button>
+					</form>
+				</details>
+			{/if}
+			{#if data.event.mine}
 				<details>
 					<summary>{t.removeEvent}</summary>
 					<form method="POST" action="{data.actionQuery}/remove">
