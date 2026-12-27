@@ -53,7 +53,7 @@ test('members write, reply and delete; the owner pins', async ({ browser }) => {
 	await expect(owner.getByText('no. 12b')).toBeVisible();
 	await owner.getByLabel('Reply').fill('Graag, zaterdag?');
 	await owner.getByRole('button', { name: 'Post' }).click();
-	await expect(owner.getByText('Graag, zaterdag?')).toBeVisible();
+	await expect(owner.locator('.comments li p.text', { hasText: 'Graag, zaterdag?' })).toBeVisible();
 	await owner.getByRole('button', { name: 'Pin', exact: true }).click();
 	await expect(owner.getByRole('button', { name: 'Unpin' })).toBeVisible();
 	const address = owner.url();
@@ -125,7 +125,7 @@ test('a message can be edited by its author only, and says it was edited', async
 	await expect(owner.locator('summary', { hasText: 'Edit' })).toHaveCount(0);
 	await owner.getByLabel('Reply').fill('Blijf staan');
 	await owner.getByRole('button', { name: 'Post' }).click();
-	await expect(owner.getByText('Blijf staan')).toBeVisible();
+	await expect(owner.locator('.comments li p.text', { hasText: 'Blijf staan' })).toBeVisible();
 
 	await member.reload();
 	await expect(member.locator('summary', { hasText: 'Edit' })).toHaveCount(1);
@@ -146,6 +146,92 @@ test('a message can be edited by its author only, and says it was edited', async
 
 	await owner.reload();
 	await expect(owner.getByRole('heading', { level: 1, name: 'Tikfout hersteld' })).toBeVisible();
+	await expect(owner.getByText(/\bedited /i)).toBeVisible();
+});
+
+test('a reply can be edited by its author only, and says it was edited', async ({ browser }) => {
+	test.setTimeout(60_000);
+	const [owner, member] = await boardWithTwo(browser, 'bewerkreactie');
+	await write(owner, 'Bericht', 'Tekst');
+	await owner.getByRole('link', { name: 'Bericht', exact: true }).click();
+	await owner.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
+
+	await member.reload();
+	await member.getByRole('link', { name: 'Bericht', exact: true }).click();
+	await member.waitForURL(/\/prikbord\/[0-9a-f-]{36}/);
+	await member.getByLabel('Reply').fill('Tikfout');
+	await member.getByRole('button', { name: 'Post' }).click();
+	const replyText = (page: Page) => page.locator('.comments li p.text');
+	await expect(replyText(member)).toHaveText('Tikfout');
+
+	// The owner of the message does not see Edit on somebody else's reply.
+	await owner.reload();
+	await expect(owner.locator('.comments li summary', { hasText: 'Edit' })).toHaveCount(0);
+	await expect(replyText(owner)).toHaveText('Tikfout');
+
+	await member.reload();
+	await expect(member.locator('.comments li summary', { hasText: 'Edit' })).toHaveCount(1);
+	await member.locator('.comments li summary', { hasText: 'Edit' }).click();
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	const form = member.locator('.comments li details').filter({ hasText: 'Edit' });
+	await form.getByLabel('Edit reply').fill('Herstelde reactie');
+	await form.getByRole('button', { name: 'Save' }).click();
+	await expect(replyText(member)).toHaveText('Herstelde reactie');
+	await expect(member.locator('.comments li p.text', { hasText: 'Tikfout' })).toHaveCount(0);
+	await expect(member.locator('.comments li').getByText(/\bedited /i)).toBeVisible();
+
+	await owner.reload();
+	await expect(replyText(owner)).toHaveText('Herstelde reactie');
+	await expect(owner.locator('.comments li').getByText(/\bedited /i)).toBeVisible();
+});
+
+test('an item in the lending corner can be edited by its owner only, and says it was edited', async ({
+	browser
+}) => {
+	test.setTimeout(60_000);
+	const [owner, member] = await groupWithTwo(browser, 'bewerkvoorwerp', '/uitleen');
+	await member.getByText('Offer something').click();
+	await member.getByLabel('What is it?').fill('Drill');
+	await member.getByRole('radio', { name: 'Lend' }).check();
+	await member.getByLabel('Description').fill('With a set of bits');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Drill' })).toBeVisible();
+
+	// Another member, even the owner of the group, does not see Edit.
+	await owner.reload();
+	await owner.getByRole('link', { name: 'Drill' }).click();
+	await owner.waitForURL(/\/uitleen\/[0-9a-f-]{36}/);
+	await expect(owner.getByRole('heading', { level: 1, name: 'Drill' })).toBeVisible();
+	await expect(owner.locator('summary', { hasText: 'Edit' })).toHaveCount(0);
+
+	await member.reload();
+	await expect(member.locator('summary', { hasText: 'Edit' })).toHaveCount(1);
+	await member.locator('summary', { hasText: 'Edit' }).click();
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	const form = member.locator('details').filter({ hasText: 'Edit' });
+	await form.getByLabel('What is it?').fill('Drill set');
+	await form.getByLabel('Description').fill('With a charger');
+	await form.getByRole('button', { name: 'Save' }).click();
+	const article = (page: Page) => page.getByRole('article');
+	await expect(member.getByRole('heading', { level: 1, name: 'Drill set' })).toBeVisible();
+	await expect(article(member).getByText('With a charger')).toBeVisible();
+	await expect(article(member).getByText('To borrow')).toBeVisible();
+	await expect(article(member).getByText('Available')).toBeVisible();
+	await expect(member.getByText(/\bedited /i)).toBeVisible();
+
+	await owner.reload();
+	await expect(owner.getByRole('heading', { level: 1, name: 'Drill set' })).toBeVisible();
+	await expect(article(owner).getByText('With a charger')).toBeVisible();
+	await expect(article(owner).getByText('To borrow')).toBeVisible();
+	await expect(article(owner).getByText('Available')).toBeVisible();
 	await expect(owner.getByText(/\bedited /i)).toBeVisible();
 });
 
