@@ -58,10 +58,12 @@ test('members post activities, sign up and withdraw; the maker calls it off', as
 	await expect(member.getByText('Cancelled', { exact: true })).toBeVisible();
 	await owner.reload();
 	await expect(owner.getByRole('button', { name: 'I’m coming' })).toHaveCount(0);
-	await owner.getByText('Delete activity').click();
-	await owner.getByRole('button', { name: 'Delete', exact: true }).click();
-	await expect(owner.getByText('There is nothing in the calendar.')).toBeVisible();
-	expect((await member.reload())?.status()).toBe(404);
+	// The maker deletes their own activity without reasons.
+	await member.reload();
+	await member.getByText('Delete activity').click();
+	await member.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(member.getByText('There is nothing in the calendar.')).toBeVisible();
+	expect((await owner.reload())?.status()).toBe(404);
 });
 
 test('an activity can be edited by its maker only, keeps answers and says it was edited', async ({

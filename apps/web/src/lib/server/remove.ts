@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { fail } from '@sveltejs/kit';
-import { removeWithReason, type GroupScope, type ReportKind } from '@closeknit/db';
+import { removeWithReason, type GroupScope, type RemovalKind } from '@closeknit/db';
 import { LIMITS, cleanText } from '#lib/group-input.js';
 import { getDb } from '#lib/server/db.js';
 
 /**
- * Deletes a message, reply or chat message. One's own goes at once, through `own`; that
- * of someone else only with reasons, by an owner or admin. Null when it is gone,
+ * Deletes a message, reply, chat message, activity, poll or item. One's own goes at once,
+ * through `own`; that of someone else only with reasons, by an owner or admin. Null when it is gone,
  * otherwise what the action answers.
  */
 export async function takeRemoval(
 	{ scope, isAdmin }: { scope: GroupScope; isAdmin: boolean },
 	form: FormData,
-	kind: ReportKind,
+	kind: RemovalKind,
 	id: string | null,
 	own: (id: string) => Promise<boolean>
 ) {

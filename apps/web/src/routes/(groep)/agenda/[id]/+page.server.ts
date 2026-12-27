@@ -17,6 +17,7 @@ import { parseLocalInput } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { attendancePerUser, eventsPerUser } from '#lib/server/rate-limit.js';
+import { takeRemoval } from '#lib/server/remove.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function eventId(params: { id: string }): string {
@@ -112,11 +113,13 @@ export const actions: Actions = {
 		}
 		redirect(303, `/agenda/${id}${langQuery(url)}`);
 	},
-	remove: async ({ params, locals, url }) => {
-		const { scope } = requireGroup(locals);
-		if (!(await deleteEvent(getDb(), scope, eventId(params)))) {
-			return fail(400, { error: 'notAllowed' as const });
-		}
+	remove: async ({ request, params, locals, url }) => {
+		const group = requireGroup(locals);
+		const id = eventId(params);
+		const refused = await takeRemoval(group, await request.formData(), 'event', id, (own) =>
+			deleteEvent(getDb(), group.scope, own)
+		);
+		if (refused) return refused;
 		redirect(303, `/agenda${langQuery(url)}`);
 	}
 };

@@ -18,6 +18,7 @@ import { parseLocalInput } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { pollsPerUser, votesPerUser } from '#lib/server/rate-limit.js';
+import { takeRemoval } from '#lib/server/remove.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -107,11 +108,14 @@ export const actions: Actions = {
 		redirect(303, `/peilingen${langQuery(url)}#poll-${poll}`);
 	},
 	remove: async ({ request, locals, url }) => {
-		const { scope } = requireGroup(locals);
-		const { poll } = await pollForm(request);
-		if (!poll || !(await deletePoll(getDb(), scope, poll))) {
-			return fail(400, { error: 'notAllowed' as const, poll });
-		}
+		const group = requireGroup(locals);
+		const data = await request.formData();
+		// One's own comes with `poll`, that of someone else with reasons and `id`.
+		const poll = parseId(data.get('poll') ?? data.get('id'));
+		const refused = await takeRemoval(group, data, 'poll', poll, (own) =>
+			deletePoll(getDb(), group.scope, own)
+		);
+		if (refused) return fail(refused.status, { ...refused.data, poll });
 		redirect(303, `/peilingen${langQuery(url)}`);
 	}
 };
