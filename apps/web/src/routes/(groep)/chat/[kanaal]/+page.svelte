@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import NewMark from '#lib/components/NewMark.svelte';
 	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
+	import Search from '#lib/components/Search.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { boardText } from '#lib/i18n/board.js';
 	import { chatText } from '#lib/i18n/chat.js';
@@ -31,9 +32,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const name = $derived(data.floorName ?? t.wholeGroup);
 	const here = $derived(resolve('/(groep)/chat/[kanaal]', { kanaal: data.kanaal }));
 	const query = (extra: string) => {
-		const q = [data.query.slice(1), extra].filter(Boolean).join('&');
+		const q = [data.query.slice(1), data.q && `q=${encodeURIComponent(data.q)}`, extra]
+			.filter(Boolean)
+			.join('&');
 		return q ? `?${q}` : '';
 	};
+	const hidden = $derived({
+		...(data.query ? { lang: data.lang } : {})
+	});
+	/** The page of a message in its own channel; its id is the anchor there. */
+	const hitHref = (hit: (typeof data.results)[number]) =>
+		resolve('/(groep)/chat/[kanaal]', { kanaal: hit.kanaal }) + data.query + `#message-${hit.id}`;
 
 	let end: HTMLElement | undefined = $state();
 	const toEnd = async () => {
@@ -47,10 +56,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		const message = target && document.getElementById(`message-${target}`);
 		if (message) message.scrollIntoView({ block: 'start' });
 		if (!data.firstPage) return;
-		if (!message) toEnd();
-		// New messages from the neighbours, while the page is in view.
+		if (!message && !data.q) toEnd();
+		// New messages from the neighbours, while the page is in view; not while searching.
 		const timer = setInterval(() => {
-			if (document.visibilityState === 'visible') invalidateAll();
+			if (document.visibilityState === 'visible' && !data.q) invalidateAll();
 		}, 15_000);
 		return () => clearInterval(timer);
 	});
@@ -63,89 +72,127 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	<h1>{name}</h1>
 	<p class="hint">{data.floorName ? t.floorNote : t.wholeGroupNote}</p>
 
-	{#if data.next}
-		<a class="older" href={here + query(`before=${data.next}`)}>{t.older}</a>
-	{/if}
+	<Search
+		id="chat-search"
+		label={t.search}
+		submit={t.searchButton}
+		value={data.q}
+		max={LIMITS.search}
+		{hidden}
+	/>
 
-	{#if data.messages.length}
-		<ol class="messages" aria-label={name}>
-			{#each data.messages as message (message.id)}
-				<li id="message-{message.id}" class="message" class:mine={message.mine}>
-					<p class="meta">
-						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
-						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
-						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
-						<NewMark
-							lang={data.lang}
-							since={data.since}
-							at={message.createdAt}
-							mine={message.mine}
-						/>
-					</p>
-					<p class="bubble">{message.body}</p>
-					{#if !message.mine}
-						<ReportForm
-							lang={data.lang}
-							action={reportAction}
-							label={r.reportMessage(message.author.name ?? b.noName)}
-							subjectId={message.id}
-							note={data.floorName ? r.reportFloorLead : null}
-							error={reportError(message.id)}
-							sent={reported === message.id}
-						/>
-					{/if}
-					{#if message.mine}
-						<form method="POST" action="{data.actionQuery}/remove">
-							<input type="hidden" name="id" value={message.id} />
-							<button type="submit" class="link" aria-label={t.removeOwn}>{b.remove}</button>
-						</form>
-					{:else if message.removable}
-						<RemoveForm
-							lang={data.lang}
-							action="{samePage}/remove"
-							label={t.remove(message.author.name ?? b.noName)}
-							id={message.id}
-							failed={form}
-						/>
-					{/if}
-				</li>
-			{/each}
-		</ol>
+	{#if data.q}
+		<p><a href={here + data.query}>{t.clearSearch}</a></p>
+		{#if data.results.length}
+			<ol class="messages results" aria-label={t.search}>
+				{#each data.results as hit (hit.id)}
+					<li class="message">
+						<p class="meta">
+							<span class="name">{hit.mine ? t.you : (hit.author.name ?? b.noName)}</span>
+							{#if !hit.mine && hit.author.unit}· {b.unitShort(hit.author.unit)}{/if}
+							· <time datetime={hit.createdAt.toISOString()}>{hit.when}</time>
+							· {hit.channel ?? t.wholeGroup}
+						</p>
+						<p class="bubble">
+							<a href={hitHref(hit)}>{hit.body}</a>
+						</p>
+					</li>
+				{/each}
+			</ol>
+		{:else}
+			<p class="hint">{t.noSearchResults(data.q)}</p>
+		{/if}
+		{#if data.next}
+			<a class="older" href={here + query(`before=${data.next}`)}>{t.older}</a>
+		{/if}
+		{#if !data.firstPage}
+			<a href={here + query('')}>{t.newest}</a>
+		{/if}
 	{:else}
-		<p class="hint">{t.empty}</p>
-	{/if}
+		{#if data.next}
+			<a class="older" href={here + query(`before=${data.next}`)}>{t.older}</a>
+		{/if}
 
-	{#if !data.firstPage}
-		<a href={here + data.query}>{t.newest}</a>
-	{:else}
-		<form
-			class="composer"
-			method="POST"
-			action="{data.actionQuery}/send"
-			use:enhance={({ formElement }) =>
-				async ({ result, update }) => {
-					await update();
-					// Sent: the action redirects, and a redirect leaves the form as it was.
-					if (result.type === 'redirect') formElement.reset();
-					await toEnd();
-				}}
-		>
-			{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
-			<label for="chat-body" class="visually-hidden">{t.message(name)}</label>
-			<textarea
-				id="chat-body"
-				name="body"
-				class="field"
-				rows="2"
-				required
-				maxlength={LIMITS.chatMessage}
-				placeholder={t.message(name)}
-				value={form && 'typed' in form ? form.typed : ''}></textarea>
-			<button type="submit" class="btn btn-primary send">
-				<Icon name="send" size={20} />
-				{t.send}
-			</button>
-		</form>
+		{#if data.messages.length}
+			<ol class="messages" aria-label={name}>
+				{#each data.messages as message (message.id)}
+					<li id="message-{message.id}" class="message" class:mine={message.mine}>
+						<p class="meta">
+							<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
+							{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
+							· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
+							<NewMark
+								lang={data.lang}
+								since={data.since}
+								at={message.createdAt}
+								mine={message.mine}
+							/>
+						</p>
+						<p class="bubble">{message.body}</p>
+						{#if !message.mine}
+							<ReportForm
+								lang={data.lang}
+								action={reportAction}
+								label={r.reportMessage(message.author.name ?? b.noName)}
+								subjectId={message.id}
+								note={data.floorName ? r.reportFloorLead : null}
+								error={reportError(message.id)}
+								sent={reported === message.id}
+							/>
+						{/if}
+						{#if message.mine}
+							<form method="POST" action="{data.actionQuery}/remove">
+								<input type="hidden" name="id" value={message.id} />
+								<button type="submit" class="link" aria-label={t.removeOwn}>{b.remove}</button>
+							</form>
+						{:else if message.removable}
+							<RemoveForm
+								lang={data.lang}
+								action="{samePage}/remove"
+								label={t.remove(message.author.name ?? b.noName)}
+								id={message.id}
+								failed={form}
+							/>
+						{/if}
+					</li>
+				{/each}
+			</ol>
+		{:else}
+			<p class="hint">{t.empty}</p>
+		{/if}
+
+		{#if !data.firstPage}
+			<a href={here + data.query}>{t.newest}</a>
+		{:else}
+			<form
+				class="composer"
+				method="POST"
+				action="{data.actionQuery}/send"
+				use:enhance={({ formElement }) =>
+					async ({ result, update }) => {
+						await update();
+						// Sent: the action redirects, and a redirect leaves the form as it was.
+						if (result.type === 'redirect') formElement.reset();
+						await toEnd();
+					}}
+			>
+				{#if form?.error}<p class="error" role="alert">{t.errors[form.error]}</p>{/if}
+				<label for="chat-body" class="visually-hidden">{t.message(name)}</label>
+				<textarea
+					id="chat-body"
+					name="body"
+					class="field"
+					rows="2"
+					required
+					maxlength={LIMITS.chatMessage}
+					placeholder={t.message(name)}
+					value={form && 'typed' in form ? form.typed : ''}></textarea>
+				<button type="submit" class="btn btn-primary send">
+					<Icon name="send" size={20} />
+					{t.send}
+				</button>
+			</form>
+		{/if}
 	{/if}
 	<span bind:this={end}></span>
 </GroupScreen>
@@ -200,6 +247,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		background: var(--surface);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+
+	.results .bubble a {
+		color: var(--ink);
 	}
 
 	.mine .bubble {
