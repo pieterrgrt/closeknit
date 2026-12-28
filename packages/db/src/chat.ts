@@ -8,12 +8,13 @@
  * Security decides who reads, writes and deletes; see `messages` in schema.ts.
  */
 
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, isNull, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { withContext } from './context.ts';
 import { isMine, myActor, withAuthors, type Author } from './board.ts';
 import type { GroupScope } from './groups.ts';
 import { messages } from './schema.ts';
+import { likePattern } from './search.ts';
 
 export interface ChatMessage {
 	id: string;
@@ -22,6 +23,11 @@ export interface ChatMessage {
 	mine: boolean;
 	body: string;
 	createdAt: Date;
+}
+
+export interface ChatSearchResult extends ChatMessage {
+	/** The floor the message belongs to, or null for the whole group. */
+	subgroupId: string | null;
 }
 
 /** Messages per page of the chat. */
@@ -66,6 +72,48 @@ export async function listMessages(
 		const more = rows.length > CHAT_PAGE;
 		const shown = (await withAuthors(tx, rows.slice(0, CHAT_PAGE))).reverse();
 		return { messages: shown, next: more ? shown[0]!.id : null };
+	});
+}
+
+/**
+ * Messages of the chats the signed-in user may read whose text holds `q`, newest
+ * first. `before` is the last message of the page before; `next` is the `before`
+ * of the older page, or null at the end. A message of a floor the user is not on
+ * is never among them, also not for owners and admins.
+ */
+export async function searchMessages(
+	db: Db,
+	scope: GroupScope,
+	q: string,
+	before: string | null = null
+): Promise<{ messages: ChatSearchResult[]; next: string | null }> {
+	const term = q.trim();
+	if (!term) return { messages: [], next: null };
+	return withContext(db, scope, async (tx) => {
+		const rows = await tx
+			.select({
+				id: messages.id,
+				actorId: messages.authorActorId,
+				body: messages.body,
+				createdAt: messages.createdAt,
+				subgroupId: messages.subgroupId
+			})
+			.from(messages)
+			.where(
+				and(
+					eq(messages.groupId, scope.groupId),
+					ilike(messages.body, likePattern(term)),
+					sql`app.sees_floor(${messages.subgroupId})`,
+					before
+						? sql`(${messages.createdAt}, ${messages.id}) < (select b.created_at, b.id from messages b where b.id = ${before})`
+						: undefined
+				)
+			)
+			.orderBy(desc(messages.createdAt), desc(messages.id))
+			.limit(CHAT_PAGE + 1);
+		const more = rows.length > CHAT_PAGE;
+		const shown = await withAuthors(tx, rows.slice(0, CHAT_PAGE));
+		return { messages: shown, next: more ? shown.at(-1)!.id : null };
 	});
 }
 
