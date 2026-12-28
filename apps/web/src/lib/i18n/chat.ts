@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the chat, in Dutch and English; see login.ts. */
+/** Texts for the chat, in Dutch, English and German; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -60,4 +60,32 @@ const en: typeof nl = {
 	}
 };
 
-export const chatText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Chat',
+	channels: 'Unterhaltungen',
+	wholeGroup: 'Ganze Gruppe',
+	wholeGroupNote: 'Für alle in der Gruppe',
+	floorNote: 'Nur für die, die auf dieser Etage wohnen',
+	noFloor: 'Wähle auf der Seite Gruppe deine Etage; dann erscheint ihr Chat auch hier.',
+	back: 'Alle Unterhaltungen',
+	empty: 'Noch keine Nachrichten.',
+	search: 'Suche',
+	searchButton: 'Suchen',
+	noSearchResults: (q) => `Keine Nachrichten gefunden für „${q}“.`,
+	clearSearch: 'Suche löschen',
+	older: 'Ältere Nachrichten',
+	newest: 'Neueste Nachrichten',
+	message: (channel) => `Nachricht an ${channel}`,
+	send: 'Senden',
+	you: 'Du',
+	remove: (name) => `Nachricht von ${name} löschen`,
+	removeOwn: 'Meine Nachricht löschen',
+	errors: {
+		message: 'Gib eine Nachricht mit höchstens 2000 Zeichen ein.',
+		tooFast:
+			'Du hast in kurzer Zeit viele Nachrichten gesendet. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const chatText: Record<Lang, typeof nl> = { nl, en, de };

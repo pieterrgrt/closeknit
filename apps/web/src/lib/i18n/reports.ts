@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting and deciding on reports, in Dutch and English; see login.ts. */
+/** Texts for reporting and deciding on reports, in Dutch, English and German; see login.ts. */
 
 import type { ReportReason, ReportStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -146,7 +146,77 @@ const en: typeof nl = {
 	}
 };
 
-export const reportText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	report: 'Melden',
+	reportPost: 'Nachricht melden',
+	reportComment: (name) => `Antwort von ${name} melden`,
+	reportLead:
+		'Wer die Gruppe leitet oder verwaltet, sieht es sich an. Wer gemeldet hat, erfahren sie nicht, und wer es geschrieben hat, auch nicht. Entscheiden sie sieben Tage lang nichts, dann sieht Closeknit es sich an.',
+	reportFloorLead:
+		'Wer die Gruppe leitet oder verwaltet, sieht dann diese eine Nachricht, auch ohne auf dieser Etage zu wohnen. Den Rest des Chats sehen sie nicht.',
+	reportMessage: (name) => `Chatnachricht von ${name} melden`,
+	why: 'Warum?',
+	reasons: {
+		illegal: 'Es ist strafbar oder rechtswidrig',
+		harassment: 'Es beleidigt, bedroht oder mobbt jemanden',
+		privacy: 'Es zeigt Daten oder Fotos von jemandem ohne Einwilligung',
+		spam: 'Es ist Werbung oder Spam',
+		other: 'Etwas anderes'
+	},
+	explanation: 'Erläuterung',
+	explanationHint:
+		'Kann leer bleiben. Bei etwas Strafbarem: Beschreibe so genau wie möglich, was und warum.',
+	send: 'Meldung senden',
+	sent: 'Gemeldet. Unter Meldungen siehst du, was damit passiert.',
+
+	title: 'Meldungen',
+	openTitle: 'Zu prüfen',
+	openLead:
+		'Prüfe, ob es wegmuss. Deine Begründung sieht, wer gemeldet hat, und bei einer Löschung auch, wer es geschrieben hat. Wer gemeldet hat, siehst du nicht.',
+	noOpen: 'Es gibt nichts zu prüfen.',
+	reportedAt: (when) => `gemeldet am ${when}`,
+	writtenAt: (when) => `geschrieben am ${when}`,
+	gone: 'Schon gelöscht.',
+	open: 'Öffnen',
+	decision: 'Entscheidung',
+	remove: 'Löschen',
+	keep: 'Stehen lassen',
+	decisionReason: 'Begründung',
+	decisionHint: 'Kurz und sachlich: was dort steht und warum es erlaubt ist oder nicht.',
+	decide: 'Entscheidung speichern',
+	removeWarning: 'Löschen ist endgültig, auch für die Antworten.',
+	removeForGood: 'Löschen ist endgültig.',
+	removeHint:
+		'Kurz und sachlich: warum das wegmuss. Unter Meldungen liest das, wer es geschrieben hat, und auch, wer es gemeldet hat.',
+
+	mineTitle: 'Deine Meldungen',
+	noMine: 'Du hast nichts gemeldet.',
+	status: {
+		open: 'Wird geprüft',
+		removed: 'Gelöscht',
+		kept: 'Bleibt stehen'
+	},
+
+	removalsTitle: 'Gelöschte Beiträge von dir',
+	removalsLead:
+		'Das wurde entfernt, nach einer Meldung oder ohne. Hat das jemand getan, der die Gruppe leitet oder verwaltet, und bist du nicht einverstanden, dann sprich mit der Person.',
+	byOperator: (contact) =>
+		`Closeknit hat das entschieden, nicht deine Gruppe. Nicht einverstanden? Schreib an ${contact}.`,
+	removalLine: (kind, written, decided) => `${kind} vom ${written}, gelöscht am ${decided}`,
+	groundLabel: 'Gemeldet als',
+
+	errors: {
+		explanation: 'Die Erläuterung darf höchstens 2000 Zeichen lang sein.',
+		reason: 'Wähle, warum du es meldest.',
+		decisionReason: 'Schreib eine Begründung mit höchstens 2000 Zeichen.',
+		decision: 'Wähle Löschen oder Stehen lassen.',
+		own: 'Deine eigene Nachricht kannst du selbst löschen.',
+		tooFast: 'Du hast in kurzer Zeit viel gemeldet. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const reportText: Record<Lang, typeof nl> = { nl, en, de };
 
 /**
  * The e-mail to owners and admins about a new report, in both languages. It does

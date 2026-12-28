@@ -2,21 +2,30 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Texts for signing in, in Dutch and English. The full i18n setup (eight
+ * Texts for signing in, in Dutch, English and German. The full i18n setup (eight
  * languages) comes later in M1; these move there.
  */
 
-export type Lang = 'nl' | 'en';
+export const langs = ['nl', 'en', 'de'] as const;
+export type Lang = (typeof langs)[number];
 /** The language in an address, if it was picked by hand. */
 export type LangQuery = '' | `?lang=${Lang}`;
 
-/** `?lang=` wins; otherwise the first of nl/en in Accept-Language; otherwise English. */
+export const isLang = (value: string | null): value is Lang =>
+	(langs as readonly (string | null)[]).includes(value);
+
+/** What `Intl` formats dates and times with. */
+export const locales: Record<Lang, string> = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE' };
+
+/** Keeps a language in an address; English needs nothing, it is what a page falls back to. */
+export const keepLang = (lang: Lang): LangQuery => (lang === 'en' ? '' : `?lang=${lang}`);
+
+/** `?lang=` wins; otherwise the first of ours in Accept-Language; otherwise English. */
 export function pickLang(query: string | null, acceptLanguage: string | null): Lang {
-	if (query === 'nl' || query === 'en') return query;
+	if (isLang(query)) return query;
 	for (const part of (acceptLanguage ?? '').split(',')) {
-		const tag = part.split(';')[0]!.trim().toLowerCase();
-		if (tag === 'nl' || tag.startsWith('nl-')) return 'nl';
-		if (tag === 'en' || tag.startsWith('en-')) return 'en';
+		const tag = part.split(';')[0]!.trim().toLowerCase().split('-')[0]!;
+		if (isLang(tag)) return tag;
 	}
 	return 'en';
 }
@@ -165,5 +174,79 @@ export const loginText = {
 		mailSubject: 'Your sign-in link for Closeknit',
 		mailBody: (link: string) =>
 			`Hello,\n\nUse this link to sign in to Closeknit:\n\n${link}\n\nThe link is valid for 15 minutes and works once. Did you not ask for a link? Then you can ignore this e-mail.\n`
+	},
+	de: {
+		title: 'Einloggen',
+		heading: 'Einloggen',
+		lead: 'Du bekommst einen Link per E-Mail. Ein Passwort brauchst du nicht.',
+		emailLabel: 'E-Mail-Adresse',
+		send: 'Login-Link schicken',
+		sentHeading: 'Schau in dein Postfach',
+		sent: (email: string) =>
+			`Wenn ${email} eine gültige Adresse ist, liegt jetzt ein Link in deinem Postfach. Er ist 15 Minuten gültig und funktioniert einmal.`,
+		otherAddress: 'Andere Adresse',
+		invalidEmail: 'Das ist keine gültige E-Mail-Adresse.',
+		tooMany: 'Zu viele Anfragen. Versuch es in einer Viertelstunde noch einmal.',
+		mailDown: 'Die E-Mail kann gerade nicht gesendet werden. Versuch es später noch einmal.',
+		confirmHeading: 'Login bestätigen',
+		confirmLead: 'Drücke auf den Knopf, um dich auf diesem Gerät einzuloggen.',
+		confirm: 'Einloggen',
+		badLink: 'Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.',
+		newLink: 'Neuen Link anfordern',
+		signedInHeading: 'Du bist eingeloggt',
+		signedInAs: 'Eingeloggt als',
+		yourGroups: 'Deine Gruppen',
+		profileHeading: 'Dein Profil',
+		displayNameLabel: 'Dein Name',
+		saveName: 'Namen speichern',
+		nameSaved: 'Dein Name wurde gespeichert.',
+		invalidDisplayName: 'Gib einen Namen mit höchstens 60 Zeichen ein.',
+		privacyNote: 'Was wir mit deiner Adresse machen:',
+		privacyLink: 'Datenschutzerklärung',
+		dataHeading: 'Deine Daten',
+		dataLead: 'Lade dein Profil, Passkeys, Nachrichten, Chat und Meldungen als JSON herunter.',
+		downloadData: 'Daten herunterladen',
+		otherSessionsHeading: 'Andere Geräte',
+		otherSessionsLead: 'Logge alle Geräte außer diesem aus.',
+		signOutElsewhere: 'Überall sonst ausloggen',
+		signedOutElsewhere: 'Die anderen Geräte sind ausgeloggt.',
+		signOut: 'Ausloggen',
+		deleteHeading: 'Konto löschen',
+		deleteLead:
+			'Gelöscht werden dein Profil, deine Passkeys, deine Mitgliedschaften, deine Nachrichten samt den Antworten anderer darauf, deine eigenen Antworten, deine Chatnachrichten und die Meldungen, die du gemacht hast oder die dich betreffen. Das lässt sich nicht rückgängig machen.',
+		deleteDownload: 'Erst deine Daten herunterladen',
+		deleteConfirm: 'Ich verstehe, dass sich das nicht rückgängig machen lässt',
+		deleteAccount: 'Konto löschen',
+		deleteNotConfirmed: 'Setze erst das Häkchen.',
+		deleteTooMany: 'Zu viele Versuche. Versuch es in einer Viertelstunde noch einmal.',
+		deleteOwner:
+			'Du leitest noch eine Gruppe. Übergib erst die Leitung an ein anderes Mitglied oder lösche die Gruppe.',
+		deleteTransfer: 'Übergeben',
+		deleteTransferLabel: (name: string) => `${name} übergeben`,
+		deleteGroup: 'Gruppe löschen',
+		deleteGroupLabel: (name: string) => `Gruppe löschen: ${name}`,
+		deletedHeading: 'Dein Konto wurde gelöscht',
+		deletedLead: 'Alles, was dazugehörte, ist weg. Du bist ausgeloggt.',
+		toHome: 'Zur Startseite',
+		passkeyOr: 'oder',
+		passkeySignIn: 'Mit einem Passkey einloggen',
+		passkeyFailed:
+			'Das Einloggen mit einem Passkey hat nicht geklappt. Versuch es noch einmal oder fordere einen Link an.',
+		passkeysHeading: 'Passkeys',
+		passkeysLead:
+			'Mit einem Passkey loggst du dich künftig mit Gesicht, Fingerabdruck oder PIN ein, ohne E-Mail.',
+		passkeysNone: 'Du hast noch keinen Passkey.',
+		passkeyAdd: 'Passkey hinzufügen',
+		passkeyAdded: 'Passkey hinzugefügt.',
+		passkeyAddFailed: 'Der Passkey wurde nicht hinzugefügt.',
+		passkeyDelete: 'Entfernen',
+		passkeyDeleteLabel: (name: string) => `Passkey ${name} entfernen`,
+		passkeyMeta: (created: string, used: string | null) =>
+			used
+				? `Hinzugefügt am ${created}, zuletzt benutzt am ${used}`
+				: `Hinzugefügt am ${created}, noch nicht benutzt`,
+		mailSubject: 'Dein Login-Link für Closeknit',
+		mailBody: (link: string) =>
+			`Hallo,\n\nmit diesem Link loggst du dich bei Closeknit ein:\n\n${link}\n\nDer Link ist 15 Minuten gültig und funktioniert einmal. Hast du keinen Link angefordert? Dann kannst du diese E-Mail ignorieren.\n`
 	}
 } satisfies Record<Lang, Record<string, unknown>>;

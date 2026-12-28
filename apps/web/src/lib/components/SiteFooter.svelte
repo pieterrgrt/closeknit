@@ -5,25 +5,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Wordmark from '#lib/components/Wordmark.svelte';
+	import { footerText } from '#lib/i18n/footer.js';
 	import type { Lang } from '#lib/i18n/login.js';
 
 	let { lang }: { lang: Lang } = $props();
+	const t = $derived(footerText[lang]);
 	const REPO = 'https://github.com/pieterrgrt/closeknit';
 </script>
 
 <footer>
 	<Wordmark height={30} />
 	<p>
-		{lang === 'nl' ? 'Open source, gehost in Europa.' : 'Open source, hosted in Europe.'}
+		{t.about}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href={REPO}>{lang === 'nl' ? 'Broncode' : 'Source code'}</a>
+		<a href={REPO}>{t.source}</a>
 	</p>
-	<nav aria-label={lang === 'nl' ? 'Juridisch' : 'Legal'}>
-		<a href={resolve(`/privacy?lang=${lang}`)}>Privacy</a>
-		<a href={resolve(`/voorwaarden?lang=${lang}`)}>{lang === 'nl' ? 'Voorwaarden' : 'Terms'}</a>
+	<nav aria-label={t.legal}>
+		<a href={resolve(`/privacy?lang=${lang}`)}>{t.privacy}</a>
+		<a href={resolve(`/voorwaarden?lang=${lang}`)}>{t.terms}</a>
 		<a href={resolve(`/impressum?lang=${lang}`)}>Impressum</a>
-		<a href={resolve(`/contact?lang=${lang}`)}>Contact</a>
-		<a href={resolve(`/melden?lang=${lang}`)}>{lang === 'nl' ? 'Melden' : 'Report'}</a>
+		<a href={resolve(`/contact?lang=${lang}`)}>{t.contact}</a>
+		<a href={resolve(`/melden?lang=${lang}`)}>{t.report}</a>
 	</nav>
 </footer>
 

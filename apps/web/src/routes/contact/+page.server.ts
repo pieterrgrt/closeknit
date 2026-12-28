@@ -7,9 +7,7 @@ import { LIMITS } from '#lib/group-input.js';
 import { CONTACT } from '#lib/i18n/legal.js';
 import { sendContactMessage } from '#lib/server/mail.js';
 import { contactOverall, contactPerIp, isPrivateAddress } from '#lib/server/rate-limit.js';
-import type { Actions, PageServerLoad } from './$types';
-
-export const load: PageServerLoad = ({ locals }) => ({ lang: locals.lang });
+import type { Actions } from './$types';
 
 /**
  * The second quick way to reach us next to e-mail (§ 5 DDG; CJEU C-298/07). The message only goes to

@@ -3,6 +3,7 @@
 
 import { fail, redirect } from '@sveltejs/kit';
 import { consumeLoginToken, createSession } from '@closeknit/db';
+import { keepLang } from '#lib/i18n/login.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery } from '#lib/server/group.js';
 import { safeNext } from '#lib/server/next.js';
@@ -11,8 +12,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 // Opening the link only shows a button: mail scanners that follow links
 // would otherwise use up the single-use token before the person does.
-export const load: PageServerLoad = ({ url, locals }) => ({
-	lang: locals.lang,
+export const load: PageServerLoad = ({ url }) => ({
 	token: url.searchParams.get('token') ?? ''
 });
 
@@ -26,6 +26,6 @@ export const actions: Actions = {
 		setSessionCookie(cookies, url, session.token, session.expiresAt);
 		const next = safeNext(url.searchParams.get('next'));
 		if (next) redirect(303, `${next}${langQuery(url)}`);
-		redirect(303, locals.lang === 'nl' ? '/inloggen?lang=nl' : '/inloggen');
+		redirect(303, `/inloggen${keepLang(locals.lang)}`);
 	}
 };

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { langs, type Lang } from '#lib/i18n/login.js';
 import { demoData } from './data';
 
 describe('demoData', () => {
-	it('has the same ids and structure in Dutch and English', () => {
-		const shape = (lang: 'nl' | 'en') => {
+	it('has the same ids and structure in every language', () => {
+		const shape = (lang: Lang) => {
 			const d = demoData[lang];
 			return {
 				subgroups: d.subgroups.map((s) => s.id),
@@ -38,8 +39,10 @@ describe('demoData', () => {
 				}))
 			};
 		};
-		expect(shape('en')).toEqual(shape('nl'));
-		expect(demoData.en.group.name).toBe(demoData.nl.group.name);
-		expect(demoData.en.group.place).toBe(demoData.nl.group.place);
+		for (const lang of langs) {
+			expect(shape(lang), lang).toEqual(shape('nl'));
+			expect(demoData[lang].group.name).toBe(demoData.nl.group.name);
+			expect(demoData[lang].group.place).toBe(demoData.nl.group.place);
+		}
 	});
 });

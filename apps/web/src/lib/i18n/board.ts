@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the notice board, in Dutch and English; see login.ts. */
+/** Texts for the notice board, in Dutch, English and German; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -113,7 +113,63 @@ const en: typeof nl = {
 	}
 };
 
-export const boardText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Pinnwand',
+	write: 'Nachricht schreiben',
+	postTitle: 'Titel',
+	postBody: 'Nachricht',
+	optional: 'kann leer bleiben',
+	audience: 'Für',
+	everyone: 'Ganze Gruppe',
+	audienceHint: 'Alle in der Gruppe können sie lesen, auch wenn sie für eine Etage ist.',
+	urgent: 'Dringend',
+	urgentLabel: 'Dringend: sofort eine E-Mail schicken',
+	urgentHint:
+		'Alle, für die die Nachricht ist, bekommen sofort eine E-Mail mit deinem Namen und dem Titel. Nur für Dinge, die nicht warten können, etwa ein Wasserschaden. Höchstens dreimal am Tag.',
+	publish: 'Veröffentlichen',
+	filter: 'Anzeigen',
+	search: 'Suche',
+	searchButton: 'Suchen',
+	all: 'Alles',
+	pinned: 'Angeheftet',
+	edit: 'Bearbeiten',
+	save: 'Speichern',
+	edited: (when) => `bearbeitet am ${when}`,
+	forFloor: (name) => `Für ${name}`,
+	noName: 'Ohne Namen',
+	unitShort: (unit) => `Nr. ${unit}`,
+	replies: (n) => (n === 0 ? 'Antworten' : n === 1 ? '1 Antwort' : `${n} Antworten`),
+	repliesLabel: (title) => `zu ${title}`,
+	empty: 'An der Pinnwand hängt noch nichts.',
+	emptyFloor: 'Für diese Etage gibt es nichts.',
+	noSearchResults: 'Nichts gefunden.',
+	older: 'Ältere Nachrichten',
+	newest: 'Neueste Nachrichten',
+	back: 'Zurück zur Pinnwand',
+	comments: 'Antworten',
+	reply: 'Antwort',
+	editReply: 'Antwort bearbeiten',
+	noComments: 'Noch keine Antworten.',
+	pin: 'Anheften',
+	unpin: 'Lösen',
+	remove: 'Löschen',
+	removePost: 'Nachricht löschen',
+	removePostWarning:
+		'Die Nachricht und die Antworten sind dann weg. Das lässt sich nicht rückgängig machen.',
+	removeComment: (name) => `Antwort von ${name} löschen`,
+	errors: {
+		title: 'Gib einen Titel mit höchstens 120 Zeichen ein.',
+		body: 'Die Nachricht darf höchstens 5000 Zeichen lang sein.',
+		comment: 'Gib eine Antwort mit höchstens 2000 Zeichen ein.',
+		tooUrgent:
+			'Heute wurde schon zu oft etwas als dringend markiert. Entferne das Häkchen bei Dringend, um die Nachricht ohne E-Mail zu veröffentlichen.',
+		tooFast:
+			'Du hast in kurzer Zeit viel veröffentlicht. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const boardText: Record<Lang, typeof nl> = { nl, en, de };
 
 /**
  * The e-mail about an urgent message, in both languages: nobody chose theirs yet.

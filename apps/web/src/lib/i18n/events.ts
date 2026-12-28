@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the calendar, in Dutch and English; see login.ts. */
+/** Texts for the calendar, in Dutch, English and German; see login.ts. */
 
-import type { Lang } from './login.js';
+import { locales, type Lang } from './login.js';
 
 const nl = {
 	title: 'Agenda',
@@ -171,10 +171,94 @@ const en: typeof nl = {
 	}
 };
 
-export const eventText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Kalender',
+	write: 'Aktivität hinzufügen',
+	eventTitle: 'Titel',
+	starts: 'Beginn',
+	ends: 'Ende',
+	timeHint: 'Zeiten in Deutschland und den Niederlanden.',
+	location: 'Ort',
+	description: 'Beschreibung',
+	optional: 'kann leer bleiben',
+	repeat: 'Wiederholung',
+	repeatNone: 'Keine',
+	repeatWeekly: 'Jede Woche',
+	repeatEveryTwoWeeks: 'Alle zwei Wochen',
+	until: 'Bis einschließlich',
+	untilHint: 'Das letzte Datum, an dem die Aktivität stattfindet.',
+	audience: 'Für',
+	everyone: 'Ganze Gruppe',
+	audienceHint: 'Eine Aktivität für deine Etage sehen nur die Mitglieder dieser Etage.',
+	edit: 'Bearbeiten',
+	save: 'Speichern',
+	edited: (when) => `bearbeitet am ${when}`,
+	publish: 'Veröffentlichen',
+	filter: 'Anzeigen',
+	all: 'Alles',
+	upcoming: 'Kommende',
+	past: 'Vergangene',
+	empty: 'Im Kalender steht nichts.',
+	older: 'Frühere Aktivitäten',
+	newest: 'Zurück zu den kommenden',
+	back: 'Zurück zum Kalender',
+	canceled: 'Fällt aus',
+	seriesOf: (n) => `Teil einer Reihe von ${n}`,
+	cancelSeries: 'Ganze Reihe absagen',
+	cancelSeriesWarning:
+		'Alle kommenden Aktivitäten dieser Reihe werden abgesagt. Was schon vorbei ist, bleibt stehen. Das lässt sich nicht rückgängig machen.',
+	addToCalendar: 'In meinen Kalender',
+	by: 'Eingetragen von',
+	counts: (going, maybe) =>
+		[
+			going === 0 ? 'Noch keine Anmeldungen' : going === 1 ? '1 kommt' : `${going} kommen`,
+			maybe ? `${maybe} vielleicht` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	yourAnswer: { going: 'Du kommst.', maybe: 'Du kommst vielleicht.' },
+	attendance: 'Kommst du?',
+	going: 'Ich komme',
+	maybe: 'Vielleicht',
+	withdraw: 'Abmelden',
+	who: 'Wer kommt',
+	maybeWho: 'Vielleicht',
+	you: 'du',
+	cancel: 'Absagen',
+	cancelWarning:
+		'Die Aktivität bleibt als abgesagt im Kalender. Das lässt sich nicht rückgängig machen.',
+	remove: 'Löschen',
+	removeEvent: 'Aktivität löschen',
+	removeWarning:
+		'Die Aktivität und die Anmeldungen sind dann weg. Das lässt sich nicht rückgängig machen.',
+	subscribe: 'Abonnieren',
+	subscribeLead:
+		'Wer diesen Link hat, kann den Kalender der Gruppe sehen, auch ohne sich einzuloggen.',
+	makeFeed: 'Link erstellen',
+	newFeed: 'Neuen Link erstellen',
+	feedOnce:
+		'Diesen Link siehst du nur jetzt. Mit einem neuen Link funktioniert der alte nicht mehr. Verlässt du die Gruppe, gilt der Link nicht mehr.',
+	feedLink: 'Link zum Kalender',
+	copy: 'Link kopieren',
+	copied: 'Kopiert.',
+	copyFailed: 'Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.',
+	errors: {
+		title: 'Gib einen Titel mit höchstens 120 Zeichen ein.',
+		starts: 'Wähle einen Beginn, der in der Zukunft und höchstens ein Jahr voraus liegt.',
+		ends: 'Das Ende muss nach dem Beginn liegen.',
+		location: 'Der Ort darf höchstens 120 Zeichen lang sein.',
+		description: 'Die Beschreibung darf höchstens 2000 Zeichen lang sein.',
+		repeat: 'Wähle, wie oft die Aktivität stattfindet.',
+		until: 'Wähle ein Enddatum ab dem Beginn, innerhalb eines Jahres und für höchstens 26 Termine.',
+		tooFast: 'Das war viel in kurzer Zeit. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const eventText: Record<Lang, typeof nl> = { nl, en, de };
 
 const format = (lang: Lang, options: Intl.DateTimeFormatOptions) =>
-	new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+	new Intl.DateTimeFormat(locales[lang], {
 		...options,
 		timeZone: 'Europe/Amsterdam'
 	});

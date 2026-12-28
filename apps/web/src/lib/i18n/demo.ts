@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the demo, in Dutch and English; see login.ts. */
+/** Texts for the demo, in Dutch, English and German; see login.ts. */
 
 import type { Accent, ItemKind } from '#lib/demo/data.js';
 import { joinNames } from '#lib/demo/format.js';
@@ -321,4 +321,154 @@ const en: typeof nl = {
 	}
 };
 
-export const demoText = { nl, en } satisfies Record<Lang, typeof nl>;
+const de: typeof nl = {
+	all: 'Alles',
+	filter: 'Anzeigen',
+	accents: {
+		groen: 'Grün',
+		blauw: 'Blau',
+		baksteen: 'Ziegelrot',
+		pruim: 'Pflaume',
+		oker: 'Ocker'
+	},
+	itemTags: { lenen: 'Zu verleihen', weggeven: 'Zu verschenken' },
+	itemAsk: { lenen: 'Ausleihen', weggeven: 'Ich nehme es' },
+	itemMeta: (kind, owner, unit) => `${kind} · ${owner} · ${unit}`,
+	replies: (n) => (n === 0 ? 'Antworten' : n === 1 ? '1 Antwort' : `${n} Antworten`),
+	neighbours: (n) => `${n} Leute im Haus`,
+
+	demoBar: {
+		label: 'Beispiel',
+		notStored: 'nichts wird gespeichert',
+		nav: 'Beispiel',
+		about: 'Über Closeknit',
+		signInScreen: 'Login-Seite',
+		accentLabel: 'Akzentfarbe der Gruppe',
+		theme: 'Design',
+		themes: { system: 'Automatisch', light: 'Hell', dark: 'Dunkel' }
+	},
+
+	frame: {
+		skip: 'Zum Inhalt',
+		menu: 'Menü',
+		mainMenu: 'Hauptmenü',
+		chat: 'Chat',
+		foot: 'Closeknit · Open Source · gehostet in Europa',
+		nav: {
+			overview: 'Übersicht',
+			board: 'Pinnwand',
+			chat: 'Chat',
+			agenda: 'Kalender',
+			items: 'Leihecke'
+		},
+		lendingTab: 'Leihen'
+	},
+
+	overview: {
+		title: (group) => `Was ist los · ${group}`,
+		thisWeek: 'Diese Woche',
+		agenda: 'Kalender',
+		board: 'An der Pinnwand',
+		lending: 'Leihecke',
+		end1: 'Das war’s für diese Woche.',
+		end2: 'Die Zusammenfassung kommt am Sonntag per E-Mail.'
+	},
+
+	agenda: {
+		title: (group) => `Kalender · ${group}`,
+		heading: 'Kalender',
+		lead: 'Was im Haus und drum herum passiert. Melde dich an, dann wissen alle, wer kommt.'
+	},
+
+	event: {
+		whoAttending: (names) => `Dabei: ${joinNames(['du', ...names], 'de')}`,
+		whoOthers: (names, one) => `${names} ${one ? 'kommt' : 'kommen'}`,
+		whoNone: 'Noch keine Anmeldungen',
+		attend: 'Ich komme',
+		withdraw: 'Abmelden'
+	},
+
+	poll: {
+		heading: 'Kurz abstimmen',
+		yourVote: 'deine Stimme',
+		votes: (n) => (n === 1 ? '1 Stimme' : `${n} Stimmen`),
+		changeVote: 'Stimme ändern',
+		vote: 'Abstimmen',
+		resultAfter: 'Ergebnis nach dem Abstimmen'
+	},
+
+	chat: {
+		title: (group) => `Chat · ${group}`,
+		heading: 'Chat',
+		lead: 'Ein Kanal für das ganze Haus und einer pro Etage oder Arbeitsgruppe.',
+		members: (n) => `${n} Leute`
+	},
+
+	channel: {
+		title: (name, group) => `# ${name} · ${group}`,
+		back: 'Alle Kanäle',
+		today: 'Heute',
+		threadCount: (n) => (n === 1 ? '1 Antwort im Thread' : `${n} Antworten im Thread`),
+		thread: 'Thread',
+		reply: 'Antworten',
+		replyLabel: 'Antwort im Thread',
+		replyPlaceholder: 'Im Thread antworten',
+		send: 'Senden',
+		messageTo: (channel) => `Nachricht an ${channel}`,
+		sendMessage: 'Senden',
+		notFound: 'Diesen Kanal gibt es nicht'
+	},
+
+	board: {
+		title: (group) => `Pinnwand · ${group}`,
+		heading: 'Pinnwand',
+		composeTitle: 'Titel',
+		composeTitlePlaceholder: 'Worum geht es?',
+		composeBody: 'Nachricht',
+		composeBodyPlaceholder: 'Erzähl mehr (kann leer bleiben)',
+		publish: 'Veröffentlichen',
+		cancel: 'Abbrechen',
+		prompt: 'Schreib den anderen im Haus etwas …',
+		pinned: 'Von der Verwaltung angeheftet',
+		photo: (text) => `Foto: ${text}`,
+		photoTag: (text) => `[Foto: ${text}]`,
+		justNow: 'gerade eben',
+		liked: (line) => `Gefällt mir: ${line}`,
+		like: 'Gefällt mir',
+		replyLabel: 'Antwort',
+		replyPlaceholder: 'Schreib eine Antwort',
+		end: 'Du hast alles aus der letzten Woche gesehen.'
+	},
+
+	lending: {
+		title: (group) => `Leihecke · ${group}`,
+		heading: 'Leihecke',
+		lead: 'Leihen und Verschenken im Haus. So braucht nicht jede Wohnung eine Bohrmaschine.',
+		sent: (owner) => `${owner} bekommt deine Anfrage und meldet sich bei dir.`,
+		withdraw: 'Anfrage zurückziehen'
+	},
+
+	login: {
+		titleDoc: 'Einloggen · Closeknit',
+		language: 'Sprache',
+		invite: (group) => `${group} lädt dich ein`,
+		heading: 'Willkommen zu Hause.',
+		lead: 'Logge dich ein, um dein Haus zu sehen. Kein Passwort, keine Telefonnummer.',
+		sentHeading: 'Schau in dein Postfach',
+		sentPrefix: 'Wir haben einen Link geschickt an',
+		yourAddress: 'deine Adresse',
+		sentSuffix:
+			'. Er ist 15 Minuten gültig und funktioniert einmal. Danach kannst du einen Passkey erstellen, dann geht es beim nächsten Mal mit Fingerabdruck oder Gesicht.',
+		continue: 'Weiter zum Beispiel',
+		otherAddress: 'Andere Adresse',
+		passkey: 'Mit Passkey einloggen',
+		orEmail: 'oder mit einem Link per E-Mail',
+		email: 'E-Mail-Adresse',
+		emailPlaceholder: 'name@beispiel.eu',
+		send: 'Login-Link schicken',
+		foot1: 'Gehostet in Europa · Open Source · ohne Werbung',
+		foot2: 'Nur funktionale Cookies.'
+	}
+};
+
+export const demoText = { nl, en, de } satisfies Record<Lang, typeof nl>;

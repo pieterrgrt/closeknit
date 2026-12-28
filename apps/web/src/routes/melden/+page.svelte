@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { LIMITS } from '#lib/group-input.js';
 	import { CONTACT } from '#lib/i18n/legal.js';
 	import { noticeText } from '#lib/i18n/notices.js';
+	import { footerText } from '#lib/i18n/footer.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -114,7 +115,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			</div>
 			<button type="submit" class="btn btn-primary big">{t.send}</button>
 		</form>
-		<p class="hint">{t.use} <a href={resolve(`/privacy?lang=${data.lang}`)}>Privacy</a></p>
+		<p class="hint">
+			{t.use} <a href={resolve(`/privacy?lang=${data.lang}`)}>{footerText[data.lang].privacy}</a>
+		</p>
 	{/if}
 </AuthScreen>
 

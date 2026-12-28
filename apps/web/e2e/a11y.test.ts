@@ -10,7 +10,7 @@ import { createGroup, makeInvite, run, signIn, site } from './people.ts';
 const phone = { width: 390, height: 844 };
 
 // Each test loads many pages twice and runs axe on all of them.
-test.describe.configure({ timeout: 240_000 });
+test.describe.configure({ timeout: 360_000 });
 
 /** Opens each address in both themes; problems are collected, so one run names them all. */
 async function check(page: Page, addresses: string[]): Promise<void> {
@@ -38,20 +38,21 @@ async function check(page: Page, addresses: string[]): Promise<void> {
 	}
 }
 
+const demoPages = [
+	'/demo',
+	'/demo/prikbord',
+	'/demo/chat',
+	'/demo/chat/3e',
+	'/demo/agenda',
+	'/demo/uitleen',
+	'/demo/inloggen'
+];
+
 test('the pages anyone can open', async ({ page }) => {
-	const demoPages = [
-		'/demo',
-		'/demo/prikbord',
-		'/demo/chat',
-		'/demo/chat/3e',
-		'/demo/agenda',
-		'/demo/uitleen',
-		'/demo/inloggen'
-	].flatMap((path) => [`${path}?lang=nl`, `${path}?lang=en`]);
 	await check(page, [
 		'/?lang=nl',
 		'/?lang=en',
-		...demoPages,
+		...demoPages.flatMap((path) => [`${path}?lang=nl`, `${path}?lang=en`]),
 		'/inloggen?lang=nl',
 		'/impressum?lang=nl',
 		'/contact?lang=nl',
@@ -60,6 +61,22 @@ test('the pages anyone can open', async ({ page }) => {
 		'/voorwaarden?lang=nl',
 		'/bestaat-niet?lang=nl'
 	]);
+});
+
+test('the pages anyone can open, in German', async ({ page }) => {
+	await check(
+		page,
+		[
+			'/',
+			...demoPages,
+			'/inloggen',
+			'/impressum',
+			'/contact',
+			'/melden',
+			'/privacy',
+			'/voorwaarden'
+		].map((path) => `${path}?lang=de`)
+	);
 });
 
 test('the pages of someone signed in and of their group', async ({ browser }) => {
@@ -87,7 +104,16 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		`${group}/chat?lang=en`,
 		`${group}/leden?lang=en`,
 		`${group}/uitnodigen?lang=en`,
-		`${group}/meldingen?lang=en`
+		`${group}/meldingen?lang=en`,
+		// German words are longer; the frame of a group has to hold them.
+		`${site}/inloggen?lang=de`,
+		`${site}/groepen/nieuw?lang=de`,
+		`${group}/?lang=de`,
+		`${group}/prikbord?lang=de`,
+		message.replace('lang=en', 'lang=de'),
+		`${group}/leden?lang=de`,
+		`${group}/uitnodigen?lang=de`,
+		`${group}/meldingen?lang=de`
 	]);
 });
 
@@ -131,6 +157,10 @@ test('the calendar, polls and lending corner of a group', async ({ browser }) =>
 		activity,
 		`${group}/peilingen?lang=en`,
 		`${group}/uitleen?lang=en`,
-		thing
+		thing,
+		`${group}/agenda?lang=de`,
+		activity.replace('lang=en', 'lang=de'),
+		`${group}/peilingen?lang=de`,
+		thing.replace('lang=en', 'lang=de')
 	]);
 });

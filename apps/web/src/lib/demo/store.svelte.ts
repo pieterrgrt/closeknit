@@ -19,12 +19,13 @@ function initial(lang: Lang) {
 export type DemoState = ReturnType<typeof initial>;
 
 // One state per language, so a request in English never gets the Dutch sample
-// text (or the other way round) on the server. Nothing is mutated on the server,
+// text (or any other mix) on the server. Nothing is mutated on the server,
 // where this module only provides the initial render; the browser keeps changes
 // while navigating between demo pages.
 const states = {
 	nl: initial('nl'),
-	en: initial('en')
+	en: initial('en'),
+	de: initial('de')
 } satisfies Record<Lang, DemoState>;
 
 export function demoFor(lang: Lang): DemoState {

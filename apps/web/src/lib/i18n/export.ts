@@ -9,5 +9,8 @@ export const exportText = {
 	},
 	en: {
 		downloadGroup: 'Download group data'
+	},
+	de: {
+		downloadGroup: 'Daten der Gruppe herunterladen'
 	}
 } satisfies Record<Lang, Record<string, string>>;

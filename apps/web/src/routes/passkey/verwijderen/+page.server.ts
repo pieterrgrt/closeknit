@@ -3,6 +3,7 @@
 
 import { redirect } from '@sveltejs/kit';
 import { deletePasskey } from '@closeknit/db';
+import { keepLang } from '#lib/i18n/login.js';
 import { getDb } from '#lib/server/db.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -16,6 +17,6 @@ export const actions: Actions = {
 	default: async ({ request, locals }) => {
 		const id = String((await request.formData()).get('id') ?? '');
 		if (locals.userId && UUID.test(id)) await deletePasskey(getDb(), locals.userId, id);
-		redirect(303, locals.lang === 'nl' ? '/inloggen?lang=nl' : '/inloggen');
+		redirect(303, `/inloggen${keepLang(locals.lang)}`);
 	}
 };

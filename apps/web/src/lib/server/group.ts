@@ -11,14 +11,14 @@ import {
 	type UnseenCounts
 } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
-import type { LangQuery } from '#lib/i18n/login.js';
+import { isLang, type LangQuery } from '#lib/i18n/login.js';
 import { getDb } from './db.js';
 import { groupLabel, siteRoot } from './site.js';
 
 /** `?lang=nl` when the language was picked by hand, so it survives a link or a redirect. */
 export function langQuery(url: URL): LangQuery {
 	const lang = url.searchParams.get('lang');
-	return lang === 'nl' || lang === 'en' ? `?lang=${lang}` : '';
+	return isLang(lang) ? `?lang=${lang}` : '';
 }
 
 /** Opened by a calendar app with the token in the address, without a session. */
