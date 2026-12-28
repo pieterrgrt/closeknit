@@ -82,6 +82,7 @@ export interface AccountMessage {
 	id: string;
 	floor: string | null;
 	body: string;
+	editedAt: Date | null;
 	createdAt: Date;
 }
 
@@ -302,12 +303,14 @@ async function selectMyMessages(tx: Tx): Promise<AccountMessage[]> {
 		id: string;
 		floor: string | null;
 		body: string;
+		edited_at: string | Date | null;
 		created_at: string | Date;
-	}>(sql`select id, floor, body, created_at from app.my_messages()`);
-	return rows.map(({ id, floor, body, created_at }) => ({
+	}>(sql`select id, floor, body, edited_at, created_at from app.my_messages()`);
+	return rows.map(({ id, floor, body, edited_at, created_at }) => ({
 		id,
 		floor,
 		body,
+		editedAt: edited_at === null ? null : new Date(edited_at),
 		createdAt: new Date(created_at)
 	}));
 }
@@ -520,6 +523,7 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 				actorId: messages.authorActorId,
 				floor: subgroups.name,
 				body: messages.body,
+				editedAt: messages.editedAt,
 				createdAt: messages.createdAt
 			})
 			.from(messages)

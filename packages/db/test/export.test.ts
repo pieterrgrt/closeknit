@@ -26,6 +26,7 @@ import {
 	setMyUrgentMail,
 	updateComment,
 	updateItem,
+	updateMessage,
 	updatePost,
 	withContext,
 	type Database,
@@ -285,7 +286,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		const member = await join(scope, 'Noor');
 		const asMember = { groupId: scope.groupId, userId: member };
 		await sendMessage(app.db, scope, null, 'Olga aan iedereen');
-		await sendMessage(app.db, asMember, null, 'Noor aan iedereen');
+		const edited = await sendMessage(app.db, asMember, null, 'Noor aan iedereen');
+		await updateMessage(app.db, asMember, edited, 'Noor aan iedereen, aangepast');
 		await setMyFloor(app.db, asMember, first!.id);
 		await sendMessage(app.db, asMember, first!.id, 'Noor aan de eerste');
 		await setMyFloor(app.db, asMember, ground!.id);
@@ -306,9 +308,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		const mine = (await exportAccount(app.db, member)).groups[0]!;
 		// Also what was written on a floor they have left since.
 		expect(mine.messages!.map((m) => [m.floor, m.body])).toEqual([
-			[null, 'Noor aan iedereen'],
+			[null, 'Noor aan iedereen, aangepast'],
 			['Eerste verdieping', 'Noor aan de eerste']
 		]);
+		expect(mine.messages![0]!.editedAt).toBeInstanceOf(Date);
+		expect(mine.messages![1]!.editedAt).toBeNull();
 		expect(mine.reports).toEqual([
 			{
 				id: report,
@@ -329,8 +333,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('account and group exports', () 
 		// Not the chat of a floor the owner is not on.
 		expect(exported.messages.map((m) => [m.authorName, m.body])).toEqual([
 			['Olga', 'Olga aan iedereen'],
-			['Noor', 'Noor aan iedereen']
+			['Noor', 'Noor aan iedereen, aangepast']
 		]);
+		expect(exported.messages.find((m) => m.id === edited)!.editedAt).toBeInstanceOf(Date);
 		expect(exported.reports).toEqual([
 			expect.objectContaining({ id: report, status: 'removed', postId: null })
 		]);

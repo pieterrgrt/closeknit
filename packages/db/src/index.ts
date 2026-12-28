@@ -100,7 +100,14 @@ export {
 	type NewPost,
 	type Post
 } from './board.ts';
-export { CHAT_PAGE, deleteMessage, listMessages, sendMessage, type ChatMessage } from './chat.ts';
+export {
+	CHAT_PAGE,
+	deleteMessage,
+	listMessages,
+	sendMessage,
+	updateMessage,
+	type ChatMessage
+} from './chat.ts';
 export { SEARCH_MAX, likePattern } from './search.ts';
 export {
 	REPORT_REASONS,

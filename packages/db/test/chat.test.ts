@@ -18,13 +18,14 @@ import {
 	schema,
 	sendMessage,
 	setMyFloor,
+	updateMessage,
 	withContext,
 	type Database,
 	type GroupScope
 } from '../src/index.ts';
 import { setupTestDatabase, type TestDatabase } from './setup.ts';
 
-const { messages } = schema;
+const { memberships, messages } = schema;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
 	let testDb: TestDatabase;
@@ -180,6 +181,48 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('chat', () => {
 				tx.update(messages).set({ body: 'Anders' }).where(eq(messages.id, id))
 			)
 		).rejects.toThrow();
+	});
+
+	it('lets only the author edit a message they can still read, and marks it edited', async () => {
+		const scope = await newGroup();
+		const [ground, first] = await floors(scope);
+		const noor = await join(scope, 'Noor', ground);
+		const sem = await join(scope, 'Sem', ground);
+		await owner.db
+			.update(memberships)
+			.set({ role: 'admin' })
+			.where(eq(memberships.userId, sem.userId));
+		const inGroup = await sendMessage(app.db, noor, null, 'Fout in de groep');
+		const onFloor = await sendMessage(app.db, noor, ground, 'Fout op de vloer');
+
+		expect((await listMessages(app.db, noor, ground)).messages[0]!.editedAt).toBeNull();
+		// Another member, an admin, the owner and another group cannot.
+		expect(await updateMessage(app.db, sem, onFloor, 'Aangepast')).toBe(false);
+		expect(await updateMessage(app.db, scope, onFloor, 'Aangepast')).toBe(false);
+		expect(await updateMessage(app.db, await newGroup(), onFloor, 'Aangepast')).toBe(false);
+		// The author can, in the group chat as well as on their floor.
+		expect(await updateMessage(app.db, noor, inGroup, 'Aangepast in de groep')).toBe(true);
+		expect(await updateMessage(app.db, noor, onFloor, 'Aangepast op de vloer')).toBe(true);
+		const seen = (await listMessages(app.db, noor, ground)).messages[0]!;
+		expect(seen.body).toBe('Aangepast op de vloer');
+		expect(seen.editedAt).toBeInstanceOf(Date);
+
+		// Saving the same text again does not move the moment of the last change.
+		const when = seen.editedAt!.getTime();
+		expect(await updateMessage(app.db, noor, onFloor, 'Aangepast op de vloer')).toBe(true);
+		expect((await listMessages(app.db, noor, ground)).messages[0]!.editedAt!.getTime()).toBe(when);
+
+		// A deleted message cannot be edited, and neither can one on a floor left behind.
+		const gone = await sendMessage(app.db, noor, ground, 'Weg');
+		expect(await deleteMessage(app.db, noor, ground, gone)).toBe(true);
+		expect(await updateMessage(app.db, noor, gone, 'Terug')).toBe(false);
+		await setMyFloor(app.db, noor, first);
+		expect(await updateMessage(app.db, noor, onFloor, 'Nog eens')).toBe(false);
+
+		// The length limit: 1 to 2000 characters.
+		expect(await updateMessage(app.db, noor, inGroup, 'x'.repeat(2000))).toBe(true);
+		await expect(updateMessage(app.db, noor, inGroup, 'x'.repeat(2001))).rejects.toThrow();
+		await expect(updateMessage(app.db, noor, inGroup, '')).rejects.toThrow();
 	});
 
 	it('removes a floor chat with the floor', async () => {
