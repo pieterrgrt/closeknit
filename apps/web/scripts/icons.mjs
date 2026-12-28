@@ -52,7 +52,7 @@ function maskable() {
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
 		`<rect width="100" height="100" fill="${GREEN}"/>` +
-		`<path d="${d}" transform="translate(${50 - (width * 0.8) / 2} 60) scale(0.8)" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>` +
+		`<path d="${d}" transform="translate(${50 - (width * 0.68) / 2} 58.5) scale(0.68)" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>` +
 		`</svg>`
 	);
 }

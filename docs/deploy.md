@@ -24,15 +24,16 @@ The files: `docker-compose.yml` (base), `docker-compose.prod.yml` (production ov
 2. Decide where the DNS is hosted, that is, which nameservers the domains use. pantoffel.app uses **Infomaniak** (the registrar's own DNS); **Hetzner DNS** works as well. Check with `resolvectl query --type=NS pantoffel.app`. The records and the API token below must be at that same place, or the certificate challenge cannot be answered.
 3. Create these records there. Find the addresses of your server in the Hetzner Cloud console.
 
-| Name               | Type       | Value                                                            |
-| ------------------ | ---------- | ---------------------------------------------------------------- |
-| `pantoffel.app`    | A          | the server's IPv4 address                                        |
-| `pantoffel.app`    | AAAA       | an address inside the server's IPv6 block, usually `<prefix>::1` |
-| `*.pantoffel.app`  | A          | the same IPv4 address                                            |
-| `*.pantoffel.app`  | AAAA       | the same IPv6 address                                            |
-| `closeknit.nl`     | A          | the same IPv4 address                                            |
-| `closeknit.nl`     | AAAA       | the same IPv6 address                                            |
-| `www.closeknit.nl` | A and AAAA | the same addresses                                               |
+| Name                               | Type       | Value                                                            |
+| ---------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `pantoffel.app`                    | A          | the server's IPv4 address                                        |
+| `pantoffel.app`                    | AAAA       | an address inside the server's IPv6 block, usually `<prefix>::1` |
+| `*.pantoffel.app`                  | A          | the same IPv4 address                                            |
+| `*.pantoffel.app`                  | AAAA       | the same IPv6 address                                            |
+| `closeknit.eu`, `www.closeknit.eu` | A and AAAA | the same addresses                                               |
+| `closeknit.nl`                     | A          | the same IPv4 address                                            |
+| `closeknit.nl`                     | AAAA       | the same IPv6 address                                            |
+| `www.closeknit.nl`                 | A and AAAA | the same addresses                                               |
 
 Always create both A and AAAA: many mobile and student networks still lack IPv6, and some are IPv6-only.
 
@@ -267,7 +268,7 @@ Prefer a provider under European jurisdiction, in line with the sovereignty prin
 
 ## Self-hosting under your own domain
 
-Replace `pantoffel.app` and `closeknit.nl` in `deploy/Caddyfile` and `ORIGIN` in `.env` with your own domain. You can drop the second site block. If you only need one group and no subdomains, use the base `docker-compose.yml` behind a reverse proxy you already run.
+Replace `pantoffel.app` in the first site block, and the old names in the second, in `deploy/Caddyfile` and `ORIGIN` in `.env` with your own domain. You can drop the second site block. If you only need one group and no subdomains, use the base `docker-compose.yml` behind a reverse proxy you already run.
 
 ## Known limits (to be fixed in later milestones)
 
