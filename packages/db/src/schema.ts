@@ -717,6 +717,8 @@ export const events = pgTable(
 		subgroupId: uuid('subgroup_id'),
 		/** The series this activity repeats in, or null for a one-off. */
 		seriesId: uuid('series_id'),
+		/** Most people who can come, or null for no maximum. */
+		capacity: integer('capacity'),
 		authorActorId: uuid('author_actor_id')
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),
@@ -746,6 +748,7 @@ export const events = pgTable(
 		check('events_description_length', sql`char_length(${t.description}) <= 2000`),
 		check('events_location_length', sql`char_length(${t.location}) <= 120`),
 		check('events_end_after_start', sql`${t.endsAt} is null or ${t.endsAt} > ${t.startsAt}`),
+		check('events_capacity_range', sql`${t.capacity} is null or ${t.capacity} between 1 and 500`),
 		pgPolicy('events_select', {
 			for: 'select',
 			using: sql`${t.groupId} = app.current_group_id() and app.sees_floor(${t.subgroupId})`

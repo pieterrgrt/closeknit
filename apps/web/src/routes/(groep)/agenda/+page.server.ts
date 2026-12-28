@@ -14,7 +14,7 @@ import {
 	type CalendarEvent
 } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
-import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
+import { LIMITS, cleanLine, cleanText, parseCapacity, parseId } from '#lib/group-input.js';
 import { dayParts, formatPeriod } from '#lib/i18n/events.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { parseLocalDate, parseLocalInput, toLocalDate } from '#lib/local-time.js';
@@ -67,6 +67,7 @@ export const actions: Actions = {
 			ends: text('ends'),
 			location: text('location'),
 			description: text('description'),
+			capacity: text('capacity'),
 			floor: parseId(data.get('floor')) ?? '',
 			repeat: text('repeat'),
 			until: text('until')
@@ -83,6 +84,8 @@ export const actions: Actions = {
 		if (location === null) return fail(400, { error: 'location' as const, typed });
 		const description = cleanText(typed.description, LIMITS.eventDescription);
 		if (description === null) return fail(400, { error: 'description' as const, typed });
+		const capacity = parseCapacity(typed.capacity);
+		if (capacity === undefined) return fail(400, { error: 'capacity' as const, typed });
 		if (typed.repeat !== '' && typed.repeat !== '1' && typed.repeat !== '2') {
 			return fail(400, { error: 'repeat' as const, typed });
 		}
@@ -111,6 +114,7 @@ export const actions: Actions = {
 					startsAt,
 					endsAt,
 					subgroupId: typed.floor || null,
+					capacity,
 					everyWeeks: typed.repeat === '1' ? 1 : 2,
 					until
 				});
@@ -122,7 +126,8 @@ export const actions: Actions = {
 					location,
 					startsAt,
 					endsAt,
-					subgroupId: typed.floor || null
+					subgroupId: typed.floor || null,
+					capacity
 				});
 			}
 		} catch (cause) {

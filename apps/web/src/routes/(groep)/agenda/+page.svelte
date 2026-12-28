@@ -165,6 +165,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					maxlength={LIMITS.eventDescription}
 					value={typed?.description ?? ''}></textarea>
 			</div>
+			<div class="input">
+				<label for="event-capacity">{t.capacity} <span class="hint">({t.optional})</span></label>
+				<input
+					id="event-capacity"
+					name="capacity"
+					type="number"
+					min="1"
+					max={LIMITS.eventCapacity}
+					step="1"
+					inputmode="numeric"
+					class="field"
+					value={typed?.capacity ?? ''}
+					aria-describedby="event-capacity-hint"
+				/>
+				<p class="hint" id="event-capacity-hint">{t.capacityHint}</p>
+			</div>
 			{#if data.floors.length}
 				<div class="input">
 					<label for="event-floor">{t.audience}</label>

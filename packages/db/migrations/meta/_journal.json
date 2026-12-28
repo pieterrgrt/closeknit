@@ -169,6 +169,13 @@
       "when": 1798379673810,
       "tag": "0023_removals_more_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798433610285,
+      "tag": "0024_event_capacity",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import {
 	cleanLine,
 	cleanSearch,
 	cleanText,
+	parseCapacity,
 	parseFloors,
 	slugify
 } from './group-input.ts';
@@ -64,6 +65,18 @@ describe('group input', () => {
 		]);
 		expect(parseFloors('x'.repeat(61))).toBeNull();
 		expect(parseFloors(null)).toEqual([]);
+	});
+
+	it('reads an optional maximum number of people', () => {
+		expect(parseCapacity('')).toBeNull();
+		expect(parseCapacity('  ')).toBeNull();
+		expect(parseCapacity(null)).toBeNull();
+		expect(parseCapacity('1')).toBe(1);
+		expect(parseCapacity(' 12 ')).toBe(12);
+		expect(parseCapacity('500')).toBe(500);
+		for (const bad of ['0', '501', '-1', '2.5', 'tien', '1e2']) {
+			expect(parseCapacity(bad), bad).toBeUndefined();
+		}
 	});
 });
 

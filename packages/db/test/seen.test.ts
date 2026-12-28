@@ -87,7 +87,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('what is new since the last visi
 			location: '',
 			startsAt: new Date(Date.now() + 86_400_000),
 			endsAt: null,
-			subgroupId: null
+			subgroupId: null,
+			capacity: null
 		});
 
 		expect(await unseenCounts(app.db, scope)).toEqual({ board: 2, chat: 1, calendar: 1 });
@@ -133,7 +134,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('what is new since the last visi
 			location: '',
 			startsAt: new Date(Date.now() + 86_400_000),
 			endsAt: null,
-			subgroupId: first!.id
+			subgroupId: first!.id,
+			capacity: null
 		});
 
 		expect(await unseenCounts(app.db, downstairs)).toEqual({ board: 0, chat: 0, calendar: 0 });

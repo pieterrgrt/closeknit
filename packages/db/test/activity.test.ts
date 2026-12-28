@@ -125,6 +125,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		startsAt: inHours(24),
 		endsAt: null,
 		subgroupId: null,
+		capacity: null,
 		...changes
 	});
 
@@ -299,6 +300,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 				location: 'Dak',
 				startsAt: inHours(48),
 				endsAt: inHours(50),
+				capacity: null,
 				...changes
 			});
 
@@ -543,7 +545,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 					description: '',
 					location: 'Gang',
 					startsAt: first,
-					endsAt: null
+					endsAt: null,
+					capacity: null
 				})
 			).toBe(true);
 			expect((await getEvent(app.db, noor, ids[1]!))!.event.title).toBe('Afvalronde');
@@ -569,6 +572,109 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 
 			const oneOff = await createEvent(app.db, scope, event());
 			expect(await cancelEventSeries(app.db, scope, oneOff)).toBe(false);
+		});
+	});
+
+	describe('maximum number of people', () => {
+		it('lets people sign up until the maximum, then refuses going but still allows maybe', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const lou = await join(scope, 'Lou');
+			const id = await createEvent(app.db, scope, event({ capacity: 2 }));
+			expect((await getEvent(app.db, noor, id))!.event.capacity).toBe(2);
+			expect((await listEvents(app.db, noor)).upcoming[0]!.capacity).toBe(2);
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(true);
+			expect(await setAttendance(app.db, sem, id, 'going')).toBe(true);
+			// Full: the next may say maybe, not going.
+			expect(await setAttendance(app.db, lou, id, 'going')).toBe(false);
+			expect(await setAttendance(app.db, lou, id, 'maybe')).toBe(true);
+			expect((await getEvent(app.db, lou, id))!.event).toMatchObject({
+				going: 2,
+				maybe: 1,
+				capacity: 2
+			});
+			// Who already comes keeps the answer, or may change to maybe.
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(true);
+			expect(await setAttendance(app.db, noor, id, 'maybe')).toBe(true);
+			// A place opens up and is taken by who said maybe.
+			expect(await setAttendance(app.db, lou, id, 'going')).toBe(true);
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(false);
+			// Somebody leaving makes room again.
+			expect(await setAttendance(app.db, sem, id, null)).toBe(true);
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(true);
+			expect((await getEvent(app.db, noor, id))!.event).toMatchObject({ going: 2, maybe: 0 });
+		});
+
+		it('keeps simultaneous sign-ups within the maximum', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const id = await createEvent(app.db, scope, event({ capacity: 1 }));
+			const answers = await Promise.all([
+				setAttendance(app.db, noor, id, 'going'),
+				setAttendance(app.db, sem, id, 'going')
+			]);
+			expect(answers.filter(Boolean)).toHaveLength(1);
+			expect((await getEvent(app.db, scope, id))!.event.going).toBe(1);
+		});
+
+		it('checks the maximum when making or changing an activity', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			await refused(createEvent(app.db, scope, event({ capacity: 0 })), '23514');
+			await refused(createEvent(app.db, scope, event({ capacity: 501 })), '23514');
+			// Without a maximum anyone can come, as before.
+			const open = await createEvent(app.db, scope, event());
+			expect((await getEvent(app.db, noor, open))!.event.capacity).toBeNull();
+			expect(await setAttendance(app.db, noor, open, 'going')).toBe(true);
+			expect(await setAttendance(app.db, sem, open, 'going')).toBe(true);
+			expect(await setAttendance(app.db, scope, open, 'going')).toBe(true);
+			expect((await getEvent(app.db, scope, open))!.event.going).toBe(3);
+
+			const id = await createEvent(app.db, noor, event({ capacity: 2 }));
+			expect(await setAttendance(app.db, noor, id, 'going')).toBe(true);
+			expect(await setAttendance(app.db, sem, id, 'going')).toBe(true);
+			const edited = (capacity: number | null): EditedEvent => ({
+				title: 'Borrel',
+				description: '',
+				location: 'Binnentuin',
+				startsAt: inHours(24),
+				endsAt: null,
+				capacity
+			});
+			// Lower than the people already coming is refused, and changes nothing.
+			await refused(updateEvent(app.db, noor, id, edited(1)), '22023');
+			expect((await getEvent(app.db, noor, id))!.event).toMatchObject({
+				capacity: 2,
+				going: 2
+			});
+			// Somebody else hears nothing about why.
+			expect(await updateEvent(app.db, sem, id, edited(1))).toBe(false);
+			// After one leaves it may go down; clearing the maximum lifts it.
+			expect(await setAttendance(app.db, sem, id, null)).toBe(true);
+			expect(await updateEvent(app.db, noor, id, edited(1))).toBe(true);
+			expect((await getEvent(app.db, noor, id))!.event.capacity).toBe(1);
+			expect(await updateEvent(app.db, noor, id, edited(null))).toBe(true);
+			expect((await getEvent(app.db, noor, id))!.event.capacity).toBeNull();
+			expect(await setAttendance(app.db, sem, id, 'going')).toBe(true);
+		});
+
+		it('gives every activity of a series the same maximum', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const first = inHours(24);
+			const ids = await createEventSeries(app.db, noor, {
+				...event({ title: 'Klusdag', startsAt: first, capacity: 4 }),
+				everyWeeks: 1,
+				until: addDays(localDay(first), 14)
+			});
+			expect(ids).toHaveLength(3);
+			for (const id of ids) {
+				expect((await getEvent(app.db, noor, id))!.event.capacity).toBe(4);
+			}
+			expect((await listEvents(app.db, noor)).upcoming.every((e) => e.capacity === 4)).toBe(true);
 		});
 	});
 
@@ -919,8 +1025,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		const scope = await newGroup();
 		const [ground, first] = await floors(scope);
 		const noor = await join(scope, 'Noor', ground);
-		await createEvent(app.db, noor, event({ title: 'Op de gang', subgroupId: ground }));
-		const party = await createEvent(app.db, scope, event());
+		await createEvent(
+			app.db,
+			noor,
+			event({ title: 'Op de gang', subgroupId: ground, capacity: 6 })
+		);
+		const party = await createEvent(app.db, scope, event({ capacity: 20 }));
 		await setAttendance(app.db, noor, party, 'maybe');
 		const pollId = await createPoll(app.db, noor, poll());
 		const [friday] = (await seenPoll(noor)).options.map((o) => o.id);
@@ -935,7 +1045,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		await setMyFloor(app.db, noor, first);
 
 		const mine = (await exportAccount(app.db, noor.userId)).groups[0]!;
-		expect(mine.events!.map((e) => [e.title, e.floor])).toEqual([['Op de gang', 'Begane grond']]);
+		expect(mine.events!.map((e) => [e.title, e.floor, e.capacity])).toEqual([
+			['Op de gang', 'Begane grond', 6]
+		]);
 		expect(mine.attendance!.map((a) => [a.title, a.status])).toEqual([['Borrel', 'maybe']]);
 		expect(mine.polls![0]!.options).toEqual(['Vrijdag', 'Zaterdag', 'Zondag']);
 		expect(mine.votes!.map((v) => v.answer)).toEqual(['Vrijdag']);
@@ -943,7 +1055,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		expect(mine.itemRequests!.map((r) => [r.title, r.message])).toEqual([['Stoel', 'Graag']]);
 
 		const whole = (await exportGroup(app.db, scope))!;
-		expect(whole.events.map((e) => [e.title, e.going, e.maybe])).toEqual([['Borrel', 0, 1]]);
+		expect(whole.events.map((e) => [e.title, e.going, e.maybe, e.capacity])).toEqual([
+			['Borrel', 0, 1, 20]
+		]);
 		expect(whole.polls[0]).toMatchObject({ authorName: 'Noor', voters: null });
 		await closePoll(app.db, scope, pollId);
 		const closed = (await exportGroup(app.db, scope))!;
