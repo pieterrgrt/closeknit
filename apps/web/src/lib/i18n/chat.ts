@@ -19,6 +19,10 @@ const nl = {
 	message: (channel: string) => `Bericht aan ${channel}`,
 	send: 'Versturen',
 	you: 'Jij',
+	edit: 'Bewerken',
+	save: 'Opslaan',
+	editMessage: 'Bericht bewerken',
+	edited: (when: string) => `bewerkt ${when}`,
 	remove: (name: string) => `Bericht van ${name} verwijderen`,
 	removeOwn: 'Mijn bericht verwijderen',
 	errors: {
@@ -43,6 +47,10 @@ const en: typeof nl = {
 	message: (channel) => `Message to ${channel}`,
 	send: 'Send',
 	you: 'You',
+	edit: 'Edit',
+	save: 'Save',
+	editMessage: 'Edit message',
+	edited: (when) => `edited ${when}`,
 	remove: (name) => `Delete the message by ${name}`,
 	removeOwn: 'Delete my message',
 	errors: {

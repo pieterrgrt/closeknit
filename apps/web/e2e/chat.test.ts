@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from '@playwright/test';
-import { createGroup, groupWithTwo, makeInvite, run, signIn } from './people.ts';
+import { createGroup, expectNoSideways, groupWithTwo, makeInvite, run, signIn } from './people.ts';
 
 async function send(page: Page, text: string): Promise<void> {
 	await page.getByRole('textbox', { name: /^Message to/ }).fill(text);
@@ -97,4 +97,38 @@ test('a neighbour reports a floor message; the owner sees only that one and remo
 	await noor.reload();
 	await expect(noor.getByText('Iets anders')).toBeVisible();
 	await expect(noor.getByText('Rot toch op')).toHaveCount(0);
+});
+
+test('a chat message can be edited by its author only, and says it was edited', async ({
+	browser
+}) => {
+	test.setTimeout(60_000);
+	const [owner, member] = await groupWithTwo(browser, 'chatbewerk', '/chat');
+	await member.getByRole('link', { name: /^Whole group/ }).click();
+	await send(member, 'Tikfout');
+	const address = member.url();
+
+	await owner.goto(address);
+	await expect(owner.getByText('Tikfout')).toBeVisible();
+	await expect(owner.locator('summary', { hasText: 'Edit' })).toHaveCount(0);
+
+	await member.reload();
+	await expect(member.locator('summary', { hasText: 'Edit' })).toHaveCount(1);
+	await member.locator('summary', { hasText: 'Edit' }).click();
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	const form = member.locator('details').filter({ hasText: 'Edit' });
+	await form.getByLabel('Edit message').fill('Hersteld bericht');
+	await form.getByRole('button', { name: 'Save' }).click();
+	const bubbles = (page: Page) => page.locator('p.bubble');
+	await expect(bubbles(member)).toHaveText('Hersteld bericht');
+	await expect(member.getByText('Tikfout')).toHaveCount(0);
+	await expect(member.getByText(/\bedited /i)).toBeVisible();
+
+	await owner.reload();
+	await expect(bubbles(owner)).toHaveText('Hersteld bericht');
+	await expect(owner.getByText(/\bedited /i)).toBeVisible();
 });

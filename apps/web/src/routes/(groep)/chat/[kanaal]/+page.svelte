@@ -28,6 +28,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const reported = $derived(form && 'reported' in form ? form.reported : null);
 	const reportError = (id: string) =>
 		form && 'reportError' in form && form.target === id ? form.reportError : null;
+	const editError = (id: string) =>
+		form && 'editError' in form && form.target === id ? form.editError : null;
+	const editBody = (id: string) =>
+		form && 'editTyped' in form && form.target === id ? form.editTyped : null;
 	const name = $derived(data.floorName ?? t.wholeGroup);
 	const here = $derived(resolve('/(groep)/chat/[kanaal]', { kanaal: data.kanaal }));
 	const query = (extra: string) => {
@@ -70,11 +74,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	{#if data.messages.length}
 		<ol class="messages" aria-label={name}>
 			{#each data.messages as message (message.id)}
+				{@const error = editError(message.id)}
 				<li id="message-{message.id}" class="message" class:mine={message.mine}>
 					<p class="meta">
 						<span class="name">{message.mine ? t.you : (message.author.name ?? b.noName)}</span>
 						{#if !message.mine && message.author.unit}· {b.unitShort(message.author.unit)}{/if}
 						· <time datetime={message.createdAt.toISOString()}>{message.when}</time>
+						{#if message.edited}· {t.edited(message.edited)}{/if}
 						<NewMark
 							lang={data.lang}
 							since={data.since}
@@ -95,10 +101,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						/>
 					{/if}
 					{#if message.mine}
-						<form method="POST" action="{data.actionQuery}/remove">
-							<input type="hidden" name="id" value={message.id} />
-							<button type="submit" class="link" aria-label={t.removeOwn}>{b.remove}</button>
-						</form>
+						<div class="manage">
+							<details open={!!error}>
+								<summary>{t.edit}</summary>
+								<form method="POST" action="{samePage}/edit">
+									<input type="hidden" name="id" value={message.id} />
+									{#if error}<p class="error" role="alert">{t.errors[error]}</p>{/if}
+									<div class="input">
+										<label for="edit-message-{message.id}">{t.editMessage}</label>
+										<textarea
+											id="edit-message-{message.id}"
+											name="body"
+											class="field"
+											rows="2"
+											required
+											maxlength={LIMITS.chatMessage}
+											value={editBody(message.id) ?? message.body}></textarea>
+									</div>
+									<button type="submit" class="btn btn-primary">{t.save}</button>
+								</form>
+							</details>
+							<form method="POST" action="{data.actionQuery}/remove">
+								<input type="hidden" name="id" value={message.id} />
+								<button type="submit" class="link" aria-label={t.removeOwn}>{b.remove}</button>
+							</form>
+						</div>
 					{:else if message.removable}
 						<RemoveForm
 							lang={data.lang}
@@ -204,6 +231,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	.mine .bubble {
 		background: var(--soft);
+	}
+
+	.manage {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 8px 16px;
+	}
+
+	.manage details[open] {
+		flex-basis: 100%;
+		min-width: 0;
 	}
 
 	.composer {

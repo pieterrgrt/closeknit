@@ -9,13 +9,14 @@ import {
 	listSubgroups,
 	markSeen,
 	sendMessage,
+	updateMessage,
 	type GroupScope
 } from '@closeknit/db';
 import { LIMITS, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
-import { chatPerUser } from '#lib/server/rate-limit.js';
+import { chatPerUser, writesPerUser } from '#lib/server/rate-limit.js';
 import { takeRemoval } from '#lib/server/remove.js';
 import { takeReport } from '#lib/server/report.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -53,6 +54,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		messages: chat.messages.map((m) => ({
 			...m,
 			when: formatMoment(m.createdAt, locals.lang),
+			edited: m.editedAt ? formatMoment(m.editedAt, locals.lang) : null,
 			// What the policy allows, so no button leads nowhere.
 			removable: m.mine || isAdmin
 		}))
@@ -77,6 +79,26 @@ export const actions: Actions = {
 				return fail(403, { error: 'notAllowed' as const, typed });
 			}
 			throw cause;
+		}
+		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
+	},
+	edit: async ({ request, params, locals, url }) => {
+		const { scope } = requireGroup(locals);
+		await channel(scope, params.kanaal);
+		const data = await request.formData();
+		const messageId = parseId(data.get('id'));
+		const typed = String(data.get('body') ?? '');
+		const target = messageId ?? '';
+		if (!messageId) {
+			return fail(400, { editError: 'notAllowed' as const, editTyped: typed, target });
+		}
+		const body = cleanText(typed, LIMITS.chatMessage);
+		if (!body) return fail(400, { editError: 'message' as const, editTyped: typed, target });
+		if (!writesPerUser.take(scope.userId)) {
+			return fail(429, { editError: 'tooFast' as const, editTyped: typed, target });
+		}
+		if (!(await updateMessage(getDb(), scope, messageId, body))) {
+			return fail(400, { editError: 'notAllowed' as const, editTyped: typed, target });
 		}
 		redirect(303, `/chat/${params.kanaal}${langQuery(url)}`);
 	},
