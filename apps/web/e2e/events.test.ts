@@ -149,6 +149,37 @@ test('an activity for a floor stays on that floor, in Dutch too', async ({ brows
 	expect((await owner.goto(address))?.status()).toBe(404);
 });
 
+test('an activity with a maximum says it is full and still allows maybe', async ({ browser }) => {
+	const [owner, member] = await groupWithTwo(browser, 'maximum', '/agenda');
+	await member.getByText('Add an activity').click();
+	await member.getByLabel('Title').fill('Klusdag');
+	await member.getByLabel('Start').fill(inDays(3, '10:00'));
+	await member.getByLabel('Maximum number of participants').fill('1');
+	await member.getByRole('button', { name: 'Post' }).click();
+	await expect(member.getByRole('heading', { level: 1, name: 'Klusdag' })).toBeVisible();
+	await expect(member.getByText('0 of 1 coming')).toBeVisible();
+	await member.getByRole('button', { name: 'I’m coming' }).click();
+	await expect(member.getByRole('heading', { name: 'Who is coming (1)' })).toBeVisible();
+	await expect(member.getByText('1 of 1 coming')).toBeVisible();
+	await expect(member.getByText('Full', { exact: true })).toBeVisible();
+	// Who already comes can keep the answer; a second member sees it is full.
+	await owner.reload();
+	await owner.getByRole('link', { name: 'Klusdag' }).click();
+	await expect(owner.getByText('1 of 1 coming')).toBeVisible();
+	await expect(owner.getByText('Full', { exact: true })).toBeVisible();
+	await expect(owner.getByRole('button', { name: 'I’m coming' })).toBeDisabled();
+	await expect(owner.getByText('There is no room left.')).toBeVisible();
+	await expectNoSideways(owner);
+	await owner.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(owner);
+	await owner.emulateMedia({ colorScheme: 'light' });
+
+	// Maybe stays possible.
+	await owner.getByRole('button', { name: 'Maybe' }).click();
+	await expect(owner.getByRole('heading', { name: 'Maybe (1)' })).toBeVisible();
+	await expect(owner.getByRole('button', { name: 'I’m coming' })).toBeDisabled();
+});
+
 test('a member puts an activity in their calendar; others get 404', async ({ browser }) => {
 	const [owner, member] = await groupWithTwo(browser, 'ics', '/agenda');
 	const group = new URL(member.url()).origin;
