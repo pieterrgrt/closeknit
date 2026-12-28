@@ -169,7 +169,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 			location: 'Tuin',
 			startsAt: new Date(Date.now() + 86_400_000),
 			endsAt: null,
-			subgroupId: null
+			subgroupId: null,
+			capacity: null
 		});
 		const item = await createItem(app.db, noor, { kind: 'give', title: 'Stoel', description: '' });
 		const about = (kind: 'event' | 'item', id: string) =>

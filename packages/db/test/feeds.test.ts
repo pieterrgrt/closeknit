@@ -173,7 +173,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar subscription feeds', (
 				location: '',
 				startsAt: new Date(start + hours * HOUR),
 				endsAt: null,
-				subgroupId
+				subgroupId,
+				capacity: null
 			});
 		await add(scope, 'Hele groep', null, 24);
 		await add(upstairs, 'Eerste verdieping', first, 48);
