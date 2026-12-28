@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { createTransport, type Transporter } from 'nodemailer';
@@ -115,7 +115,7 @@ export interface ContactMessage {
 export async function sendContactMessage(to: string, from: ContactMessage): Promise<void> {
 	const text = `From: ${from.name || '(no name)'} <${from.email}>\n\n${from.message}\n`;
 	await send(
-		{ to, replyTo: from.email, subject: 'Contact form Closeknit', text },
+		{ to, replyTo: from.email, subject: 'Contact form Pantoffel', text },
 		`contact message for ${to}:\n${text}`
 	);
 }

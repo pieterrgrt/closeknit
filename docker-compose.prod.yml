@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+# SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Production on a single server, on top of docker-compose.yml:
@@ -25,7 +25,7 @@ services:
     ports: !reset []
     environment:
       DATABASE_URL: postgres://closeknit_web:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/closeknit
-      ORIGIN: ${ORIGIN:-https://closeknit.eu}
+      ORIGIN: ${ORIGIN:-https://pantoffel.app}
       # The visitor's address, as Caddy passes it on; used for rate limiting sign-in links.
       ADDRESS_HEADER: X-Forwarded-For
       XFF_DEPTH: 1

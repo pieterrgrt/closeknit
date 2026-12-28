@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -45,7 +45,7 @@ export const privacyText: Record<
 			{
 				heading: 'Waarom',
 				text: [
-					'Om Closeknit te laten werken: je laten inloggen, je groep tonen en je berichten aan je buren laten zien (art. 6 lid 1 sub b AVG). Meldingen behandelen we en motiveringen bewaren we omdat de Digital Services Act dat vraagt (art. 6 lid 1 sub c AVG; art. 16 en 17 DSA). Logboeken houden we om de dienst veilig te houden (art. 6 lid 1 sub f AVG).'
+					'Om Pantoffel te laten werken: je laten inloggen, je groep tonen en je berichten aan je buren laten zien (art. 6 lid 1 sub b AVG). Meldingen behandelen we en motiveringen bewaren we omdat de Digital Services Act dat vraagt (art. 6 lid 1 sub c AVG; art. 16 en 17 DSA). Logboeken houden we om de dienst veilig te houden (art. 6 lid 1 sub f AVG).'
 				]
 			},
 			{
@@ -110,7 +110,7 @@ export const privacyText: Record<
 			{
 				heading: 'Why',
 				text: [
-					'To make Closeknit work: to sign you in, show your group and show your messages to your neighbours (Art. 6(1)(b) GDPR). We handle reports and keep reasons because the Digital Services Act requires it (Art. 6(1)(c) GDPR; Art. 16 and 17 DSA). We keep logs to keep the service secure (Art. 6(1)(f) GDPR).'
+					'To make Pantoffel work: to sign you in, show your group and show your messages to your neighbours (Art. 6(1)(b) GDPR). We handle reports and keep reasons because the Digital Services Act requires it (Art. 6(1)(c) GDPR; Art. 16 and 17 DSA). We keep logs to keep the service secure (Art. 6(1)(f) GDPR).'
 				]
 			},
 			{
@@ -228,7 +228,7 @@ export const termsText: Record<
 /** § 5 DDG. The German version is the binding one and is always shown. */
 export const impressumGerman = {
 	intro: 'Angaben gemäß § 5 DDG',
-	address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Deutschland'],
+	address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlin', 'Deutschland'],
 	contact: 'Kontakt',
 	form: 'Kontaktformular',
 	dsa: 'Kontaktstelle nach Art. 11 und 12 DSA',
@@ -243,7 +243,7 @@ export const impressumTranslation: Record<
 		heading: 'Nederlandse vertaling',
 		note: 'De Duitse versie is bepalend.',
 		intro: 'Gegevens volgens § 5 DDG',
-		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlijn', 'Duitsland'],
+		address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlijn', 'Duitsland'],
 		contact: 'Contact',
 		form: 'contactformulier',
 		dsa: 'Contactpunt volgens art. 11 en 12 DSA',
@@ -253,7 +253,7 @@ export const impressumTranslation: Record<
 		heading: 'English translation',
 		note: 'The German version prevails.',
 		intro: 'Information under § 5 DDG',
-		address: ['Pieter Regoort (Closeknit)', 'Marchlewskistraße 63', '10243 Berlin', 'Germany'],
+		address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlin', 'Germany'],
 		contact: 'Contact',
 		form: 'contact form',
 		dsa: 'Point of contact under Art. 11 and 12 DSA',

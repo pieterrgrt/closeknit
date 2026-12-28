@@ -1,8 +1,8 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<!-- The home page of the site: what Closeknit is, the example and the source code. -->
+<!-- The home page of the site: what Pantoffel is, the example and the source code. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Facade from '#lib/components/Facade.svelte';
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <svelte:head>
-	<title>Closeknit</title>
+	<title>Pantoffel</title>
 </svelte:head>
 
 <header>

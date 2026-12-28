@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { claimOverdueReports, purgeExpired } from '@closeknit/db';
@@ -26,7 +26,7 @@ export async function cleanUp(purge = () => purgeExpired(getDb())): Promise<void
 export async function passOnOverdue(
 	claim = () => claimOverdueReports(getDb()),
 	tell = (count: number) =>
-		mailOperator(CONTACT, `${ORIGIN ?? 'http://closeknit.localhost:5173'}/beheer/meldingen`, count)
+		mailOperator(CONTACT, `${ORIGIN ?? 'http://pantoffel.localhost:5173'}/beheer/meldingen`, count)
 ): Promise<void> {
 	try {
 		const count = await claim();

@@ -1,4 +1,4 @@
-# Closeknit
+# Pantoffel
 
 A private, beautiful and open-source meeting place for your building, and later for any close-knit group. Hosted in Europe, federated from day one.
 
@@ -11,7 +11,7 @@ Each group gets its own space with a notice board, chat per floor or subgroup, a
 - **Private per group.** Groups are invite-only; nothing is public unless a group chooses so.
 - **European and sovereign.** Every service in the chain runs under European jurisdiction where that can be avoided otherwise. No US clouds, CDNs, Google Fonts or analytics.
 - **Yours to take with you.** Full export per member and per group; run it on your own server.
-- **Federated.** Closeknit speaks ActivityPub, so self-hosted buildings can talk to groups on closeknit.eu.
+- **Federated.** Pantoffel speaks ActivityPub, so self-hosted buildings can talk to groups on pantoffel.app.
 - **Calm.** No like counters, no endless timeline, no gamification.
 
 ## Quick start
@@ -71,6 +71,6 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md); every
 
 ## Licence
 
-Closeknit is free software under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified version as a service, you must offer its source to your users.
+Pantoffel is free software under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified version as a service, you must offer its source to your users.
 
-Copyright © 2026 Aldus Lab and Closeknit contributors.
+Copyright © 2026 Aldus Lab and Pantoffel contributors.

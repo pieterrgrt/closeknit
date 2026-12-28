@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
@@ -20,7 +20,7 @@ async function makeOperator(who: string): Promise<void> {
 	await close();
 }
 
-test('someone without an account reports, Closeknit decides, the writer sees why', async ({
+test('someone without an account reports, Pantoffel decides, the writer sees why', async ({
 	browser,
 	page
 }) => {
@@ -69,7 +69,7 @@ test('someone without an account reports, Closeknit decides, the writer sees why
 	expect((await owner.goto(address))?.status()).toBe(404);
 	await noor.goto(new URL('/meldingen?lang=en', address).href);
 	await expect(noor.getByText('Forged tickets are fraud.')).toBeVisible();
-	await expect(noor.getByText(/^Closeknit made this decision/)).toBeVisible();
+	await expect(noor.getByText(/^Pantoffel made this decision/)).toBeVisible();
 	await expect(noor.getByText('Ada')).toHaveCount(0);
 });
 

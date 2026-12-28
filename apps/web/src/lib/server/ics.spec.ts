@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
@@ -20,7 +20,7 @@ const lines = (ics: string) => ics.split('\r\n').slice(0, -1);
 
 describe('icsForActivity', () => {
 	it('writes one event in UTC with CRLF line endings and the host in the UID', () => {
-		const ics = icsForActivity(base, 'hof.closeknit.eu', now);
+		const ics = icsForActivity(base, 'hof.pantoffel.app', now);
 		expect(ics.endsWith('\r\n')).toBe(true);
 		expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
 		const all = lines(ics);
@@ -30,7 +30,7 @@ describe('icsForActivity', () => {
 			expect.stringMatching(/^PRODID:/),
 			'BEGIN:VEVENT'
 		]);
-		expect(all).toContain('UID:11111111-2222-3333-4444-555555555555@hof.closeknit.eu');
+		expect(all).toContain('UID:11111111-2222-3333-4444-555555555555@hof.pantoffel.app');
 		expect(all).toContain('DTSTAMP:20270101T093000Z');
 		expect(all).toContain('DTSTART:20270115T180000Z');
 		expect(all).toContain('SUMMARY:Rooftop drinks');
@@ -105,7 +105,7 @@ describe('icsForFeed', () => {
 			description: '',
 			startsAt: new Date('2027-02-01T09:00:00Z')
 		};
-		const ics = icsForFeed([base, second], 'hof.closeknit.eu', now);
+		const ics = icsForFeed([base, second], 'hof.pantoffel.app', now);
 		expect(ics.endsWith('\r\n')).toBe(true);
 		expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
 		const all = lines(ics);
@@ -116,8 +116,8 @@ describe('icsForFeed', () => {
 		]);
 		expect(all.filter((line) => line === 'BEGIN:VEVENT')).toHaveLength(2);
 		expect(all.filter((line) => line === 'END:VEVENT')).toHaveLength(2);
-		expect(all.indexOf(`UID:${base.id}@hof.closeknit.eu`)).toBeLessThan(
-			all.indexOf(`UID:${second.id}@hof.closeknit.eu`)
+		expect(all.indexOf(`UID:${base.id}@hof.pantoffel.app`)).toBeLessThan(
+			all.indexOf(`UID:${second.id}@hof.pantoffel.app`)
 		);
 		expect(all).toContain('SUMMARY:Rooftop drinks');
 		expect(all).toContain('SUMMARY:Coffee');

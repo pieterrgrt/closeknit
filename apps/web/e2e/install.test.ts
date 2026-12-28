@@ -1,7 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Putting Closeknit on the home screen of a phone. */
+/** Putting Pantoffel on the home screen of a phone. */
 
 import { expect, test } from '@playwright/test';
 import { signIn, site } from './people.ts';
@@ -20,8 +20,8 @@ test('the manifest is served, with icons of the sizes it names', async ({ page, 
 	expect(response.status()).toBe(200);
 	const manifest = await response.json();
 	expect(manifest).toMatchObject({
-		name: 'Closeknit',
-		short_name: 'Closeknit',
+		name: 'Pantoffel',
+		short_name: 'Pantoffel',
 		start_url: '/',
 		scope: '/',
 		display: 'standalone',

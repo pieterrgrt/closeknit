@@ -1,8 +1,8 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Notices from the form that works without an account, and what Closeknit itself decides
+ * Notices from the form that works without an account, and what Pantoffel itself decides
  * (DSA art. 16 and 17). The app role cannot read `notices` or `operators`; everything goes
  * through functions that check in the database who is asking.
  */

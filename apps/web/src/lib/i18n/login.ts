@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -101,9 +101,9 @@ export const loginText = {
 			used
 				? `Toegevoegd ${created}, laatst gebruikt ${used}`
 				: `Toegevoegd ${created}, nog niet gebruikt`,
-		mailSubject: 'Je inloglink voor Closeknit',
+		mailSubject: 'Je inloglink voor Pantoffel',
 		mailBody: (link: string) =>
-			`Hallo,\n\nMet deze link log je in bij Closeknit:\n\n${link}\n\nDe link is 15 minuten geldig en werkt één keer. Heb je niet om een link gevraagd? Dan kun je deze mail negeren.\n`
+			`Hallo,\n\nMet deze link log je in bij Pantoffel:\n\n${link}\n\nDe link is 15 minuten geldig en werkt één keer. Heb je niet om een link gevraagd? Dan kun je deze mail negeren.\n`
 	},
 	en: {
 		title: 'Sign in',
@@ -171,9 +171,9 @@ export const loginText = {
 		passkeyDeleteLabel: (name: string) => `Remove passkey ${name}`,
 		passkeyMeta: (created: string, used: string | null) =>
 			used ? `Added ${created}, last used ${used}` : `Added ${created}, not used yet`,
-		mailSubject: 'Your sign-in link for Closeknit',
+		mailSubject: 'Your sign-in link for Pantoffel',
 		mailBody: (link: string) =>
-			`Hello,\n\nUse this link to sign in to Closeknit:\n\n${link}\n\nThe link is valid for 15 minutes and works once. Did you not ask for a link? Then you can ignore this e-mail.\n`
+			`Hello,\n\nUse this link to sign in to Pantoffel:\n\n${link}\n\nThe link is valid for 15 minutes and works once. Did you not ask for a link? Then you can ignore this e-mail.\n`
 	},
 	de: {
 		title: 'Einloggen',
@@ -245,8 +245,8 @@ export const loginText = {
 			used
 				? `Hinzugefügt am ${created}, zuletzt benutzt am ${used}`
 				: `Hinzugefügt am ${created}, noch nicht benutzt`,
-		mailSubject: 'Dein Login-Link für Closeknit',
+		mailSubject: 'Dein Login-Link für Pantoffel',
 		mailBody: (link: string) =>
-			`Hallo,\n\nmit diesem Link loggst du dich bei Closeknit ein:\n\n${link}\n\nDer Link ist 15 Minuten gültig und funktioniert einmal. Hast du keinen Link angefordert? Dann kannst du diese E-Mail ignorieren.\n`
+			`Hallo,\n\nmit diesem Link loggst du dich bei Pantoffel ein:\n\n${link}\n\nDer Link ist 15 Minuten gültig und funktioniert einmal. Hast du keinen Link angefordert? Dann kannst du diese E-Mail ignorieren.\n`
 	}
 } satisfies Record<Lang, Record<string, unknown>>;

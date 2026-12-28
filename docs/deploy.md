@@ -1,6 +1,6 @@
-# Deploying Closeknit
+# Deploying Pantoffel
 
-This guide puts Closeknit on a single server with HTTPS on `closeknit.eu` and one subdomain per group (`ahorn12.closeknit.eu`). `closeknit.nl` and the `www` names forward to `closeknit.eu`. It is written for a Hetzner Cloud server but works on any Linux server with Docker.
+This guide puts Pantoffel on a single server with HTTPS on `pantoffel.app` and one subdomain per group (`ahorn12.pantoffel.app`). The old name, `closeknit.eu` and `closeknit.nl`, and the `www` names forward to `pantoffel.app`. It is written for a Hetzner Cloud server but works on any Linux server with Docker.
 
 > **Status:** until milestone M2 the app is a placeholder page plus `/healthz`. Deploying now proves the whole chain (DNS, certificates, Docker, database) before there is anything to lose.
 
@@ -12,7 +12,7 @@ internet ──443──> caddy ──> web (SvelteKit) ──> db (PostgreSQL 1
             certificates (Let's Encrypt)     migrate (runs once per deploy)
 ```
 
-- **caddy** terminates HTTPS and is the only container with published ports (80, 443). It is built with DNS plugins (Infomaniak and Hetzner), because a wildcard certificate (`*.closeknit.eu`) can only be issued through a DNS challenge.
+- **caddy** terminates HTTPS and is the only container with published ports (80, 443). It is built with DNS plugins (Infomaniak and Hetzner), because a wildcard certificate (`*.pantoffel.app`) can only be issued through a DNS challenge.
 - **web** and **db** have no published ports; they are reachable from other containers only.
 - **migrate** applies database migrations as the owner role and provisions the restricted app role, then exits. The app refuses to start if its role could bypass Row Level Security.
 
@@ -20,19 +20,20 @@ The files: `docker-compose.yml` (base), `docker-compose.prod.yml` (production ov
 
 ## 1. Domains and DNS
 
-1. Register `closeknit.eu` and `closeknit.nl` on the name of Aldus Lab, with a shared mailbox as contact so the stichting can take over later.
-2. Decide where the DNS is hosted, that is, which nameservers the domains use. closeknit.eu uses **Infomaniak** (the registrar's own DNS); **Hetzner DNS** works as well. Check with `resolvectl query --type=NS closeknit.eu`. The records and the API token below must be at that same place, or the certificate challenge cannot be answered.
+1. Register your domains (here `pantoffel.app`, and `closeknit.eu` and `closeknit.nl` for the old name) on the name of Aldus Lab, with a shared mailbox as contact so the stichting can take over later.
+2. Decide where the DNS is hosted, that is, which nameservers the domains use. pantoffel.app uses **Infomaniak** (the registrar's own DNS); **Hetzner DNS** works as well. Check with `resolvectl query --type=NS pantoffel.app`. The records and the API token below must be at that same place, or the certificate challenge cannot be answered.
 3. Create these records there. Find the addresses of your server in the Hetzner Cloud console.
 
-| Name               | Type       | Value                                                            |
-| ------------------ | ---------- | ---------------------------------------------------------------- |
-| `closeknit.eu`     | A          | the server's IPv4 address                                        |
-| `closeknit.eu`     | AAAA       | an address inside the server's IPv6 block, usually `<prefix>::1` |
-| `*.closeknit.eu`   | A          | the same IPv4 address                                            |
-| `*.closeknit.eu`   | AAAA       | the same IPv6 address                                            |
-| `closeknit.nl`     | A          | the same IPv4 address                                            |
-| `closeknit.nl`     | AAAA       | the same IPv6 address                                            |
-| `www.closeknit.nl` | A and AAAA | the same addresses                                               |
+| Name                               | Type       | Value                                                            |
+| ---------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `pantoffel.app`                    | A          | the server's IPv4 address                                        |
+| `pantoffel.app`                    | AAAA       | an address inside the server's IPv6 block, usually `<prefix>::1` |
+| `*.pantoffel.app`                  | A          | the same IPv4 address                                            |
+| `*.pantoffel.app`                  | AAAA       | the same IPv6 address                                            |
+| `closeknit.eu`, `www.closeknit.eu` | A and AAAA | the same addresses                                               |
+| `closeknit.nl`                     | A          | the same IPv4 address                                            |
+| `closeknit.nl`                     | AAAA       | the same IPv6 address                                            |
+| `www.closeknit.nl`                 | A and AAAA | the same addresses                                               |
 
 Always create both A and AAAA: many mobile and student networks still lack IPv6, and some are IPv6-only.
 
@@ -41,7 +42,7 @@ Always create both A and AAAA: many mobile and student networks still lack IPv6,
    **Infomaniak:** in the Manager, open [API tokens](https://manager.infomaniak.com/v3/infomaniak-api), create a token with the scopes `domain:read`, `dns:read` and `dns:write`, and copy it right away. Test it:
 
    ```sh
-   curl -sS -H "Authorization: Bearer $DNS_API_TOKEN" https://api.infomaniak.com/2/domains/closeknit.eu/zones | head -c 300
+   curl -sS -H "Authorization: Bearer $DNS_API_TOKEN" https://api.infomaniak.com/2/domains/pantoffel.app/zones | head -c 300
    ```
 
    **Hetzner:** in the [Hetzner Console](https://console.hetzner.com), open the **project** that holds the DNS zone, then _Security_, _API tokens_, _Generate API token_ with **Read & Write**. The build uses `caddy-dns/hetzner/v2`, which talks to the Console's Cloud DNS API; tokens and zones of the old `dns.hetzner.com` console do not work with it. Test it:
@@ -91,10 +92,10 @@ To save typing, you can put the file list in your environment: `export COMPOSE_F
 ## 4. Check that it works
 
 ```sh
-curl -sS https://closeknit.eu/healthz              # {"status":"ok"}
-curl -sS https://anything.closeknit.eu/healthz     # the wildcard certificate and routing
-curl -sSI https://closeknit.nl/ | head -3          # 301, Location: https://closeknit.eu/
-curl -6 -sS https://closeknit.eu/healthz           # IPv6
+curl -sS https://pantoffel.app/healthz              # {"status":"ok"}
+curl -sS https://anything.pantoffel.app/healthz     # the wildcard certificate and routing
+curl -sSI https://closeknit.nl/ | head -3          # 301, Location: https://pantoffel.app/
+curl -6 -sS https://pantoffel.app/healthz           # IPv6
 ```
 
 Until M2 every subdomain shows the same placeholder page; routing per group comes with the group feature.
@@ -143,18 +144,18 @@ An operator sees what was reported in any group, but nothing else of it. E-mails
 
 ## Logs
 
-The privacy statement says that the logs of the app are deleted after 14 days. Docker does not do that by itself: its default `json-file` driver keeps everything until the container is replaced, and can only rotate by size. On closeknit.eu a nightly job outside this repository empties the log files and deletes what is older than 14 days. On your own server, set up something similar, or change the period in `apps/web/src/lib/i18n/legal.ts`.
+The privacy statement says that the logs of the app are deleted after 14 days. Docker does not do that by itself: its default `json-file` driver keeps everything until the container is replaced, and can only rotate by size. On pantoffel.app a nightly job outside this repository empties the log files and deletes what is older than 14 days. On your own server, set up something similar, or change the period in `apps/web/src/lib/i18n/legal.ts`.
 
 ## Behind an existing nginx
 
-If nginx on the same server already uses ports 80 and 443, nginx keeps those ports and passes Closeknit's TLS traffic to Caddy **without decrypting it**, so Caddy keeps handling its own certificates (including the wildcard). nginx looks at the domain name in the TLS handshake (SNI) and chooses: Closeknit names go to Caddy, everything else goes to your existing sites.
+If nginx on the same server already uses ports 80 and 443, nginx keeps those ports and passes Pantoffel's TLS traffic to Caddy **without decrypting it**, so Caddy keeps handling its own certificates (including the wildcard). nginx looks at the domain name in the TLS handshake (SNI) and chooses: Pantoffel names go to Caddy, everything else goes to your existing sites.
 
-This changes how your existing sites listen on 443, so they briefly restart. The configuration in `deploy/nginx/` was tested in an nginx container: routing by name (also upper case and look-alike names such as `notcloseknit.eu`), and visitors' addresses reach your existing sites unchanged. It was not tested against your actual sites, so work through it with the backup at hand.
+This changes how your existing sites listen on 443, so they briefly restart. The configuration in `deploy/nginx/` was tested in an nginx container: routing by name (also upper case and look-alike names such as `notpantoffel.app`), and visitors' addresses reach your existing sites unchanged. It was not tested against your actual sites, so work through it with the backup at hand.
 
 ```
-visitor ──443──> nginx stream (SNI) ──closeknit.eu, *.closeknit.eu, … (PROXY protocol)──> Caddy 127.0.0.1:18443
+visitor ──443──> nginx stream (SNI) ──pantoffel.app, *.pantoffel.app, … (PROXY protocol)──> Caddy 127.0.0.1:18443
                                     └─everything else (PROXY protocol)──> your sites 127.0.0.1:8444
-visitor ──80───> nginx http  ──closeknit names──> 301 to https; your other sites as before
+visitor ──80───> nginx http  ──pantoffel names──> 301 to https; your other sites as before
 ```
 
 **1. Prepare**
@@ -211,7 +212,7 @@ Use `restart`, not `reload`: port 443 changes owner from the `http` to the `stre
 **6. Check**
 
 ```sh
-curl -sSI https://closeknit.eu/ | head -3          # served by Caddy
+curl -sSI https://pantoffel.app/ | head -3          # served by Caddy
 curl -sSI https://een-van-je-andere-sites.nl/ | head -3
 sudo tail -n 3 /var/log/nginx/access.log           # visitor addresses, not 127.0.0.1
 ```
@@ -235,7 +236,7 @@ First check that the image really contains the plugin you expect, since an inter
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T caddy caddy build-info | grep caddy-dns
 ```
 
-Then check that the domain's nameservers are where your token works (`resolvectl query --type=NS closeknit.eu`). A record created at the wrong DNS host is never seen by Let's Encrypt, and Caddy then times out waiting for it.
+Then check that the domain's nameservers are where your token works (`resolvectl query --type=NS pantoffel.app`). A record created at the wrong DNS host is never seen by Let's Encrypt, and Caddy then times out waiting for it.
 
 For Hetzner DNS, if Caddy logs `adding temporary record for zone` errors, `deploy/dns-probe` reproduces what Caddy's DNS plugin does and prints every request and response to the Hetzner API, with the token removed. It adds and deletes one TXT record, `_ck-probe`, per zone.
 
@@ -243,7 +244,7 @@ For Hetzner DNS, if Caddy logs `adding temporary record for zone` errors, `deplo
 cd /opt/closeknit
 export HETZNER_API_TOKEN=$(sudo grep '^DNS_API_TOKEN=' .env | cut -d= -f2-)
 sudo -E docker run --rm -e HETZNER_API_TOKEN -v $PWD/deploy/dns-probe:/p -w /p caddy:2-builder \
-  go run . closeknit.eu. closeknit.nl. > /tmp/dns-probe.txt 2>&1
+  go run . pantoffel.app. closeknit.nl. > /tmp/dns-probe.txt 2>&1
 unset HETZNER_API_TOKEN
 grep -E '^(=====|POST|GET|DELETE|HTTP/|Content-Type|<)' /tmp/dns-probe.txt
 ```
@@ -267,11 +268,11 @@ Prefer a provider under European jurisdiction, in line with the sovereignty prin
 
 ## Self-hosting under your own domain
 
-Replace `closeknit.eu` and `closeknit.nl` in `deploy/Caddyfile` and `ORIGIN` in `.env` with your own domain. You can drop the second site block. If you only need one group and no subdomains, use the base `docker-compose.yml` behind a reverse proxy you already run.
+Replace `pantoffel.app` in the first site block, and the old names in the second, in `deploy/Caddyfile` and `ORIGIN` in `.env` with your own domain. You can drop the second site block. If you only need one group and no subdomains, use the base `docker-compose.yml` behind a reverse proxy you already run.
 
 ## Known limits (to be fixed in later milestones)
 
-- **One fixed origin.** `ORIGIN` is set to `https://closeknit.eu`, so forms on group subdomains would be refused by SvelteKit's CSRF check. M2 switches the app to read the host from the proxy headers (`HOST_HEADER`, `PROTOCOL_HEADER`) and checks it against the group list, which is needed anyway for routing per group.
+- **One fixed origin.** `ORIGIN` is set to `https://pantoffel.app`, so forms on group subdomains would be refused by SvelteKit's CSRF check. M2 switches the app to read the host from the proxy headers (`HOST_HEADER`, `PROTOCOL_HEADER`) and checks it against the group list, which is needed anyway for routing per group.
 - **No outgoing e-mail yet.** Magic links need an SMTP server (M1) and SPF, DKIM and DMARC records on the domain.
 - **`robots.txt` disallows all crawlers.** Open it up for the landing page when the project goes public.
 - **Single server.** One machine with one database. That is deliberate for the pilot; the app keeps no state outside PostgreSQL, so adding web instances later is possible.

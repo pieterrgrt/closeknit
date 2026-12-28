@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <!-- The frame around the sign-in and group pages: logo, language switch, one column. -->
@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let {
 		lang,
 		title,
-		name = 'Closeknit',
+		name = 'Pantoffel',
 		nav,
 		top = false,
 		children

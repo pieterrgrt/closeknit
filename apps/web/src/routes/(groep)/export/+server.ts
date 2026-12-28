@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { error } from '@sveltejs/kit';
@@ -20,7 +20,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return new Response(JSON.stringify(exported, null, 2), {
 		headers: {
 			'content-type': 'application/json',
-			'content-disposition': `attachment; filename="closeknit-${group.slug}.json"`,
+			'content-disposition': `attachment; filename="pantoffel-${group.slug}.json"`,
 			'cache-control': 'no-store'
 		}
 	});

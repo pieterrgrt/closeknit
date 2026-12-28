@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
@@ -65,7 +65,7 @@ test('a link signs in once, with an HttpOnly cookie, and signing out ends the se
 	await expect(page.getByText(email)).toBeVisible();
 
 	const [cookie] = await context.cookies();
-	expect(cookie?.name).toBe('closeknit_session');
+	expect(cookie?.name).toBe('pantoffel_session');
 	expect(cookie?.httpOnly).toBe(true);
 	expect(cookie?.sameSite).toBe('Lax');
 	expect(cookie?.value).not.toBe(token);

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { readFile } from 'node:fs/promises';
@@ -197,7 +197,7 @@ test('a member puts an activity in their calendar; others get 404', async ({ bro
 	expect(text.endsWith('END:VCALENDAR\r\n')).toBe(true);
 	const lines = text.replace(/\r\n /g, '').split('\r\n');
 	expect(lines.slice(0, 2)).toEqual(['BEGIN:VCALENDAR', 'VERSION:2.0']);
-	expect(lines).toContain(`UID:${wholeGroup}@ics-${run}.closeknit.localhost`);
+	expect(lines).toContain(`UID:${wholeGroup}@ics-${run}.pantoffel.localhost`);
 	expect(lines).toContain('SUMMARY:Rooftop drinks');
 	expect(lines).toContain('LOCATION:Roof');
 	expect(lines).toContain('DESCRIPTION:Bring a glass.');

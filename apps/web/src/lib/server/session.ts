@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Cookies } from '@sveltejs/kit';
 import { ORIGIN } from '$app/env/private';
 import { cookieDomain, siteRoot } from './site.js';
 
-export const SESSION_COOKIE = 'closeknit_session';
+export const SESSION_COOKIE = 'pantoffel_session';
 
 /**
  * HttpOnly, SameSite=Lax, whole site including the groups' subdomains (which are

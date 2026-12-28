@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -17,7 +17,7 @@ const nl = {
 	house: 'Ahorn 12',
 	houseNote: 'Een verzonnen huis.',
 	tap: 'Tik een raam aan.',
-	/** In the order of the letters c, l, o, s, e, k, n, i, t. */
+	/** In the order of the letters p, a, n, t, o, f, f, e, l. */
 	behind: [
 		{ title: 'Ladder te leen, 3 meter', note: 'Lena, vierde verdieping, op het prikbord' },
 		{ title: 'Wie heeft er een boormachine?', note: 'Jonas, tweede verdieping, op het prikbord' },
@@ -29,7 +29,7 @@ const nl = {
 		{ title: 'Kan de muziek iets zachter?', note: 'In de chat van de derde verdieping' },
 		{ title: 'Stekjes over', note: 'Sanne, begane grond, op het prikbord' }
 	],
-	lead: 'Closeknit is een besloten plek voor de mensen in één gebouw, met een prikbord en een chat per verdieping. Alleen leden zien wat er staat.',
+	lead: 'Pantoffel is een besloten plek voor de mensen in één gebouw, met een prikbord en een chat per verdieping. Alleen leden zien wat er staat.',
 	worksHeading: 'Wat er werkt',
 	works: [
 		[
@@ -51,7 +51,7 @@ const nl = {
 	demo: 'Ahorn 12 om zelf doorheen te klikken. Niets wordt opgeslagen.',
 	openDemo: 'Open het voorbeeld',
 	sourceHeading: 'Broncode',
-	source: 'Closeknit is open source (AGPL-3.0) en wordt in Europa gehost.',
+	source: 'Pantoffel is open source (AGPL-3.0) en wordt in Europa gehost.',
 	openSource: 'Broncode op GitHub'
 };
 
@@ -74,7 +74,7 @@ const en: typeof nl = {
 		{ title: 'Could the music go down a bit?', note: 'In the chat of the third floor' },
 		{ title: 'Spare cuttings', note: 'Sanne, ground floor, on the notice board' }
 	],
-	lead: 'Closeknit is a private place for the people in one building, with a notice board and a chat for each floor. Only members see what is there.',
+	lead: 'Pantoffel is a private place for the people in one building, with a notice board and a chat for each floor. Only members see what is there.',
 	worksHeading: 'What works',
 	works: [
 		[
@@ -96,7 +96,7 @@ const en: typeof nl = {
 	demo: 'Ahorn 12, to click through yourself. Nothing is stored.',
 	openDemo: 'Open the example',
 	sourceHeading: 'Source code',
-	source: 'Closeknit is open source (AGPL-3.0) and hosted in Europe.',
+	source: 'Pantoffel is open source (AGPL-3.0) and hosted in Europe.',
 	openSource: 'Source code on GitHub'
 };
 
@@ -119,7 +119,7 @@ const de: typeof nl = {
 		{ title: 'Geht die Musik etwas leiser?', note: 'Im Chat der dritten Etage' },
 		{ title: 'Ableger übrig', note: 'Sanne, Erdgeschoss, an der Pinnwand' }
 	],
-	lead: 'Closeknit ist ein geschlossener Ort für die Menschen in einem Haus, mit einer Pinnwand und einem Chat pro Etage. Nur Mitglieder sehen, was dort steht.',
+	lead: 'Pantoffel ist ein geschlossener Ort für die Menschen in einem Haus, mit einer Pinnwand und einem Chat pro Etage. Nur Mitglieder sehen, was dort steht.',
 	worksHeading: 'Was funktioniert',
 	works: [
 		[
@@ -144,7 +144,7 @@ const de: typeof nl = {
 	demo: 'Ahorn 12, zum Durchklicken. Nichts wird gespeichert.',
 	openDemo: 'Beispiel öffnen',
 	sourceHeading: 'Quellcode',
-	source: 'Closeknit ist Open Source (AGPL-3.0) und wird in Europa gehostet.',
+	source: 'Pantoffel ist Open Source (AGPL-3.0) und wird in Europa gehostet.',
 	openSource: 'Quellcode auf GitHub'
 };
 

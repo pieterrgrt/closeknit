@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	let { children }: LayoutProps = $props();
 
-	const KEY = 'closeknit-demo-prefs';
+	const KEY = 'pantoffel-demo-prefs';
 	let loaded = $state(false);
 
 	onMount(() => {

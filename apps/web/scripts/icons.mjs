@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -22,13 +22,13 @@ const BLUE = '#1f4a86';
 const RED = '#b8251a';
 const OCHRE = '#8f520a';
 const HEADER = `<!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 `;
 
 /**
- * One window of the facade: the c on a green pane. Small icons get a heavier
+ * One window of the facade: the p on a green pane. Small icons get a heavier
  * letter so it stays readable.
  * @param {{ frame: number, stroke: number }} o
  */
@@ -38,21 +38,21 @@ function tile({ frame, stroke }) {
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
 		`<rect width="100" height="100" fill="${INK}"/>` +
 		`<rect x="${frame}" y="${frame}" width="${100 - 2 * frame}" height="${100 - 2 * frame}" fill="${GREEN}"/>` +
-		`<path d="${d}" transform="translate(${50 - (width * 1.25) / 2} 82) scale(1.25)" fill="#fff" stroke="#fff" stroke-width="${stroke}" stroke-linejoin="round"/>` +
+		`<path d="${d}" transform="translate(${50 - (width * 0.85) / 2} 60.6) scale(0.85)" fill="#fff" stroke="#fff" stroke-width="${stroke}" stroke-linejoin="round"/>` +
 		`</svg>`
 	);
 }
 
 /**
  * The tile for launchers that cut their own shape (`maskable`): green up to the
- * edges, the c small enough to stay inside the circle of 40% that is always kept.
+ * edges, the p small enough to stay inside the circle of 40% that is always kept.
  */
 function maskable() {
 	const { d, width } = letters[0];
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
 		`<rect width="100" height="100" fill="${GREEN}"/>` +
-		`<path d="${d}" transform="translate(${50 - width / 2} 75.6)" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>` +
+		`<path d="${d}" transform="translate(${50 - (width * 0.68) / 2} 58.5) scale(0.68)" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>` +
 		`</svg>`
 	);
 }
@@ -61,13 +61,13 @@ function maskable() {
 function shareImage() {
 	const [w, h, gap] = [96, 124, 16];
 	const left = (1200 - 9 * w - 8 * gap) / 2;
-	const panes = { l: BLUE, s: GREEN, k: RED, i: OCHRE };
+	const panes = { 1: BLUE, 3: GREEN, 5: RED, 8: OCHRE };
 	const windows = letters.map(({ char, d, width }, i) => {
-		const ink = panes[char] ? '#fff' : INK;
+		const ink = panes[i] ? '#fff' : INK;
 		return (
 			`<g transform="translate(${left + i * (w + gap)} 240)">` +
-			`<rect width="${w}" height="${h}" fill="${panes[char] ?? PANE}" stroke="${INK}" stroke-width="4"/>` +
-			`<path d="${d}" transform="translate(${(w - width) / 2} 94)" fill="${ink}" stroke="${ink}" stroke-width="${char === 'o' ? 2 : 0}"/></g>`
+			`<rect width="${w}" height="${h}" fill="${panes[i] ?? PANE}" stroke="${INK}" stroke-width="4"/>` +
+			`<path d="${d}" transform="translate(${(w - width) / 2} ${char === 'p' ? 76 : 94})" fill="${ink}" stroke="${ink}" stroke-width="${char === 'o' ? 2 : 0}"/></g>`
 		);
 	});
 	return (

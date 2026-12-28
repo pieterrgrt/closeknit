@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -20,7 +20,7 @@ test('a member reports, the owner removes with reasons, the writer sees why', as
 	const link = await makeInvite(owner);
 	const writer = await joinAs(browser, link, 'meld-noor', 'Noor');
 	const reporter = await joinAs(browser, link, 'meld-sam', 'Sam');
-	const group = `http://meld-${run}.closeknit.localhost:4173`;
+	const group = `http://meld-${run}.pantoffel.localhost:4173`;
 
 	await writer.goto(`${group}/prikbord?lang=en`);
 	await writer.getByText('Write a message').click();
@@ -67,7 +67,7 @@ test('the owner deletes without a report only with reasons, and the writer sees 
 	browser
 }) => {
 	const [owner, noor] = await groupWithTwo(browser, 'reden', '/prikbord');
-	const group = `http://reden-${run}.closeknit.localhost:4173`;
+	const group = `http://reden-${run}.pantoffel.localhost:4173`;
 	await noor.getByText('Write a message').click();
 	await noor.getByLabel('Title').fill('Goedkope matrassen');
 	await noor.getByRole('button', { name: 'Post' }).click();
@@ -129,7 +129,7 @@ test('the owner deletes an activity of someone else only with reasons, and the m
 }) => {
 	test.setTimeout(90_000);
 	const [owner, noor] = await groupWithTwo(browser, 'reden-agenda', '/agenda');
-	const group = `http://reden-agenda-${run}.closeknit.localhost:4173`;
+	const group = `http://reden-agenda-${run}.pantoffel.localhost:4173`;
 	const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 	await noor.getByText('Add an activity').click();
 	await noor.getByLabel('Title').fill('Borrel');
@@ -161,7 +161,7 @@ test('the owner deletes a poll of someone else only with reasons, and the maker 
 }) => {
 	test.setTimeout(90_000);
 	const [owner, noor] = await groupWithTwo(browser, 'reden-peiling', '/peilingen');
-	const group = `http://reden-peiling-${run}.closeknit.localhost:4173`;
+	const group = `http://reden-peiling-${run}.pantoffel.localhost:4173`;
 	await noor.getByText('Make a poll').click();
 	await noor.getByLabel('Question').fill('Which day?');
 	await noor.getByLabel('Answers').fill('Friday\nSaturday');
@@ -193,7 +193,7 @@ test('the owner deletes an item of someone else only with reasons, and the maker
 }) => {
 	test.setTimeout(90_000);
 	const [owner, noor] = await groupWithTwo(browser, 'reden-voorwerp', '/uitleen');
-	const group = `http://reden-voorwerp-${run}.closeknit.localhost:4173`;
+	const group = `http://reden-voorwerp-${run}.pantoffel.localhost:4173`;
 	await noor.getByText('Offer something').click();
 	await noor.getByLabel('What is it?').fill('Ladder');
 	await noor.getByRole('radio', { name: 'Lend' }).check();

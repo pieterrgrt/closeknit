@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script lang="ts">
@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <svelte:head>
 	<meta name="description" content={description} />
 	<meta property="og:type" content="website" />
-	<meta property="og:title" content="Closeknit" />
+	<meta property="og:title" content="Pantoffel" />
 	<meta property="og:description" content={description} />
 	<meta property="og:image" content="{page.url.origin}/og.png" />
 	<meta property="og:image:width" content="1200" />

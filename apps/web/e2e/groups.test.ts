@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
@@ -8,7 +8,7 @@ test('from a new group to a member who is let in, on the subdomain of the group'
 	browser
 }) => {
 	const name = `Hof ${run}`;
-	const group = `http://hof-${run}.closeknit.localhost:4173`;
+	const group = `http://hof-${run}.pantoffel.localhost:4173`;
 	const owner = await signIn(browser, 'eigenaar');
 	await createGroup(owner, name, true);
 	expect(new URL(owner.url()).origin).toBe(group);
@@ -20,7 +20,7 @@ test('from a new group to a member who is let in, on the subdomain of the group'
 	await expect(owner.getByLabel('Link', { exact: true })).toBeHidden();
 	await expect(owner.getByRole('button')).toHaveCount(0);
 	await owner.emulateMedia({ media: 'screen' });
-	expect(link).toMatch(/^http:\/\/closeknit\.localhost:4173\/uitnodiging\/[\w-]{43}$/);
+	expect(link).toMatch(/^http:\/\/pantoffel\.localhost:4173\/uitnodiging\/[\w-]{43}$/);
 
 	// Not signed in: the page sends the visitor to sign in, and back again.
 	const context = await browser.newContext();
@@ -98,9 +98,9 @@ test('outsiders get the same answer for a real and an unknown group', async ({ b
 	const outsider = await signIn(browser, 'buitenstaander');
 	const anonymous = await (await browser.newContext()).newPage();
 	for (const label of [`dicht-${run}`, `bestaat-niet-${run}`]) {
-		await outsider.goto(`http://${label}.closeknit.localhost:4173/leden`);
+		await outsider.goto(`http://${label}.pantoffel.localhost:4173/leden`);
 		await expect(outsider).toHaveURL(`${site}/groepen`);
-		await anonymous.goto(`http://${label}.closeknit.localhost:4173/leden`);
+		await anonymous.goto(`http://${label}.pantoffel.localhost:4173/leden`);
 		await expect(anonymous).toHaveURL(`${site}/inloggen?next=/groepen`);
 	}
 });
@@ -128,7 +128,7 @@ test('signing out on the site also closes the groups', async ({ browser }) => {
 	await createGroup(page, `Uit ${run}`, false);
 	await page.goto(`${site}/inloggen?lang=en`);
 	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-	await page.goto(`http://uit-${run}.closeknit.localhost:4173/`);
+	await page.goto(`http://uit-${run}.pantoffel.localhost:4173/`);
 	await expect(page).toHaveURL(/\/inloggen\?next=/);
 });
 

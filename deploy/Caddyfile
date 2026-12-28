@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+# SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
@@ -31,17 +31,17 @@
 	}
 }
 
-# The app: the apex and one subdomain per group (ahorn12.closeknit.eu).
+# The app: the apex and one subdomain per group (ahorn12.pantoffel.app).
 # The wildcard certificate is issued through a DNS challenge at the DNS host
 # named by DNS_PROVIDER (infomaniak or hetzner), with the token DNS_API_TOKEN.
-closeknit.eu, *.closeknit.eu {
+pantoffel.app, *.pantoffel.app {
 	tls {
 		dns {$DNS_PROVIDER} {env.DNS_API_TOKEN}
 		propagation_delay 30s
 	}
 
-	@www host www.closeknit.eu
-	redir @www https://closeknit.eu{uri} permanent
+	@www host www.pantoffel.app
+	redir @www https://pantoffel.app{uri} permanent
 
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -52,14 +52,14 @@ closeknit.eu, *.closeknit.eu {
 	}
 }
 
-# Other domains forward to the main one. They use the DNS challenge as well, so
-# issuing certificates never needs inbound access on port 80 or 443. Both zones
+# Other domains, among them the old name, forward to the main one. They use the DNS challenge as well, so
+# issuing certificates never needs inbound access on port 80 or 443. All zones
 # must be reachable with the same API token.
-closeknit.nl, www.closeknit.nl {
+closeknit.eu, www.closeknit.eu, closeknit.nl, www.closeknit.nl {
 	tls {
 		dns {$DNS_PROVIDER} {env.DNS_API_TOKEN}
 		propagation_delay 30s
 	}
 
-	redir https://closeknit.eu{uri} permanent
+	redir https://pantoffel.app{uri} permanent
 }
