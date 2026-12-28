@@ -103,7 +103,7 @@ for (const [lang, title, first] of [
 
 		const house = page.getByRole('group');
 		await expect(house.getByRole('button')).toHaveCount(9);
-		const window = house.getByRole('button', { name: `c: ${first}` });
+		const window = house.getByRole('button', { name: `p: ${first}` });
 		await window.click();
 		await expect(window).toHaveAttribute('aria-pressed', 'true');
 		await expect(page.locator('[aria-live]').getByText(first)).toBeVisible();
