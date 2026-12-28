@@ -13,6 +13,8 @@ const nl = {
 	ends: 'Einde',
 	timeHint: 'Tijden in Nederland en Duitsland.',
 	location: 'Plek',
+	capacity: 'Maximum aantal deelnemers',
+	capacityHint: 'Tussen 1 en 500. Laat leeg als er geen maximum is.',
 	description: 'Beschrijving',
 	optional: 'mag leeg blijven',
 	repeat: 'Herhaalt',
@@ -50,6 +52,9 @@ const nl = {
 		]
 			.filter(Boolean)
 			.join(', '),
+	capacityCount: (going: number, capacity: number) => `${going} van ${capacity} komen`,
+	full: 'Vol',
+	fullHint: 'Er is geen plek meer. Je kunt wel “misschien” kiezen.',
 	yourAnswer: { going: 'Je komt.', maybe: 'Je komt misschien.' },
 	attendance: 'Kom je?',
 	going: 'Ik kom',
@@ -78,10 +83,13 @@ const nl = {
 		starts: 'Kies een begin dat nog moet komen en hooguit een jaar vooruit ligt.',
 		ends: 'Het einde moet na het begin liggen.',
 		location: 'De plek mag hooguit 120 tekens zijn.',
+		capacity: 'Vul een maximum in van 1 tot 500, of laat het leeg.',
+		capacityBelowAnswers: 'Het maximum kan niet lager zijn dan het aantal mensen dat al komt.',
 		description: 'De beschrijving mag hooguit 2000 tekens zijn.',
 		repeat: 'Kies hoe vaak de activiteit terugkomt.',
 		until: 'Kies een einddatum vanaf het begin, binnen een jaar en voor hooguit 26 keer.',
 		tooFast: 'Dat waren er veel in korte tijd. Probeer het over een kwartier opnieuw.',
+		full: 'De activiteit is vol. Je kunt je wel als “misschien” opgeven.',
 		notAllowed: 'Dat kan niet (meer).'
 	}
 };
@@ -94,6 +102,8 @@ const en: typeof nl = {
 	ends: 'End',
 	timeHint: 'Times in the Netherlands and Germany.',
 	location: 'Place',
+	capacity: 'Maximum number of participants',
+	capacityHint: 'Between 1 and 500. Leave empty for no maximum.',
 	description: 'Description',
 	optional: 'may be left empty',
 	repeat: 'Repeats',
@@ -135,6 +145,9 @@ const en: typeof nl = {
 		]
 			.filter(Boolean)
 			.join(', '),
+	capacityCount: (going, capacity) => `${going} of ${capacity} coming`,
+	full: 'Full',
+	fullHint: 'There is no room left. You can still choose “maybe”.',
 	yourAnswer: { going: 'You are coming.', maybe: 'You may come.' },
 	attendance: 'Are you coming?',
 	going: 'I’m coming',
@@ -163,10 +176,13 @@ const en: typeof nl = {
 		starts: 'Choose a start that is still to come and at most a year ahead.',
 		ends: 'The end must be after the start.',
 		location: 'The place can be at most 120 characters.',
+		capacity: 'Enter a maximum from 1 to 500, or leave it empty.',
+		capacityBelowAnswers: 'The maximum cannot be lower than the number of people already coming.',
 		description: 'The description can be at most 2000 characters.',
 		repeat: 'Choose how often the activity comes back.',
 		until: 'Choose an end date from the start, within a year and at most 26 times.',
 		tooFast: 'That was a lot in a short time. Try again in a quarter of an hour.',
+		full: 'The activity is full. You can still answer “maybe”.',
 		notAllowed: 'That is not possible (any more).'
 	}
 };
@@ -179,6 +195,8 @@ const de: typeof nl = {
 	ends: 'Ende',
 	timeHint: 'Zeiten in Deutschland und den Niederlanden.',
 	location: 'Ort',
+	capacity: 'Maximale Teilnehmerzahl',
+	capacityHint: 'Zwischen 1 und 500. Leer lassen, wenn es kein Maximum gibt.',
 	description: 'Beschreibung',
 	optional: 'kann leer bleiben',
 	repeat: 'Wiederholung',
@@ -216,6 +234,9 @@ const de: typeof nl = {
 		]
 			.filter(Boolean)
 			.join(', '),
+	capacityCount: (going, capacity) => `${going} von ${capacity} kommen`,
+	full: 'Voll',
+	fullHint: 'Es ist kein Platz mehr frei. Du kannst trotzdem „Vielleicht“ wählen.',
 	yourAnswer: { going: 'Du kommst.', maybe: 'Du kommst vielleicht.' },
 	attendance: 'Kommst du?',
 	going: 'Ich komme',
@@ -247,10 +268,14 @@ const de: typeof nl = {
 		starts: 'Wähle einen Beginn, der in der Zukunft und höchstens ein Jahr voraus liegt.',
 		ends: 'Das Ende muss nach dem Beginn liegen.',
 		location: 'Der Ort darf höchstens 120 Zeichen lang sein.',
+		capacity: 'Gib ein Maximum von 1 bis 500 ein oder lass es leer.',
+		capacityBelowAnswers:
+			'Das Maximum darf nicht niedriger sein als die Zahl der Menschen, die schon kommen.',
 		description: 'Die Beschreibung darf höchstens 2000 Zeichen lang sein.',
 		repeat: 'Wähle, wie oft die Aktivität stattfindet.',
 		until: 'Wähle ein Enddatum ab dem Beginn, innerhalb eines Jahres und für höchstens 26 Termine.',
 		tooFast: 'Das war viel in kurzer Zeit. Versuch es in einer Viertelstunde noch einmal.',
+		full: 'Die Aktivität ist voll. Du kannst trotzdem „Vielleicht“ antworten.',
 		notAllowed: 'Das geht nicht (mehr).'
 	}
 };

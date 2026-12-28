@@ -18,6 +18,7 @@ export const LIMITS = {
 	eventTitle: 120,
 	eventDescription: 2000,
 	eventLocation: 120,
+	eventCapacity: 500,
 	pollQuestion: 200,
 	pollOption: 80,
 	pollOptions: 8,
@@ -133,4 +134,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export function parseId(value: unknown): string | null {
 	return typeof value === 'string' && UUID.test(value) ? value : null;
+}
+
+/** An optional maximum number of people, 1 to 500; null when empty, undefined when not that. */
+export function parseCapacity(value: unknown): number | null | undefined {
+	if (value === null || value === undefined) return null;
+	if (typeof value !== 'string') return undefined;
+	const text = value.trim();
+	if (text === '') return null;
+	if (!/^[0-9]+$/.test(text)) return undefined;
+	const number = Number(text);
+	return number >= 1 && number <= LIMITS.eventCapacity ? number : undefined;
 }

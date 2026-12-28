@@ -19,6 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const answers = ['going', 'maybe'] as const;
 	const editError = $derived(form && 'editError' in form ? form.editError : null);
 	const edit = $derived(form && 'editTyped' in form ? form.editTyped : null);
+	const full = $derived(data.event.capacity !== null && data.event.going >= data.event.capacity);
+	const blocked = $derived(full && data.event.attendance !== 'going');
 </script>
 
 {#snippet people(heading: string, id: string, list: typeof data.going)}
@@ -51,6 +53,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		</p>
 		{#if data.event.seriesId}
 			<p class="meta">{t.seriesOf(data.event.seriesCount ?? 0)}</p>
+		{/if}
+		{#if data.event.capacity !== null}
+			<p class="meta">
+				{t.capacityCount(data.event.going, data.event.capacity)}{#if full}
+					<span class="tag">{t.full}</span>{/if}
+			</p>
 		{/if}
 		{#if data.event.description}<p class="text">{data.event.description}</p>{/if}
 		<Byline
@@ -87,6 +95,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 						name="status"
 						value={status}
 						class="chip"
+						disabled={status === 'going' && blocked}
+						aria-describedby={status === 'going' && blocked ? 'event-full-hint' : undefined}
 						aria-pressed={data.event.attendance === status}>{t[status]}</button
 					>
 				{/each}
@@ -95,6 +105,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{/if}
 			</fieldset>
 		</form>
+		{#if blocked}
+			<p class="hint" id="event-full-hint">{t.fullHint}</p>
+		{/if}
 	{/if}
 
 	{@render people(t.who, 'going-heading', data.going)}
@@ -166,6 +179,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 								rows="3"
 								maxlength={LIMITS.eventDescription}
 								value={edit?.description ?? data.event.description}></textarea>
+						</div>
+						<div class="input">
+							<label for="edit-event-capacity"
+								>{t.capacity} <span class="hint">({t.optional})</span></label
+							>
+							<input
+								id="edit-event-capacity"
+								name="capacity"
+								type="number"
+								min="1"
+								max={LIMITS.eventCapacity}
+								step="1"
+								inputmode="numeric"
+								class="field"
+								value={edit?.capacity ?? data.event.capacity ?? ''}
+								aria-describedby="edit-event-capacity-hint"
+							/>
+							<p class="hint" id="edit-event-capacity-hint">{t.capacityHint}</p>
 						</div>
 						<button type="submit" class="btn btn-primary">{t.save}</button>
 					</form>
@@ -253,6 +284,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		padding: 0;
 		margin-bottom: 8px;
 		font-weight: 600;
+	}
+
+	.chip:disabled {
+		border-color: var(--muted);
+		color: var(--muted);
+		cursor: not-allowed;
+	}
+
+	.chip:disabled:hover {
+		background: transparent;
 	}
 
 	.people {
