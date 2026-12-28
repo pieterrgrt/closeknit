@@ -106,6 +106,7 @@ export {
 	listMessages,
 	searchMessages,
 	sendMessage,
+	updateMessage,
 	type ChatMessage,
 	type ChatSearchResult
 } from './chat.ts';

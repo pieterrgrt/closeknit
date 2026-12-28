@@ -10,7 +10,7 @@
 
 import { and, desc, eq, ilike, isNull, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
-import { withContext } from './context.ts';
+import { callInContext as call, withContext } from './context.ts';
 import { isMine, myActor, withAuthors, type Author } from './board.ts';
 import type { GroupScope } from './groups.ts';
 import { messages } from './schema.ts';
@@ -23,6 +23,8 @@ export interface ChatMessage {
 	mine: boolean;
 	body: string;
 	createdAt: Date;
+	/** When the author last changed the text; null until then. */
+	editedAt: Date | null;
 }
 
 export interface ChatSearchResult extends ChatMessage {
@@ -56,7 +58,8 @@ export async function listMessages(
 				id: messages.id,
 				actorId: messages.authorActorId,
 				body: messages.body,
-				createdAt: messages.createdAt
+				createdAt: messages.createdAt,
+				editedAt: messages.editedAt
 			})
 			.from(messages)
 			.where(
@@ -134,6 +137,16 @@ export async function sendMessage(
 			.returning({ id: messages.id });
 		return rows[0]!.id;
 	});
+}
+
+/** Changes the text of one's own message, for good; false if there is none, or no right to. */
+export function updateMessage(
+	db: Db,
+	scope: GroupScope,
+	messageId: string,
+	body: string
+): Promise<boolean> {
+	return call(db, scope, sql`app.update_message(${messageId}::uuid, ${body})`);
 }
 
 /**
