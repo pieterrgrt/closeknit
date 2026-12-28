@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { defineConfig } from '@playwright/test';
 
 const port = 4173;
 // Not plain localhost: browsers do not share its cookies with the subdomains of groups.
-const origin = `http://closeknit.localhost:${port}`;
+const origin = `http://pantoffel.localhost:${port}`;
 
 export default defineConfig({
 	testDir: 'e2e',

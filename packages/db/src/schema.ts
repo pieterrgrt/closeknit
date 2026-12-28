@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -576,9 +576,9 @@ export const reports = pgTable(
 		decidedAt: timestamp('decided_at', { withTimezone: true }),
 		/** When `app.claim_report_mail()` handed out the addresses: once per report. */
 		mailedAt: timestamp('mailed_at', { withTimezone: true }),
-		/** When Closeknit was told that the group had not decided within seven days. */
+		/** When Pantoffel was told that the group had not decided within seven days. */
 		escalatedAt: timestamp('escalated_at', { withTimezone: true }),
-		/** Decided by Closeknit instead of the group. */
+		/** Decided by Pantoffel instead of the group. */
 		byOperator: boolean('by_operator').notNull().default(false),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},

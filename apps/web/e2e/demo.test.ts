@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from '@playwright/test';
@@ -73,7 +73,7 @@ const dutchText = [
 	'Inloggen met passkey',
 	'Inlogscherm',
 	'Taal',
-	'Over Closeknit',
+	'Over Pantoffel',
 	'Welkom thuis',
 	'Kijk in je mail',
 	'Verder naar het voorbeeld',
@@ -120,7 +120,7 @@ async function expectShareTags(page: Page, lang: 'nl' | 'en' | 'de', baseURL: st
 	await expect(page.locator('meta[property="og:type"]')).toHaveCount(1);
 	await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
 	await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Closeknit');
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Pantoffel');
 	await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
 	await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
 		'content',

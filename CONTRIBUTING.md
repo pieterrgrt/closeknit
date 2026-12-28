@@ -1,10 +1,10 @@
-# Contributing to Closeknit
+# Contributing to Pantoffel
 
 Thank you for helping. This document explains how to propose a change.
 
 ## Developer Certificate of Origin
 
-Closeknit uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO) instead of a contributor licence agreement. You keep the copyright of your contribution and license it under the project licence, AGPL-3.0-or-later.
+Pantoffel uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO) instead of a contributor licence agreement. You keep the copyright of your contribution and license it under the project licence, AGPL-3.0-or-later.
 
 Certify the DCO by adding a `Signed-off-by` line with your real name and e-mail address to every commit:
 
@@ -56,7 +56,7 @@ By making a contribution to this project, I certify that:
 Every file that can hold a comment starts with an SPDX header:
 
 ```ts
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 

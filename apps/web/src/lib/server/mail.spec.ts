@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +32,7 @@ describe('sendToEach', () => {
 
 describe('urgentMail', () => {
 	it('has the writer, the title and the link, in both languages', () => {
-		const link = 'https://ahorn12.closeknit.eu/prikbord/1';
+		const link = 'https://ahorn12.pantoffel.app/prikbord/1';
 		const mail = urgentMail({ group: 'Ahorn 12', author: null, title: 'Lekkage', link });
 		expect(mail.subject).toBe('Dringend / Urgent: Lekkage');
 		expect(mail.text).toContain('Iemand plaatste iets dringends');

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from '@playwright/test';
@@ -23,7 +23,7 @@ test('members chat with the whole group and on their own floor', async ({ browse
 	await member.getByRole('button', { name: 'Join' }).click();
 	await expect(member.getByRole('heading', { name: /^You are in/ })).toBeVisible();
 
-	const chat = `http://${label}-${run}.closeknit.localhost:4173/chat?lang=en`;
+	const chat = `http://${label}-${run}.pantoffel.localhost:4173/chat?lang=en`;
 	await member.goto(chat);
 	await member.getByRole('link', { name: /^Whole group/ }).click();
 	await expect(member.getByText('No messages yet.')).toBeVisible();
@@ -59,7 +59,7 @@ test('members search the chat, find nothing from a floor they are not on, and cl
 	browser
 }) => {
 	const [owner, member] = await groupWithTwo(browser, 'zoekchat', '/chat');
-	const chat = `http://zoekchat-${run}.closeknit.localhost:4173/chat?lang=en`;
+	const chat = `http://zoekchat-${run}.pantoffel.localhost:4173/chat?lang=en`;
 	await member.goto(chat);
 	await member.getByRole('link', { name: /^Whole group/ }).click();
 	await send(member, 'Wie heeft er een ladder?');
@@ -135,7 +135,7 @@ test('a neighbour reports a floor message; the owner sees only that one and remo
 
 	// The owner is not on that floor.
 	expect((await owner.goto(noor.url()))?.status()).toBe(404);
-	await owner.goto(`http://chatmeld-${run}.closeknit.localhost:4173/meldingen?lang=en`);
+	await owner.goto(`http://chatmeld-${run}.pantoffel.localhost:4173/meldingen?lang=en`);
 	await expect(owner.getByText('Rot toch op')).toBeVisible();
 	await expect(owner.getByText('Iets anders')).toHaveCount(0);
 	await expect(owner.getByText('Sam')).toHaveCount(0);

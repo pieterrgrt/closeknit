@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <!-- What signing in will look like (M1). Nothing is sent. -->
@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 		<a class="brand" href={resolve('/demo/(app)') + query}>
 			<Logo size={28} />
-			<span>Closeknit</span>
+			<span>Pantoffel</span>
 		</a>
 		<label class="lang">
 			<span>{t.login.language}</span>

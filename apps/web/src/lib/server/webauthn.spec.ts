@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/env/private', () => ({ ORIGIN: 'https://closeknit.eu' }));
+vi.mock('$app/env/private', () => ({ ORIGIN: 'https://pantoffel.app' }));
 
 const { CHALLENGE_MS, ChallengeStore, passkeyName, relyingParty, userHandle } =
 	await import('./webauthn.ts');
@@ -48,9 +48,9 @@ describe('ChallengeStore', () => {
 describe('relyingParty', () => {
 	it('follows ORIGIN, not the request', () => {
 		expect(relyingParty('https://evil.example')).toEqual({
-			id: 'closeknit.eu',
-			origin: 'https://closeknit.eu',
-			name: 'Closeknit'
+			id: 'pantoffel.app',
+			origin: 'https://pantoffel.app',
+			name: 'Pantoffel'
 		});
 	});
 });

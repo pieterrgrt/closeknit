@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
@@ -98,7 +98,7 @@ for (const [lang, title, first] of [
 		await page.setViewportSize({ width: 390, height: 664 });
 		await page.goto(`/?lang=${lang}`);
 		await expect(page.locator('html')).toHaveAttribute('lang', lang);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Closeknit');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pantoffel');
 		await expect(page.getByRole('heading', { name: title })).toBeAttached();
 
 		const house = page.getByRole('group');
@@ -165,7 +165,7 @@ test('the accent and theme of the example stay in the example', async ({ page })
 	await page.locator('label[data-swatch="pruim"]').click();
 	await page.getByLabel('Thema').selectOption('dark');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	await page.getByRole('link', { name: 'Over Closeknit' }).click();
+	await page.getByRole('link', { name: 'Over Pantoffel' }).click();
 	await expect(page.locator('html')).toHaveAttribute('data-accent', 'groen');
 	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 });
@@ -201,7 +201,7 @@ test('every page describes itself when shared, in the language of the visitor', 
 		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
 		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
 		await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Closeknit');
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Pantoffel');
 		await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
 		await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
 			'content',

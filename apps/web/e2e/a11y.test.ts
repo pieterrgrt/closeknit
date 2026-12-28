@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** WCAG 2.1 A and AA as far as axe can tell, light and dark, on the screen of a phone. */
@@ -82,7 +82,7 @@ test('the pages anyone can open, in German', async ({ page }) => {
 test('the pages of someone signed in and of their group', async ({ browser }) => {
 	const page = await signIn(browser, 'toegankelijk');
 	const name = `Toegang ${run}`;
-	const group = `http://toegang-${run}.closeknit.localhost:4173`;
+	const group = `http://toegang-${run}.pantoffel.localhost:4173`;
 	await createGroup(page, name, false);
 	await makeInvite(page);
 
@@ -119,7 +119,7 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 
 test('the calendar, polls and lending corner of a group', async ({ browser }) => {
 	const page = await signIn(browser, 'toegankelijk-samen');
-	const group = `http://samen-${run}.closeknit.localhost:4173`;
+	const group = `http://samen-${run}.pantoffel.localhost:4173`;
 	await createGroup(page, `Samen ${run}`, false);
 
 	const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

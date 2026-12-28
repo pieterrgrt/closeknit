@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Texts for reporting without an account and for deciding on it, in Dutch, English and German. */
@@ -9,7 +9,7 @@ import type { Lang } from './login.js';
 
 const nl = {
 	title: 'Melden',
-	lead: 'Staat er op Closeknit iets wat volgens jou strafbaar of onrechtmatig is, meld het dan hier. Een account is niet nodig. Een mens bekijkt je melding.',
+	lead: 'Staat er op Pantoffel iets wat volgens jou strafbaar of onrechtmatig is, meld het dan hier. Een account is niet nodig. Een mens bekijkt je melding.',
 	member: 'Ben je lid van de groep, dan kan het ook met ‘Melden’ bij het bericht zelf.',
 	location: 'Waar staat het?',
 	locationHint: 'Liefst het volledige adres (de link). Anders de groep en waar in de groep.',
@@ -74,7 +74,7 @@ const nl = {
 
 const en: typeof nl = {
 	title: 'Report',
-	lead: 'If something on Closeknit is a crime or otherwise unlawful in your view, report it here. You do not need an account. A person will look at your report.',
+	lead: 'If something on Pantoffel is a crime or otherwise unlawful in your view, report it here. You do not need an account. A person will look at your report.',
 	member: 'If you are a member of the group, you can also use ‘Report’ at the message itself.',
 	location: 'Where is it?',
 	locationHint:
@@ -137,7 +137,7 @@ const en: typeof nl = {
 
 const de: typeof nl = {
 	title: 'Melden',
-	lead: 'Steht auf Closeknit etwas, das du für strafbar oder rechtswidrig hältst, dann melde es hier. Du brauchst kein Konto. Ein Mensch sieht sich deine Meldung an.',
+	lead: 'Steht auf Pantoffel etwas, das du für strafbar oder rechtswidrig hältst, dann melde es hier. Du brauchst kein Konto. Ein Mensch sieht sich deine Meldung an.',
 	member: 'Bist du Mitglied der Gruppe, dann geht es auch mit „Melden“ direkt bei der Nachricht.',
 	location: 'Wo steht es?',
 	locationHint:
@@ -216,17 +216,17 @@ export const noticeNumber = (id: string) => id.slice(0, 8);
 export function receiptMail(lang: Lang, number: string): { subject: string; text: string } {
 	if (lang === 'de') {
 		return {
-			subject: `Deine Meldung bei Closeknit (${number})`,
+			subject: `Deine Meldung bei Pantoffel (${number})`,
 			text: `Deine Meldung ist eingegangen, Nummer ${number}. Ein Mensch sieht sie sich an. Du bekommst die Entscheidung mit der Begründung per E-Mail.\n\nHast du nichts gemeldet? Dann hat jemand anders deine Adresse eingegeben und du kannst diese E-Mail ignorieren.`
 		};
 	}
 	return lang === 'nl'
 		? {
-				subject: `Je melding bij Closeknit (${number})`,
+				subject: `Je melding bij Pantoffel (${number})`,
 				text: `Je melding is binnen, nummer ${number}. Een mens bekijkt haar. Je krijgt het besluit met de reden per e-mail.\n\nHeb je niets gemeld? Dan vulde iemand anders jouw adres in en kun je deze e-mail negeren.`
 			}
 		: {
-				subject: `Your report to Closeknit (${number})`,
+				subject: `Your report to Pantoffel (${number})`,
 				text: `Your report has arrived, number ${number}. A person will look at it. You will get the decision and the reasons by e-mail.\n\nIf you did not report anything, someone else entered your address and you can ignore this e-mail.`
 			};
 }
@@ -247,7 +247,7 @@ export function decisionMail(
 	const removed = decision === 'removed';
 	return lang === 'nl'
 		? {
-				subject: `Besluit over je melding bij Closeknit (${number})`,
+				subject: `Besluit over je melding bij Pantoffel (${number})`,
 				text: [
 					removed
 						? deleted
@@ -260,7 +260,7 @@ export function decisionMail(
 				].join('\n\n')
 			}
 		: {
-				subject: `Decision on your report to Closeknit (${number})`,
+				subject: `Decision on your report to Pantoffel (${number})`,
 				text: [
 					removed
 						? deleted
@@ -277,7 +277,7 @@ export function decisionMail(
 /** Tells whoever runs the server that there is something to review; says nothing about what. */
 export function operatorMail(link: string, overdue = 0): { subject: string; text: string } {
 	return {
-		subject: overdue ? 'Closeknit: melding blijft liggen' : 'Closeknit: nieuwe melding',
+		subject: overdue ? 'Pantoffel: melding blijft liggen' : 'Pantoffel: nieuwe melding',
 		text: overdue
 			? `Meldingen waarover een groep na zeven dagen niets besloot: ${overdue}.\n${link}`
 			: `Er is een melding binnengekomen via het formulier.\n${link}`

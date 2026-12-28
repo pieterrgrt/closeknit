@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { eq, sql } from 'drizzle-orm';
@@ -84,7 +84,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 	}
 
 	const notice = (subject: NewNotice['subject'], extra: Partial<NewNotice> = {}): NewNotice => ({
-		location: 'https://hof.closeknit.eu/',
+		location: 'https://hof.pantoffel.app/',
 		reason: 'illegal',
 		explanation: 'Dit mag niet',
 		name: 'Ada',
@@ -150,7 +150,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 		expect(await listMyRemovals(app.db, olga)).toEqual([]);
 	});
 
-	it('does not say that Closeknit deleted what was gone already', async () => {
+	it('does not say that Pantoffel deleted what was gone already', async () => {
 		const { slug, noor } = await newGroup();
 		const id = await createPost(app.db, noor, post);
 		const sent = await submitNotice(app.db, notice({ slug, kind: 'post', id }));

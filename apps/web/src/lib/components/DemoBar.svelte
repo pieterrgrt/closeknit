@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <!-- Tells visitors this is a demo and lets them try the group accent and theme. -->

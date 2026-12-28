@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Texts for the demo, in Dutch, English and German; see login.ts. */
@@ -39,7 +39,7 @@ const nl = {
 		label: 'Voorbeeld',
 		notStored: 'niets wordt opgeslagen',
 		nav: 'Voorbeeld',
-		about: 'Over Closeknit',
+		about: 'Over Pantoffel',
 		signInScreen: 'Inlogscherm',
 		accentLabel: 'Accentkleur van de groep',
 		theme: 'Thema',
@@ -51,7 +51,7 @@ const nl = {
 		menu: 'Menu',
 		mainMenu: 'Hoofdmenu',
 		chat: 'Chat',
-		foot: 'Closeknit · open source · gehost in Europa',
+		foot: 'Pantoffel · open source · gehost in Europa',
 		nav: {
 			overview: 'Overzicht',
 			board: 'Prikbord',
@@ -149,7 +149,7 @@ const nl = {
 	},
 
 	login: {
-		titleDoc: 'Inloggen · Closeknit',
+		titleDoc: 'Inloggen · Pantoffel',
 		language: 'Taal',
 		invite: (group: string) => `${group} nodigt je uit`,
 		heading: 'Welkom thuis.',
@@ -191,7 +191,7 @@ const en: typeof nl = {
 		label: 'Example',
 		notStored: 'nothing is stored',
 		nav: 'Example',
-		about: 'About Closeknit',
+		about: 'About Pantoffel',
 		signInScreen: 'Sign-in screen',
 		accentLabel: 'Accent colour of the group',
 		theme: 'Theme',
@@ -203,7 +203,7 @@ const en: typeof nl = {
 		menu: 'Menu',
 		mainMenu: 'Main menu',
 		chat: 'Chat',
-		foot: 'Closeknit · open source · hosted in Europe',
+		foot: 'Pantoffel · open source · hosted in Europe',
 		nav: {
 			overview: 'Overview',
 			board: 'Notice board',
@@ -299,7 +299,7 @@ const en: typeof nl = {
 	},
 
 	login: {
-		titleDoc: 'Sign in · Closeknit',
+		titleDoc: 'Sign in · Pantoffel',
 		language: 'Language',
 		invite: (group) => `${group} invites you`,
 		heading: 'Welcome home.',
@@ -341,7 +341,7 @@ const de: typeof nl = {
 		label: 'Beispiel',
 		notStored: 'nichts wird gespeichert',
 		nav: 'Beispiel',
-		about: 'Über Closeknit',
+		about: 'Über Pantoffel',
 		signInScreen: 'Login-Seite',
 		accentLabel: 'Akzentfarbe der Gruppe',
 		theme: 'Design',
@@ -353,7 +353,7 @@ const de: typeof nl = {
 		menu: 'Menü',
 		mainMenu: 'Hauptmenü',
 		chat: 'Chat',
-		foot: 'Closeknit · Open Source · gehostet in Europa',
+		foot: 'Pantoffel · Open Source · gehostet in Europa',
 		nav: {
 			overview: 'Übersicht',
 			board: 'Pinnwand',
@@ -449,7 +449,7 @@ const de: typeof nl = {
 	},
 
 	login: {
-		titleDoc: 'Einloggen · Closeknit',
+		titleDoc: 'Einloggen · Pantoffel',
 		language: 'Sprache',
 		invite: (group) => `${group} lädt dich ein`,
 		heading: 'Willkommen zu Hause.',

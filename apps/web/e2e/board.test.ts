@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -22,7 +22,7 @@ async function boardWithTwo(browser: Browser, label: string): Promise<[Page, Pag
 	await member.getByLabel('House number').fill('12b');
 	await member.getByRole('button', { name: 'Join' }).click();
 	await expect(member.getByRole('heading', { name: /^You are in/ })).toBeVisible();
-	const board = `http://${label}-${run}.closeknit.localhost:4173/prikbord?lang=en`;
+	const board = `http://${label}-${run}.pantoffel.localhost:4173/prikbord?lang=en`;
 	await owner.goto(board);
 	await member.goto(board);
 	return [owner, member];
@@ -245,7 +245,7 @@ test('a message stays inside its group', async ({ browser }) => {
 	const other = await signIn(browser, 'binnen-ander');
 	await createGroup(other, `Ernaast ${run}`, false);
 	const response = await other.goto(
-		`http://ernaast-${run}.closeknit.localhost:4173${pathname}?lang=en`
+		`http://ernaast-${run}.pantoffel.localhost:4173${pathname}?lang=en`
 	);
 	expect(response?.status()).toBe(404);
 	expect((await member.goto(owner.url()))?.status()).toBe(200);

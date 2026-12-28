@@ -1,8 +1,8 @@
 <!--
-SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<!-- The front of a house with nine windows and a letter of closeknit in each.
+<!-- The front of a house with nine windows and a letter of pantoffel in each.
      Pressing a window lowers a blind with a thing on it; the text on the doorstep
      says what it is. Without JavaScript all nine texts are listed. -->
 <script lang="ts">
@@ -19,9 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <div class="scene">
-	<h1 class="visually-hidden">Closeknit</h1>
+	<h1 class="visually-hidden">Pantoffel</h1>
 	<div class="house" role="group" aria-label={t.windows}>
-		{#each letters as letter, i (letter.char)}
+		{#each letters as letter, i (i)}
 			<button
 				type="button"
 				aria-pressed={open === i}
@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 					<path
 						class:hairline={letter.char === 'o'}
 						d={letter.d}
-						transform="translate({(100 - letter.width) / 2} 97)"
+						transform="translate({(100 - letter.width) / 2} {letter.char === 'p' ? 78 : 97})"
 					/>
 				</svg>
 				<span class="blind {objects[i]!.colour}">

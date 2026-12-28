@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // dns-probe calls the Hetzner DNS plugin that Caddy uses (libdns/hetzner/v2) the
@@ -6,7 +6,7 @@
 // the API token removed. It adds and deletes one TXT record, _ck-probe, per zone.
 //
 // With -burst it fires the calls at the same moment instead, as Caddy does when it
-// requests several certificates at once (closeknit.eu and *.closeknit.eu even write
+// requests several certificates at once (pantoffel.app and *.pantoffel.app even write
 // to the same record).
 //
 // See "Troubleshooting the certificate" in docs/deploy.md.
@@ -54,7 +54,7 @@ func (t logTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
-// burst mimics Caddy obtaining closeknit.eu, *.closeknit.eu, closeknit.nl and
+// burst mimics Caddy obtaining pantoffel.app, *.pantoffel.app, closeknit.nl and
 // www.closeknit.nl at once: one provider per site block, four calls in parallel.
 func burst(token string) {
 	eu, nl := hetzner.New(token), hetzner.New(token)
@@ -63,8 +63,8 @@ func burst(token string) {
 		zone string
 		name string
 	}{
-		{eu, "closeknit.eu.", "_ck-probe"},
-		{eu, "closeknit.eu.", "_ck-probe"},
+		{eu, "pantoffel.app.", "_ck-probe"},
+		{eu, "pantoffel.app.", "_ck-probe"},
 		{nl, "closeknit.nl.", "_ck-probe"},
 		{nl, "closeknit.nl.", "_ck-probe.www"},
 	}
@@ -89,7 +89,7 @@ func burst(token string) {
 	// Clean up whatever was created in the zone we own.
 	for i := range 2 {
 		rec := libdns.TXT{Name: "_ck-probe", Text: fmt.Sprintf("probe-%d", i)}
-		_, err := eu.DeleteRecords(ctx, "closeknit.eu.", []libdns.Record{rec})
+		_, err := eu.DeleteRecords(ctx, "pantoffel.app.", []libdns.Record{rec})
 		fmt.Printf("===== burst cleanup %d: DeleteRecords error: %v\n", i, err)
 	}
 }
@@ -109,7 +109,7 @@ func main() {
 
 	zones := os.Args[1:]
 	if len(zones) == 0 {
-		zones = []string{"closeknit.eu."}
+		zones = []string{"pantoffel.app."}
 	}
 
 	for _, zone := range zones {

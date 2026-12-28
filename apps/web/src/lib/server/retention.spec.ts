@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { RateLimiter } from './rate-limit.ts';
 
 vi.mock('#lib/server/db.js', () => ({ getDb: () => ({}) }));
 vi.mock('#lib/server/mail.js', () => ({ mailOperator: vi.fn() }));
-vi.mock('$app/env/private', () => ({ ORIGIN: 'https://closeknit.eu' }));
+vi.mock('$app/env/private', () => ({ ORIGIN: 'https://pantoffel.app' }));
 const { cleanUp, passOnOverdue } = await import('./retention.ts');
 
 describe('cleanUp', () => {

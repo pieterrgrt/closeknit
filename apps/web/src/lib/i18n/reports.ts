@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Texts for reporting and deciding on reports, in Dutch, English and German; see login.ts. */
@@ -11,7 +11,7 @@ const nl = {
 	reportPost: 'Bericht melden',
 	reportComment: (name: string) => `Reactie van ${name} melden`,
 	reportLead:
-		'Een eigenaar of beheerder van de groep kijkt ernaar. Wie meldt, zien zij niet; de schrijver ook niet. Besluiten zij na zeven dagen niets, dan kijkt Closeknit ernaar.',
+		'Een eigenaar of beheerder van de groep kijkt ernaar. Wie meldt, zien zij niet; de schrijver ook niet. Besluiten zij na zeven dagen niets, dan kijkt Pantoffel ernaar.',
 	reportFloorLead:
 		'De eigenaar en beheerders zien dan dit ene bericht, ook als ze niet op deze verdieping wonen. De rest van de chat zien ze niet.',
 	reportMessage: (name: string) => `Chatbericht van ${name} melden`,
@@ -60,7 +60,7 @@ const nl = {
 	removalsLead:
 		'Dit is weggehaald, na een melding of zonder. Deed een eigenaar of beheerder van de groep dat en ben je het er niet mee eens, praat dan met hen.',
 	byOperator: (contact: string) =>
-		`Closeknit nam dit besluit, niet je groep. Niet mee eens? Mail naar ${contact}.`,
+		`Pantoffel nam dit besluit, niet je groep. Niet mee eens? Mail naar ${contact}.`,
 	removalLine: (kind: string, written: string, decided: string) =>
 		`${kind} van ${written}, verwijderd ${decided}`,
 	groundLabel: 'Gemeld als',
@@ -81,7 +81,7 @@ const en: typeof nl = {
 	reportPost: 'Report message',
 	reportComment: (name) => `Report the reply by ${name}`,
 	reportLead:
-		'An owner or admin of the group will look at it. They do not see who reported it; nor does the writer. If they have not decided after seven days, Closeknit looks at it.',
+		'An owner or admin of the group will look at it. They do not see who reported it; nor does the writer. If they have not decided after seven days, Pantoffel looks at it.',
 	reportFloorLead:
 		'The owner and admins then see this one message, also when they do not live on this floor. They do not see the rest of the chat.',
 	reportMessage: (name) => `Report the chat message by ${name}`,
@@ -131,7 +131,7 @@ const en: typeof nl = {
 	removalsLead:
 		'This was taken down, after a report or without one. If an owner or admin of the group did that and you disagree, talk to them.',
 	byOperator: (contact) =>
-		`Closeknit made this decision, not your group. If you disagree, e-mail ${contact}.`,
+		`Pantoffel made this decision, not your group. If you disagree, e-mail ${contact}.`,
 	removalLine: (kind, written, decided) => `${kind} of ${written}, deleted ${decided}`,
 	groundLabel: 'Reported as',
 
@@ -151,7 +151,7 @@ const de: typeof nl = {
 	reportPost: 'Nachricht melden',
 	reportComment: (name) => `Antwort von ${name} melden`,
 	reportLead:
-		'Wer die Gruppe leitet oder verwaltet, sieht es sich an. Wer gemeldet hat, erfahren sie nicht, und wer es geschrieben hat, auch nicht. Entscheiden sie sieben Tage lang nichts, dann sieht Closeknit es sich an.',
+		'Wer die Gruppe leitet oder verwaltet, sieht es sich an. Wer gemeldet hat, erfahren sie nicht, und wer es geschrieben hat, auch nicht. Entscheiden sie sieben Tage lang nichts, dann sieht Pantoffel es sich an.',
 	reportFloorLead:
 		'Wer die Gruppe leitet oder verwaltet, sieht dann diese eine Nachricht, auch ohne auf dieser Etage zu wohnen. Den Rest des Chats sehen sie nicht.',
 	reportMessage: (name) => `Chatnachricht von ${name} melden`,
@@ -201,7 +201,7 @@ const de: typeof nl = {
 	removalsLead:
 		'Das wurde entfernt, nach einer Meldung oder ohne. Hat das jemand getan, der die Gruppe leitet oder verwaltet, und bist du nicht einverstanden, dann sprich mit der Person.',
 	byOperator: (contact) =>
-		`Closeknit hat das entschieden, nicht deine Gruppe. Nicht einverstanden? Schreib an ${contact}.`,
+		`Pantoffel hat das entschieden, nicht deine Gruppe. Nicht einverstanden? Schreib an ${contact}.`,
 	removalLine: (kind, written, decided) => `${kind} vom ${written}, gelöscht am ${decided}`,
 	groundLabel: 'Gemeldet als',
 

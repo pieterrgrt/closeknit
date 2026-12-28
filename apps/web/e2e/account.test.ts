@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { readFile } from 'node:fs/promises';
@@ -37,7 +37,7 @@ test('a new account name shows in the member list and the account download is JS
 	await expect(member.getByText('Olga Nieuw', { exact: true })).toBeVisible();
 
 	const { filename, data } = await downloadJson(owner, 'Download data');
-	expect(filename).toBe('closeknit-account.json');
+	expect(filename).toBe('pantoffel-account.json');
 	expect(data.profile.email).toBe(`account-${run}@example.eu`);
 	expect(data.profile.displayName).toBe('Olga Nieuw');
 	expect(data.groups).toHaveLength(1);
@@ -57,7 +57,7 @@ test('an owner downloads valid group JSON and an ordinary member gets 404', asyn
 
 	await owner.goto(`${group}/?lang=en`);
 	const { filename, data } = await downloadJson(owner, 'Download group data');
-	expect(filename).toBe(`closeknit-export-${run}.json`);
+	expect(filename).toBe(`pantoffel-export-${run}.json`);
 	expect(data.group.name).toBe(groupName);
 	expect(data.floors.map((floor: { name: string }) => floor.name)).toEqual([
 		'Ground floor',

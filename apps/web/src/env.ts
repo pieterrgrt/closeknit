@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { defineEnvVars } from '@sveltejs/kit/env';
@@ -14,7 +14,7 @@ export const variables = defineEnvVars({
 	},
 	ORIGIN: {
 		description:
-			'Public address of the app without a trailing slash, e.g. https://closeknit.eu. Sign-in links point here, never to a Host header.',
+			'Public address of the app without a trailing slash, e.g. https://pantoffel.app. Sign-in links point here, never to a Host header.',
 		schema: optional
 	},
 	SMTP_URL: {
@@ -23,7 +23,7 @@ export const variables = defineEnvVars({
 		schema: optional
 	},
 	MAIL_FROM: {
-		description: 'Sender of all e-mail, e.g. "Closeknit <noreply@closeknit.eu>".',
+		description: 'Sender of all e-mail, e.g. "Pantoffel <noreply@pantoffel.app>".',
 		schema: optional
 	},
 	MAIL_LOG_LINKS: {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, extname } from 'node:path';
 
-const COPYRIGHT = '2026 Aldus Lab and Closeknit contributors';
+const COPYRIGHT = '2026 Aldus Lab and Pantoffel contributors';
 const LICENSE = 'AGPL-3.0-or-later';
 const LINES = [`SPDX-FileCopyrightText: ${COPYRIGHT}`, `SPDX-License-Identifier: ${LICENSE}`];
 

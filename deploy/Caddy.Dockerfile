@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+# SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Caddy with DNS provider plugins. A wildcard certificate (*.closeknit.eu, one
+# Caddy with DNS provider plugins. A wildcard certificate (*.pantoffel.app, one
 # subdomain per group) can only be obtained through a DNS challenge, so stock
 # Caddy is not enough. Both plugins are built in; DNS_PROVIDER in .env picks one
 # at runtime. Add another provider (https://github.com/caddy-dns) to DNS_PLUGINS.

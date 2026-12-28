@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how Closeknit is put together. It grows with each milestone.
+This document describes how Pantoffel is put together. It grows with each milestone.
 
 ## Overview
 
@@ -38,7 +38,7 @@ await withContext(db, { groupId, userId }, async (tx) => {
 
 **Before a context exists**
 
-A request for `ahorn12.closeknit.eu` first has to find the group. `app.resolve_group_slug(slug)` is a `SECURITY DEFINER` function that returns only the id, never the row.
+A request for `ahorn12.pantoffel.app` first has to find the group. `app.resolve_group_slug(slug)` is a `SECURITY DEFINER` function that returns only the id, never the row.
 
 **The site and the groups**
 
@@ -46,7 +46,7 @@ Signing in, creating a group and opening an invitation happen on the site itself
 
 The session cookie has the site as its `Domain`, so one sign-in covers every group. That means every subdomain receives it: never point a subdomain of the site at a server that is not this app. Forms never redirect to another host, because the `form-action` policy blocks that.
 
-In development, use `http://closeknit.localhost:5173`. Browsers do not share cookies of plain `localhost` with its subdomains.
+In development, use `http://pantoffel.localhost:5173`. Browsers do not share cookies of plain `localhost` with its subdomains.
 
 **What RLS protects against**
 

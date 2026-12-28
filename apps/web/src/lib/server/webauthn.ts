@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -16,7 +16,7 @@ import { ORIGIN } from '$app/env/private';
  */
 export function relyingParty(requestOrigin: string): { id: string; origin: string; name: string } {
 	const origin = new URL(ORIGIN ?? requestOrigin).origin;
-	return { id: new URL(origin).hostname, origin, name: 'Closeknit' };
+	return { id: new URL(origin).hostname, origin, name: 'Pantoffel' };
 }
 
 /** How long someone has to finish with the passkey dialog. */
@@ -70,7 +70,7 @@ export class ChallengeStore {
 
 export const challenges = new ChallengeStore();
 
-export const CHALLENGE_COOKIE = 'closeknit_webauthn';
+export const CHALLENGE_COOKIE = 'pantoffel_webauthn';
 
 export function setChallengeCookie(cookies: Cookies, key: string): void {
 	cookies.set(CHALLENGE_COOKIE, key, {

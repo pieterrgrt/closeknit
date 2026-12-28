@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -56,7 +56,7 @@ function fold(line: string): string {
 	return parts.join('\r\n');
 }
 
-const PRODID = '-//Aldus Lab and Closeknit contributors//Closeknit//EN';
+const PRODID = '-//Aldus Lab and Pantoffel contributors//Pantoffel//EN';
 
 /** The lines of one `VEVENT`; without an end it lasts an hour from the start. */
 function eventLines(activity: IcsActivity, host: string, now: Date): string[] {

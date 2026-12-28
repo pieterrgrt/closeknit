@@ -1,6 +1,6 @@
 # Brand
 
-How Closeknit looks, and why. The values live in `apps/web/src/lib/styles/app.css`; this page explains them.
+How Pantoffel looks, and why. The values live in `apps/web/src/lib/styles/app.css`; this page explains them.
 
 ## Idea
 
@@ -46,18 +46,18 @@ One thing moves: on the home page a blind comes down in the window you press (32
 
 ## Wordmark and mark
 
-`src/lib/brand/letters.ts` holds the nine letters as outlines, `Wordmark.svelte` sets them on one line, and `Logo.svelte` is one window with the c. After a change, `pnpm --filter @closeknit/web icons` makes the favicons and the share image again.
+`src/lib/brand/letters.ts` holds the nine letters as outlines, `Wordmark.svelte` sets them on one line, and `Logo.svelte` is one window with the p. After a change, `pnpm --filter @closeknit/web icons` makes the favicons and the share image again.
 
-| Letter | Font                            | Copyright                          |
-| ------ | ------------------------------- | ---------------------------------- |
-| c      | EB Garamond Italic              | The EB Garamond Project Authors    |
-| l      | Big Shoulders Display Black     | The Big Shoulders Project Authors  |
-| o      | Bungee Hairline                 | The Bungee Project Authors         |
-| s      | IBM Plex Serif SemiBold         | IBM Corp.                          |
-| e, t   | Archivo, expanded and condensed | The Archivo Project Authors        |
-| k      | Rubik Wet Paint                 | The Rubik Filtered Project Authors |
-| n      | Source Serif 4                  | Adobe                              |
-| i      | IBM Plex Mono Medium            | IBM Corp.                          |
+| Letter   | Font                            | Copyright                          |
+| -------- | ------------------------------- | ---------------------------------- |
+| p        | EB Garamond Italic              | The EB Garamond Project Authors    |
+| a        | Rubik Wet Paint                 | The Rubik Filtered Project Authors |
+| n        | Source Serif 4                  | Adobe                              |
+| t, e     | Archivo, condensed and expanded | The Archivo Project Authors        |
+| o        | Bungee Hairline                 | The Bungee Project Authors         |
+| first f  | IBM Plex Serif SemiBold         | IBM Corp.                          |
+| second f | Big Shoulders Display Black     | The Big Shoulders Project Authors  |
+| l        | IBM Plex Mono Medium            | IBM Corp.                          |
 
 All are under the SIL Open Font License 1.1 (`LICENSES/OFL-1.1.txt`).
 

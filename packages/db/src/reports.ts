@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
@@ -68,7 +68,7 @@ export interface Removal {
 	reason: ReportReason | NoticeReason | null;
 	decisionReason: string;
 	decidedAt: Date;
-	/** Decided by Closeknit, not by the group. */
+	/** Decided by Pantoffel, not by the group. */
 	byOperator: boolean;
 }
 

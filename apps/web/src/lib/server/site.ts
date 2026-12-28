@@ -1,15 +1,15 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Addresses: the site itself (`closeknit.eu`) and one subdomain per group
- * (`ahorn12.closeknit.eu`). Signing in, creating a group and invitations
+ * Addresses: the site itself (`pantoffel.app`) and one subdomain per group
+ * (`ahorn12.pantoffel.app`). Signing in, creating a group and invitations
  * live on the site; everything inside a group lives on its subdomain.
  */
 
 /**
  * The address of the site, from `ORIGIN`. Without it (development), the host of
- * the request, where `closeknit.localhost` is the site and `hof.closeknit.localhost`
+ * the request, where `pantoffel.localhost` is the site and `hof.pantoffel.localhost`
  * a group. Plain `localhost` has no groups: browsers do not share its cookies
  * with subdomains.
  */

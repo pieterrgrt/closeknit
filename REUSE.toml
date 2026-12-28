@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+# SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Licensing for files that cannot carry a comment header.
@@ -8,7 +8,7 @@ version = 1
 [[annotations]]
 path = ["**/*.json", "**/*.md", "pnpm-lock.yaml", "packages/db/migrations/meta/**", "**/go.mod", "**/go.sum", "apps/web/static/*.png", "apps/web/static/*.ico"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Aldus Lab and Closeknit contributors"
+SPDX-FileCopyrightText = "2026 Aldus Lab and Pantoffel contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # The outlines of the wordmark come from fonts under the OFL; see docs/brand.md.

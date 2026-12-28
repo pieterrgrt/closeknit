@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
@@ -9,7 +9,7 @@ test('what is new shows in the navigation and on the message until the page is o
 }) => {
 	const label = 'seen';
 	const [owner, member] = await groupWithTwo(browser, label, '/prikbord');
-	const home = `http://${label}-${run}.closeknit.localhost:4173/?lang=en`;
+	const home = `http://${label}-${run}.pantoffel.localhost:4173/?lang=en`;
 	const nav = owner.getByRole('navigation');
 
 	// Noor writes on the board.

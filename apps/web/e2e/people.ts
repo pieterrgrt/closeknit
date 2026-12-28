@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** People and groups for the end-to-end tests. */
@@ -8,7 +8,7 @@ import { createDb, createLoginToken } from '@closeknit/db';
 
 /** Keeps the names and addresses of one run apart from the next. */
 export const run = Date.now();
-export const site = 'http://closeknit.localhost:4173';
+export const site = 'http://pantoffel.localhost:4173';
 
 /** A browser of their own for one person, signed in through a link. */
 export async function signIn(browser: Browser, who: string, next = ''): Promise<Page> {
@@ -62,7 +62,7 @@ export async function groupWithTwo(
 	await member.getByLabel('Your floor').selectOption('First floor');
 	await member.getByRole('button', { name: 'Join' }).click();
 	await expect(member.getByRole('heading', { name: /^You are in/ })).toBeVisible();
-	const address = `http://${label}-${run}.closeknit.localhost:4173${path}?lang=en`;
+	const address = `http://${label}-${run}.pantoffel.localhost:4173${path}?lang=en`;
 	await owner.goto(address);
 	await member.goto(address);
 	return [owner, member];

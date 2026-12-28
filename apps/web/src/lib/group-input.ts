@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Checks on what people type when they make or join a group, or write in one. */
@@ -37,7 +37,7 @@ const RESERVED = new Set(
 	(
 		'www mail smtp imap pop mx ns ns1 ns2 ftp api app admin beheer root webmaster postmaster ' +
 		'hostmaster abuse security support help hulp info contact status blog docs demo test staging ' +
-		'dev cdn static assets media login inloggen account accounts auth closeknit groepen groups ' +
+		'dev cdn static assets media login inloggen account accounts auth closeknit pantoffel groepen groups ' +
 		'groep group uitnodiging invite privacy voorwaarden terms billing betalen autoconfig ' +
 		'autodiscover mta-sts melden'
 	).split(' ')

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
+// SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
@@ -58,7 +58,7 @@ test('add a passkey after a link, then sign in with it', async ({ page, context 
 	await expect(page.getByRole('heading', { name: 'You are signed in' })).toBeVisible();
 	await expect(page.getByText(email)).toBeVisible();
 	await expect(page.getByText(/last used/)).toBeVisible();
-	const session = (await context.cookies()).find((c) => c.name === 'closeknit_session');
+	const session = (await context.cookies()).find((c) => c.name === 'pantoffel_session');
 	expect(session?.httpOnly).toBe(true);
 
 	// Removing the passkey means it no longer signs anyone in.
