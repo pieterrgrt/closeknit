@@ -18,7 +18,7 @@ test.afterAll(async () => {
 	await database.close();
 });
 
-test('asking for a link shows where to look, in Dutch or English', async ({ page }) => {
+test('asking for a link shows where to look, in the language asked for', async ({ page }) => {
 	await page.goto('/inloggen?lang=nl');
 	await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
 	await page.getByLabel('E-mailadres').fill(`vraag-${run}@example.eu`);
@@ -27,6 +27,12 @@ test('asking for a link shows where to look, in Dutch or English', async ({ page
 
 	await page.goto('/inloggen?lang=en');
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+
+	await page.getByRole('link', { name: 'DE', exact: true }).click();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await page.getByLabel('E-Mail-Adresse').fill(`frage-${run}@example.eu`);
+	await page.getByRole('button', { name: 'Login-Link schicken' }).click();
+	await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible();
 });
 
 test('a fourth link for one address within a quarter of an hour is refused', async ({ page }) => {

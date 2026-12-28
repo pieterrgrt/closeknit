@@ -15,7 +15,8 @@ const pages = [
 
 const descriptions = {
 	nl: 'Een besloten, open-source ontmoetingsplek voor je gebouw, gehost in Europa.',
-	en: 'A private, open-source meeting place for your building, hosted in Europe.'
+	en: 'A private, open-source meeting place for your building, hosted in Europe.',
+	de: 'Ein geschlossener Open-Source-Treffpunkt für dein Haus, gehostet in Europa.'
 };
 
 // Words that belong to the Dutch interface or the Dutch sample. On an English
@@ -112,7 +113,7 @@ function watchErrors(page: Page): string[] {
 	return errors;
 }
 
-async function expectShareTags(page: Page, lang: 'nl' | 'en', baseURL: string | undefined) {
+async function expectShareTags(page: Page, lang: 'nl' | 'en' | 'de', baseURL: string | undefined) {
 	const description = descriptions[lang];
 	await expect(page.locator('meta[name="description"]')).toHaveCount(1);
 	await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
@@ -151,7 +152,7 @@ async function expectShareTags(page: Page, lang: 'nl' | 'en', baseURL: string | 
 	}
 }
 
-for (const lang of ['nl', 'en'] as const) {
+for (const lang of ['nl', 'en', 'de'] as const) {
 	for (const path of pages) {
 		test(`${path}?lang=${lang} renders without errors or CSP violations`, async ({
 			page,
@@ -176,10 +177,10 @@ for (const lang of ['nl', 'en'] as const) {
 				.evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href') ?? ''));
 			for (const href of links) {
 				if (href.startsWith('#')) continue;
-				expect(href, `${path}: ${href}`).toMatch(/[?&]lang=(nl|en)/);
+				expect(href, `${path}: ${href}`).toMatch(/[?&]lang=(nl|en|de)/);
 			}
 
-			if (lang === 'en') {
+			if (lang !== 'nl') {
 				const text = await page.evaluate(() => {
 					const attrs = [...document.querySelectorAll('[aria-label],[placeholder],[title]')]
 						.map((el) =>
@@ -195,6 +196,8 @@ for (const lang of ['nl', 'en'] as const) {
 					return `${document.title} ${document.body.innerText} ${attrs}`;
 				});
 				for (const word of dutchText) {
+					// The same word in German.
+					if (lang === 'de' && ['Alles', 'Automatisch'].includes(word)) continue;
 					expect(text, `${path}: ${word}`).not.toContain(word);
 				}
 			}

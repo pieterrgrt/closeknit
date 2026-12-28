@@ -2,13 +2,15 @@
 SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<!-- The same page in Dutch or English, keeping the rest of the query (such as the token). -->
+<!-- The same page in another language, keeping the rest of the query (such as the token). -->
 <script lang="ts">
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { page } from '$app/state';
-	import type { Lang } from '#lib/i18n/login.js';
+	import { langs, type Lang } from '#lib/i18n/login.js';
 
 	let { lang }: { lang: Lang } = $props();
+
+	const label = { nl: 'Taal', en: 'Language', de: 'Sprache' } satisfies Record<Lang, string>;
 
 	function inLang(target: Lang): `?${string}` {
 		const query = new SvelteURLSearchParams(page.url.search);
@@ -19,9 +21,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- Only the query changes; the page stays the same. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
-<nav aria-label={lang === 'nl' ? 'Taal' : 'Language'}>
-	<a href={inLang('nl')} hreflang="nl" aria-current={lang === 'nl' ? 'true' : undefined}>NL</a>
-	<a href={inLang('en')} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+<nav aria-label={label[lang]}>
+	{#each langs as code (code)}
+		<a
+			href={inLang(code)}
+			lang={code}
+			hreflang={code}
+			aria-current={lang === code ? 'true' : undefined}>{code.toUpperCase()}</a
+		>
+	{/each}
 </nav>
 
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

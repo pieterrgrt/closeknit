@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting without an account and for deciding on it, in Dutch and English. */
+/** Texts for reporting without an account and for deciding on it, in Dutch, English and German. */
 
 import type { Decision, NoticeReason } from '@closeknit/db';
+import type { LegalLang } from './legal.js';
 import type { Lang } from './login.js';
 
 const nl = {
@@ -134,7 +135,76 @@ const en: typeof nl = {
 		'The reporter gets this text, and so does the writer if it goes. Do not name the reporter.'
 };
 
-export const noticeText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Melden',
+	lead: 'Steht auf Closeknit etwas, das du für strafbar oder rechtswidrig hältst, dann melde es hier. Du brauchst kein Konto. Ein Mensch sieht sich deine Meldung an.',
+	member: 'Bist du Mitglied der Gruppe, dann geht es auch mit „Melden“ direkt bei der Nachricht.',
+	location: 'Wo steht es?',
+	locationHint:
+		'Am besten die vollständige Adresse (der Link). Sonst die Gruppe und die Stelle in der Gruppe.',
+	reason: 'Warum?',
+	reasons: {
+		illegal: 'Es ist strafbar oder rechtswidrig',
+		harassment: 'Es beleidigt, bedroht oder mobbt jemanden',
+		privacy: 'Es zeigt Daten oder Fotos von jemandem ohne Einwilligung',
+		child_abuse: 'Sexueller Missbrauch von Kindern',
+		other: 'Etwas anderes'
+	},
+	explanation: 'Begründung',
+	explanationHint:
+		'Beschreibe so genau wie möglich, was dort steht und warum es nicht erlaubt ist.',
+	name: 'Name',
+	email: 'E-Mail-Adresse',
+	who: 'Name und E-Mail-Adresse sind nötig, außer bei sexuellem Missbrauch von Kindern. Wer etwas veröffentlicht hat, erfährt nicht, wer es gemeldet hat.',
+	goodFaith:
+		'Ich bin in gutem Glauben davon überzeugt, dass diese Meldung richtig und vollständig ist.',
+	send: 'Meldung senden',
+	sent: (number) => `Deine Meldung ist eingegangen, Nummer ${number}.`,
+	sentMail:
+		'Du bekommst eine Bestätigung per E-Mail und später die Entscheidung mit der Begründung.',
+	sentNoMail:
+		'Du hast keine E-Mail-Adresse angegeben. Deshalb bekommst du keine Nachricht über die Entscheidung.',
+	use: 'Wir verwenden deine Daten nur, um deine Meldung zu bearbeiten.',
+	errors: {
+		location: 'Gib in höchstens 500 Zeichen an, wo es steht.',
+		reason: 'Wähle, warum du es meldest.',
+		explanation: 'Schreib eine Begründung mit höchstens 5000 Zeichen.',
+		name: 'Gib deinen Namen ein.',
+		email: 'Gib eine gültige E-Mail-Adresse ein.',
+		goodFaith: 'Bestätige, dass deine Meldung richtig und vollständig ist.'
+	},
+	tooMany: (address) =>
+		`Deine Meldung wurde nicht gesendet. Versuch es später noch einmal oder schreib an ${address}.`,
+
+	adminTitle: 'Meldungen bearbeiten',
+	noticesTitle: 'Über das Formular',
+	noNotices: 'Es gibt nichts zu prüfen.',
+	overdueTitle: 'In einer Gruppe liegen geblieben',
+	overdueLead:
+		'Vor sieben Tagen oder mehr gemeldet, und in der Gruppe hat niemand darüber entschieden.',
+	noOverdue: 'Es ist nichts liegen geblieben.',
+	number: (number) => `Nummer ${number}`,
+	from: 'Gemeldet von',
+	anonymous: 'Nicht angegeben',
+	group: 'Gruppe',
+	place: 'Stelle',
+	kinds: {
+		post: 'Nachricht',
+		comment: 'Antwort',
+		message: 'Chatnachricht',
+		event: 'Aktivität',
+		poll: 'Umfrage',
+		item: 'Gegenstand'
+	},
+	notFound:
+		'Unter der angegebenen Adresse nicht gefunden oder schon weg. Löschen hält dann nur die Entscheidung fest. Steht es noch da, dann entferne es von Hand.',
+	notMailed: (number, address) =>
+		`Die Entscheidung zu ${number} ist gespeichert, aber die E-Mail an ${address} wurde nicht gesendet. Schick die Entscheidung und die Begründung selbst per E-Mail.`,
+	decisionHint:
+		'Diesen Text bekommt, wer gemeldet hat, und bei einer Löschung auch, wer es geschrieben hat. Nenne nicht, wer gemeldet hat.'
+};
+
+export const noticeText: Record<Lang, typeof nl> = { nl, en, de };
 
 /** The short form of a notice's id that people see. */
 export const noticeNumber = (id: string) => id.slice(0, 8);
@@ -144,6 +214,12 @@ export const noticeNumber = (id: string) => id.slice(0, 8);
  * to send someone else a text of their own.
  */
 export function receiptMail(lang: Lang, number: string): { subject: string; text: string } {
+	if (lang === 'de') {
+		return {
+			subject: `Deine Meldung bei Closeknit (${number})`,
+			text: `Deine Meldung ist eingegangen, Nummer ${number}. Ein Mensch sieht sie sich an. Du bekommst die Entscheidung mit der Begründung per E-Mail.\n\nHast du nichts gemeldet? Dann hat jemand anders deine Adresse eingegeben und du kannst diese E-Mail ignorieren.`
+		};
+	}
 	return lang === 'nl'
 		? {
 				subject: `Je melding bij Closeknit (${number})`,
@@ -157,7 +233,7 @@ export function receiptMail(lang: Lang, number: string): { subject: string; text
 
 /** Tells the notifier what was decided, why, and what they can do about it. */
 export function decisionMail(
-	lang: Lang,
+	lang: LegalLang,
 	about: {
 		number: string;
 		decision: Decision;

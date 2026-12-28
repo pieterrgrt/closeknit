@@ -21,7 +21,6 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const userId = requireUser(locals, url);
 	return {
-		lang: locals.lang,
 		host: siteRoot(url, ORIGIN).host,
 		displayName: await getDisplayName(getDb(), userId)
 	};

@@ -10,13 +10,17 @@ import type { Lang } from '#lib/i18n/login.js';
 export function joinNames(names: string[], lang: Lang = 'nl', shown = 2): string {
 	if (names.length === 0) return '';
 	if (names.length === 1) return names[0]!;
-	const and = lang === 'en' ? 'and' : 'en';
+	const and = { nl: 'en', en: 'and', de: 'und' }[lang];
 	if (names.length <= shown + 1) {
 		return `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`;
 	}
 	const rest = names.length - shown;
-	const other =
-		lang === 'en' ? (rest === 1 ? 'other' : 'others') : rest === 1 ? 'ander' : 'anderen';
+	const one = rest === 1;
+	const other = {
+		nl: one ? 'ander' : 'anderen',
+		en: one ? 'other' : 'others',
+		de: one ? 'weitere Person' : 'weitere'
+	}[lang];
 	return `${names.slice(0, shown).join(', ')} ${and} ${rest} ${other}`;
 }
 

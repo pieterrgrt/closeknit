@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { demoData } from '#lib/demo/data.js';
 	import { demoFor } from '#lib/demo/store.svelte.js';
 	import { demoText } from '#lib/i18n/demo.js';
+	import { locales } from '#lib/i18n/login.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -23,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	let threadText = $state('');
 
 	function now(): string {
-		return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+		return new Intl.DateTimeFormat(locales[lang], {
 			hour: '2-digit',
 			minute: '2-digit'
 		}).format(new Date());

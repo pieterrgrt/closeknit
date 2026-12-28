@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Texts for the home page, in Dutch and English; see login.ts. The page names
+ * Texts for the home page, in Dutch, English and German; see login.ts. The page names
  * only what works today. What stands behind the windows is made up and could be
  * a message on the notice board or in a chat; keep it that way.
  */
@@ -100,4 +100,52 @@ const en: typeof nl = {
 	openSource: 'Source code on GitHub'
 };
 
-export const homeText = { nl, en } satisfies Record<Lang, typeof nl>;
+const de: typeof nl = {
+	description: 'Ein geschlossener Open-Source-Treffpunkt für dein Haus, gehostet in Europa.',
+	signIn: 'Einloggen',
+	windows: 'Fenster eines Beispielhauses',
+	example: 'Beispiel',
+	house: 'Ahorn 12',
+	houseNote: 'Ein erfundenes Haus.',
+	tap: 'Tippe auf ein Fenster.',
+	behind: [
+		{ title: 'Leiter zu verleihen, 3 Meter', note: 'Lena, vierte Etage, an der Pinnwand' },
+		{ title: 'Wer hat eine Bohrmaschine?', note: 'Jonas, zweite Etage, an der Pinnwand' },
+		{ title: 'Umtrunk auf dem Dach', note: 'Donnerstag um 19 Uhr, an der Pinnwand' },
+		{ title: 'Paket für Weber', note: 'Mira, erste Etage, im Chat' },
+		{ title: 'Fahrradkeller aufräumen', note: 'Samstag um 10 Uhr, an der Pinnwand' },
+		{ title: 'Wer hat den Kellerschlüssel?', note: 'Sam, Erdgeschoss, im Chat' },
+		{ title: 'Wasser abgestellt', note: 'Dienstag von 9 bis 12 Uhr, oben an der Pinnwand' },
+		{ title: 'Geht die Musik etwas leiser?', note: 'Im Chat der dritten Etage' },
+		{ title: 'Ableger übrig', note: 'Sanne, Erdgeschoss, an der Pinnwand' }
+	],
+	lead: 'Closeknit ist ein geschlossener Ort für die Menschen in einem Haus, mit einer Pinnwand und einem Chat pro Etage. Nur Mitglieder sehen, was dort steht.',
+	worksHeading: 'Was funktioniert',
+	works: [
+		[
+			'Pinnwand',
+			'Nachrichten für das ganze Haus oder für eine Etage, mit Antworten. Bei Dringendem auch eine E-Mail.'
+		],
+		['Chat', 'Einer für das ganze Haus und einer pro Etage.'],
+		['Kalender', 'Aktivitäten, für die du dich anmeldest.'],
+		['Umfragen', 'Das Ergebnis zeigt Zahlen, keine Namen.'],
+		['Leihecke', 'Dinge zum Ausleihen oder Verschenken.'],
+		[
+			'Einladen',
+			'Mit einem Link oder einem QR-Code. Wer die Gruppe verwaltet, kann neue Mitglieder erst bestätigen.'
+		],
+		[
+			'Melden',
+			'Mitglieder melden eine Nachricht oder Antwort an der Pinnwand oder eine Chatnachricht; wer die Gruppe verwaltet, entscheidet und nennt einen Grund. Ohne Konto geht es mit dem Formular unter Melden.'
+		],
+		['Herunterladen', 'Alles, was du selbst eingegeben, geschrieben und gewählt hast, als Datei.']
+	],
+	demoHeading: 'Beispiel',
+	demo: 'Ahorn 12, zum Durchklicken. Nichts wird gespeichert.',
+	openDemo: 'Beispiel öffnen',
+	sourceHeading: 'Quellcode',
+	source: 'Closeknit ist Open Source (AGPL-3.0) und wird in Europa gehostet.',
+	openSource: 'Quellcode auf GitHub'
+};
+
+export const homeText = { nl, en, de } satisfies Record<Lang, typeof nl>;

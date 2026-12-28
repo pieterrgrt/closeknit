@@ -11,7 +11,7 @@ test('the sign-in page links to the privacy statement', async ({ page }) => {
 });
 
 for (const path of ['/privacy', '/impressum', '/contact']) {
-	for (const lang of ['nl', 'en']) {
+	for (const lang of ['nl', 'en', 'de']) {
 		test(`${path} in ${lang} fits a phone and names a contact`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			const response = await page.goto(`${path}?lang=${lang}`);
@@ -50,4 +50,46 @@ test('the contact form checks, keeps what was typed, and confirms', async ({ pag
 	await page.getByLabel('E-mailadres').fill('ada@example.org');
 	await page.getByRole('button', { name: 'Versturen' }).click();
 	await expect(page.getByRole('status')).toHaveText(/Je bericht is verstuurd/);
+});
+
+test('in German the statement and the terms are in English and say so', async ({ page }) => {
+	for (const [path, title] of [
+		['/privacy', 'Privacy'],
+		['/voorwaarden', 'Terms']
+	] as const) {
+		await page.goto(`${path}?lang=de`);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+		await expect(page.getByText('nur auf Englisch und Niederländisch')).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'en');
+	}
+	await page.goto('/impressum?lang=de');
+	await expect(page.getByText('Angaben gemäß § 5 DDG')).toHaveCount(1);
+});
+
+test('a report can be sent in German', async ({ page }) => {
+	await page.goto('/melden?lang=de');
+	await page.getByLabel('Wo steht es?').fill('Prikbord');
+	await page.getByRole('radio', { name: 'Etwas anderes' }).check();
+	await page.getByLabel('Begründung').fill('Nur ein Test.');
+	await page.getByLabel('Name', { exact: true }).fill('Ada');
+	await page.getByLabel('E-Mail-Adresse').fill('ada@example.org');
+	await page.getByRole('checkbox').check();
+	await page.getByRole('button', { name: 'Meldung senden' }).click();
+	await expect(page.getByText('Deine Meldung ist eingegangen')).toBeVisible();
+});
+
+test('the language switch works on the pages with a form', async ({ page }) => {
+	for (const [path, dutch, german] of [
+		['/inloggen', 'Inloggen', 'Einloggen'],
+		['/contact', 'Contact', 'Kontakt'],
+		['/melden', 'Melden', 'Melden']
+	] as const) {
+		await page.goto(`${path}?lang=nl`);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(dutch);
+		await page.getByRole('link', { name: 'DE', exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`${path}\\?lang=de$`));
+		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(german);
+	}
 });

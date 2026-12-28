@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.filter((group) => group.role === 'owner')
 			.map(({ name, slug }) => ({ name, url: groupUrl(root, slug, `/leden${langQuery(url)}`) }));
 	}
-	return { lang: locals.lang, email, displayName, passkeys, owned, next };
+	return { email, displayName, passkeys, owned, next };
 };
 
 export const actions: Actions = {
@@ -83,7 +83,7 @@ export const actions: Actions = {
 		link.searchParams.set('token', token);
 		const next = safeNext(url.searchParams.get('next'));
 		if (next) link.searchParams.set('next', next);
-		if (locals.lang === 'nl') link.searchParams.set('lang', 'nl');
+		if (locals.lang !== 'en') link.searchParams.set('lang', locals.lang);
 		try {
 			await sendLoginLink(email, link.toString(), locals.lang);
 		} catch (error) {

@@ -9,12 +9,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
-	import { loginText } from '#lib/i18n/login.js';
+	import { keepLang, locales, loginText } from '#lib/i18n/login.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const t = $derived(loginText[data.lang]);
-	const langQuery = $derived(data.lang === 'nl' ? '?lang=nl' : '');
+	const langQuery = $derived(keepLang(data.lang));
 	const actionQuery = $derived(langQuery ? `${langQuery}&` : '?');
 
 	// Passkey buttons only where the browser supports them (and only after JavaScript runs).
@@ -25,9 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		canPasskey = typeof window.PublicKeyCredential === 'function';
 	});
 
-	const dateFormat = $derived(
-		new Intl.DateTimeFormat(data.lang === 'nl' ? 'nl-NL' : 'en-GB', { dateStyle: 'medium' })
-	);
+	const dateFormat = $derived(new Intl.DateTimeFormat(locales[data.lang], { dateStyle: 'medium' }));
 	const day = (date: Date | null) => (date ? dateFormat.format(new Date(date)) : null);
 
 	async function post(path: string, body?: unknown): Promise<Response> {

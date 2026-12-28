@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for polls, in Dutch and English; see login.ts. */
+/** Texts for polls, in Dutch, English and German; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -97,4 +97,51 @@ const en: typeof nl = {
 	}
 };
 
-export const pollText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Umfragen',
+	write: 'Umfrage erstellen',
+	question: 'Frage',
+	options: 'Antworten',
+	optionsHint: 'Eine pro Zeile, zwei bis acht.',
+	multiple: 'Mehr als eine Antwort möglich',
+	closes: 'Endet am',
+	timeHint: 'Zeit in Deutschland und den Niederlanden.',
+	optional: 'kann leer bleiben',
+	audience: 'Für',
+	everyone: 'Ganze Gruppe',
+	audienceHint: 'Eine Umfrage für deine Etage sehen nur die Mitglieder dieser Etage.',
+	publish: 'Veröffentlichen',
+	secret: 'das Ergebnis zeigt Zahlen, keine Namen',
+	filter: 'Anzeigen',
+	all: 'Alles',
+	closed: 'Beendet',
+	empty: 'Es gibt keine offenen Umfragen.',
+	older: 'Frühere Umfragen',
+	newest: 'Zurück zu den offenen Umfragen',
+	vote: 'Abstimmen',
+	changeVote: 'Stimme ändern',
+	resultLater: 'Ergebnis nach dem Abstimmen',
+	severalHint: 'Du kannst mehrere wählen.',
+	yourVote: 'deine Stimme',
+	votes: (n) => (n === 1 ? '1 Stimme' : `${n} Stimmen`),
+	voters: (n) => (n === 1 ? '1 Person hat abgestimmt' : `${n} Personen haben abgestimmt`),
+	closesAt: (when) => `endet am ${when}`,
+	isClosed: 'beendet',
+	manage: 'Verwalten',
+	manageLabel: (question) => `Umfrage: ${question}`,
+	close: 'Jetzt beenden',
+	closeWarning: 'Danach kann niemand mehr abstimmen. Das Ergebnis bleibt stehen.',
+	remove: 'Löschen',
+	removeWarning:
+		'Beim Löschen verschwinden die Umfrage und die Stimmen. Das lässt sich nicht rückgängig machen.',
+	errors: {
+		question: 'Gib eine Frage mit höchstens 200 Zeichen ein.',
+		options: 'Gib zwei bis acht verschiedene Antworten mit je höchstens 80 Zeichen ein.',
+		closes: 'Wähle einen Zeitpunkt, der in der Zukunft und höchstens ein Jahr voraus liegt.',
+		choice: 'Wähle erst eine Antwort.',
+		tooFast: 'Das war viel in kurzer Zeit. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const pollText: Record<Lang, typeof nl> = { nl, en, de };

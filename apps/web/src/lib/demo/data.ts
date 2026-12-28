@@ -4,7 +4,7 @@
 /**
  * Sample content for the clickable demo. Everything is fictional and lives in
  * the browser only; the real data model arrives with milestones M2 and M3.
- * Both languages carry the same ids and structure; names of people, the street
+ * All languages carry the same ids and structure; names of people, the street
  * and the group stay as they are.
  */
 
@@ -614,4 +614,252 @@ const en: DemoContent = {
 	]
 };
 
-export const demoData = { nl, en } satisfies Record<Lang, DemoContent>;
+const de: DemoContent = {
+	me: { name: 'Du', unit: '3. Etage' },
+
+	group: {
+		name: 'Ahorn 12',
+		place: 'Berlin-Wedding',
+		members: 48,
+		dateLine: 'Samstag, 24. Oktober'
+	},
+
+	subgroups: [
+		{ id: 'gebouw', name: 'Ganzes Haus' },
+		{ id: '3e', name: '3. Etage' },
+		{ id: 'tuin', name: 'Gartengruppe' }
+	],
+
+	announcement: {
+		from: 'Von der Verwaltung',
+		title: 'Wasser abgestellt Di, 27. Okt., 9–12 Uhr',
+		body: 'Füll vorher einen Topf oder eine Flasche. Der Aufzug fährt weiter.'
+	},
+
+	events: [
+		{
+			id: 'borrel',
+			weekday: 'Do',
+			day: '29',
+			month: 'Okt',
+			title: 'Umtrunk auf dem Dach',
+			time: '19:00',
+			place: 'Dachterrasse',
+			description: 'Bring etwas zu trinken mit. Bei Regen im Gemeinschaftsraum.',
+			attendees: ['Mira', 'Jonas', 'Lena', 'Sam', 'Ada', 'Tomasz'],
+			attending: true
+		},
+		{
+			id: 'schoonmaak',
+			weekday: 'Sa',
+			day: '31',
+			month: 'Okt',
+			title: 'Putztag im Fahrradkeller',
+			time: '10:00',
+			place: 'Keller',
+			description: 'Wir räumen zusammen auf. Fahrräder ohne Schild gehen ans Sozialkaufhaus.',
+			attendees: ['Sanne', 'Sam'],
+			attending: false
+		},
+		{
+			id: 'vergadering',
+			weekday: 'Di',
+			day: '3',
+			month: 'Nov',
+			title: 'Hausversammlung',
+			time: '20:00',
+			place: 'Gemeinschaftsraum',
+			description: 'Auf der Tagesordnung: die neuen Schlösser, der Garten und die Weihnachtsfeier.',
+			attendees: ['Sanne', 'Mira', 'Ada'],
+			attending: false
+		}
+	],
+
+	posts: [
+		{
+			id: 'fietsenkelder',
+			author: 'Sanne',
+			unit: 'Verwaltung',
+			when: 'vor 2 Wochen',
+			subgroup: 'gebouw',
+			title: 'Hausregeln für den Fahrradkeller',
+			body: 'Fahrräder ohne Schild gehen am 1. Dezember ans Sozialkaufhaus. Schilder liegen bei den Briefkästen.',
+			pinned: true,
+			liked: [],
+			comments: []
+		},
+		{
+			id: 'pakketje',
+			author: 'Mira',
+			unit: '1. Etage',
+			when: 'heute 11:20',
+			subgroup: 'gebouw',
+			title: 'Paket für Weber angenommen',
+			body: 'Liegt bei mir, Nummer 4. Ich bin heute Abend ab sechs zu Hause.',
+			liked: ['Weber'],
+			comments: [{ author: 'Weber', body: 'Danke dir! Ich hole es um sieben ab.' }]
+		},
+		{
+			id: 'ladder',
+			author: 'Jonas',
+			unit: '3. Etage',
+			when: 'gestern',
+			subgroup: '3e',
+			title: 'Wer hat eine 3-Meter-Leiter?',
+			body: 'Die Lampe im Treppenhaus auf der 3. Etage ist kaputt. Ich tausche sie aus, wenn jemand eine Leiter hat.',
+			photo: 'Lampe im Treppenhaus',
+			liked: ['Lena', 'Mira'],
+			comments: [
+				{ author: 'Lena', body: 'Steht im Keller, Abteil 12. Den Code kennst du.' },
+				{ author: 'Jonas', body: 'Super, ich hole sie heute Abend.' }
+			]
+		},
+		{
+			id: 'tomaten',
+			author: 'Ada',
+			unit: 'Erdgeschoss',
+			when: 'Montag',
+			subgroup: 'tuin',
+			title: 'Die letzten Tomaten der Saison',
+			body: 'Im Kübel an der Hintertür hängen noch ein paar Rispen. Nehmt euch gern welche.',
+			liked: ['Sam'],
+			comments: []
+		}
+	],
+
+	items: [
+		{
+			id: 'boor',
+			title: 'Bohrmaschine',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4. Etage',
+			note: 'Mit Schlagbohrfunktion und einer Schachtel Bohrer.',
+			requested: false
+		},
+		{
+			id: 'ladder',
+			title: 'Leiter, 3 Meter',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4. Etage',
+			note: 'Steht im Keller, Abteil 12.',
+			requested: false
+		},
+		{
+			id: 'fietsje',
+			title: 'Kinderfahrrad',
+			kind: 'weggeven',
+			owner: 'Sam',
+			unit: '2. Etage',
+			note: '16 Zoll, mit Stützrädern. Abholung auf der 2. Etage.',
+			requested: false
+		},
+		{
+			id: 'raclette',
+			title: 'Raclette-Set',
+			kind: 'lenen',
+			owner: 'Mira',
+			unit: '1. Etage',
+			note: 'Für acht Personen.',
+			requested: false
+		}
+	],
+
+	poll: {
+		question: 'Neue Schlösser für den Fahrradkeller?',
+		closes: 'endet am Freitag',
+		options: [
+			{ id: 'code', label: 'Ja, mit einem Code', votes: 9 },
+			{ id: 'sleutel', label: 'Ja, mit einem Schlüssel', votes: 4 },
+			{ id: 'nee', label: 'Nein, so lassen', votes: 3 }
+		]
+	},
+
+	channels: [
+		{
+			id: 'gebouw',
+			name: 'Ganzes Haus',
+			members: 48,
+			note: 'Alle im Haus',
+			messages: [
+				{
+					id: 'g1',
+					author: 'Sanne',
+					unit: 'Verwaltung',
+					time: '09:12',
+					body: 'Der Glascontainer hinten ist wieder geleert. Bitte keine Kartons danebenstellen.'
+				},
+				{
+					id: 'g2',
+					author: 'Tomasz',
+					unit: '5. Etage',
+					time: '10:40',
+					body: 'Kennt jemand eine gute Fahrradwerkstatt in der Nähe?',
+					thread: [
+						{ author: 'Ada', body: 'Radhaus in der Kopernikusstraße, schnell und nicht teuer.' },
+						{ author: 'Tomasz', body: 'Danke dir!' }
+					]
+				}
+			]
+		},
+		{
+			id: '3e',
+			name: '3. Etage',
+			members: 8,
+			note: 'Nur für diese Etage sichtbar',
+			messages: [
+				{
+					id: 'd1',
+					author: 'Lena',
+					unit: '4. Etage',
+					time: '18:02',
+					body: 'Riecht noch jemand Gas am Aufzug?',
+					thread: [
+						{ author: 'Mira', body: 'Ich rieche es auch, ich rufe den Netzbetreiber an.' },
+						{ author: 'Jonas', body: 'Ich mache die Fenster im Treppenhaus auf.' },
+						{ author: 'Mira', body: 'Sie kommen innerhalb einer Stunde.' }
+					]
+				},
+				{
+					id: 'd2',
+					author: 'Jonas',
+					unit: '3. Etage',
+					time: '18:20',
+					body: 'Der Netzbetreiber war da, es war der Abfluss von Nummer 9. Alles sicher.'
+				},
+				{
+					id: 'd3',
+					author: 'Du',
+					unit: '3. Etage',
+					time: '18:24',
+					body: 'Danke! Hat jemand Lust auf Suppe? Ich habe zu viel gekocht.'
+				},
+				{
+					id: 'd4',
+					author: 'Mira',
+					unit: '1. Etage',
+					time: '18:31',
+					body: 'Ja gern, ich hole mir gleich eine Schüssel.'
+				}
+			]
+		},
+		{
+			id: 'tuin',
+			name: 'Gartengruppe',
+			members: 6,
+			note: 'Arbeitsgruppe für den Innenhof',
+			messages: [
+				{
+					id: 't1',
+					author: 'Ada',
+					unit: 'Erdgeschoss',
+					time: 'gestern',
+					body: 'Am Samstag Blumenzwiebeln pflanzen? Ich habe hundert gekauft.'
+				}
+			]
+		}
+	]
+};
+
+export const demoData = { nl, en, de } satisfies Record<Lang, DemoContent>;

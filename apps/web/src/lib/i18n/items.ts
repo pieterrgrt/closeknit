@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the lending corner, in Dutch and English; see login.ts. */
+/** Texts for the lending corner, in Dutch, English and German; see login.ts. */
 
 import type { ItemKind, ItemStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -105,4 +105,52 @@ const en: typeof nl = {
 	}
 };
 
-export const itemText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	title: 'Leihecke',
+	write: 'Etwas anbieten',
+	itemTitle: 'Was ist es?',
+	description: 'Beschreibung',
+	optional: 'kann leer bleiben',
+	kind: 'Was möchtest du damit machen?',
+	kinds: { lend: 'Verleihen', give: 'Verschenken' },
+	kindTags: { lend: 'Zu verleihen', give: 'Zu verschenken' },
+	publish: 'Veröffentlichen',
+	filter: 'Anzeigen',
+	search: 'Suche',
+	searchButton: 'Suchen',
+	all: 'Alles',
+	mine: 'Von mir',
+	ownerLeft: 'Wer das angeboten hat, ist nicht mehr in der Gruppe.',
+	empty: 'In der Leihecke gibt es nichts.',
+	noSearchResults: 'Nichts gefunden.',
+	back: 'Zurück zur Leihecke',
+	edit: 'Bearbeiten',
+	status: 'Status',
+	statuses: { available: 'Verfügbar', reserved: 'Reserviert', lent: 'Verliehen', gone: 'Weg' },
+	statusHint: 'Was weg ist, siehst nur noch du: dreißig Tage in der Liste, danach unter „Von mir“.',
+	save: 'Speichern',
+	requests: 'Anfragen',
+	requestCount: (n) => (n === 1 ? '1 Anfrage' : `${n} Anfragen`),
+	noRequests: 'Noch keine Anfragen.',
+	ask: { lend: 'Ausleihen', give: 'Ich nehme es' },
+	message: 'Nachricht',
+	askHint:
+		'Nur wer es anbietet, sieht deine Anfrage, mit deinem Namen. Sprecht ab, wie du es abholst.',
+	send: 'Anfragen',
+	asked: 'Du hast das angefragt.',
+	withdraw: 'Anfrage zurückziehen',
+	remove: 'Löschen',
+	removeItem: 'Gegenstand löschen',
+	removeWarning:
+		'Der Gegenstand und die Anfragen sind dann weg. Das lässt sich nicht rückgängig machen.',
+	errors: {
+		title: 'Gib in höchstens 100 Zeichen ein, was es ist.',
+		description: 'Die Beschreibung darf höchstens 1000 Zeichen lang sein.',
+		kind: 'Wähle Verleihen oder Verschenken.',
+		message: 'Die Nachricht darf höchstens 300 Zeichen lang sein.',
+		tooFast: 'Das war viel in kurzer Zeit. Versuch es in einer Viertelstunde noch einmal.',
+		notAllowed: 'Das geht nicht (mehr).'
+	}
+};
+
+export const itemText: Record<Lang, typeof nl> = { nl, en, de };

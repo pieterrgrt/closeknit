@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const t = $derived(impressumTranslation[data.lang]);
+	const t = $derived(data.lang === 'de' ? null : impressumTranslation[data.lang]);
 </script>
 
 {#snippet notice(n: typeof impressumGerman)}
@@ -31,11 +31,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		<h1>Impressum</h1>
 		{@render notice(impressumGerman)}
 	</section>
-	<section class="part">
-		<h2>{t.heading}</h2>
-		<p class="hint">{t.note}</p>
-		{@render notice(t)}
-	</section>
+	{#if t}
+		<section class="part">
+			<h2>{t.heading}</h2>
+			<p class="hint">{t.note}</p>
+			{@render notice(t)}
+		</section>
+	{/if}
 </AuthScreen>
 
 <style>

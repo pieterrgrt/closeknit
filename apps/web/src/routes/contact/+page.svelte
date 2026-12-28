@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import { LIMITS } from '#lib/group-input.js';
 	import { contactText } from '#lib/i18n/contact.js';
+	import { footerText } from '#lib/i18n/footer.js';
 	import { CONTACT } from '#lib/i18n/legal.js';
 	import type { PageProps } from './$types';
 
@@ -71,6 +72,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			</div>
 			<button type="submit" class="btn btn-primary big">{t.send}</button>
 		</form>
-		<p class="hint">{t.use} <a href={resolve(`/privacy?lang=${data.lang}`)}>Privacy</a></p>
+		<p class="hint">
+			{t.use} <a href={resolve(`/privacy?lang=${data.lang}`)}>{footerText[data.lang].privacy}</a>
+		</p>
 	{/if}
 </AuthScreen>

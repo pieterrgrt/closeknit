@@ -47,10 +47,11 @@ test('the pages anyone can open', async ({ page }) => {
 		'/demo/agenda',
 		'/demo/uitleen',
 		'/demo/inloggen'
-	].flatMap((path) => [`${path}?lang=nl`, `${path}?lang=en`]);
+	].flatMap((path) => [`${path}?lang=nl`, `${path}?lang=en`, `${path}?lang=de`]);
 	await check(page, [
 		'/?lang=nl',
 		'/?lang=en',
+		'/?lang=de',
 		...demoPages,
 		'/inloggen?lang=nl',
 		'/impressum?lang=nl',
@@ -58,7 +59,13 @@ test('the pages anyone can open', async ({ page }) => {
 		'/melden?lang=nl',
 		'/privacy?lang=nl',
 		'/voorwaarden?lang=nl',
-		'/bestaat-niet?lang=nl'
+		'/bestaat-niet?lang=nl',
+		'/inloggen?lang=de',
+		'/impressum?lang=de',
+		'/contact?lang=de',
+		'/melden?lang=de',
+		'/privacy?lang=de',
+		'/voorwaarden?lang=de'
 	]);
 });
 
@@ -87,7 +94,16 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		`${group}/chat?lang=en`,
 		`${group}/leden?lang=en`,
 		`${group}/uitnodigen?lang=en`,
-		`${group}/meldingen?lang=en`
+		`${group}/meldingen?lang=en`,
+		// German words are longer; the frame of a group has to hold them.
+		`${site}/inloggen?lang=de`,
+		`${site}/groepen/nieuw?lang=de`,
+		`${group}/?lang=de`,
+		`${group}/prikbord?lang=de`,
+		message.replace('lang=en', 'lang=de'),
+		`${group}/leden?lang=de`,
+		`${group}/uitnodigen?lang=de`,
+		`${group}/meldingen?lang=de`
 	]);
 });
 
@@ -131,6 +147,10 @@ test('the calendar, polls and lending corner of a group', async ({ browser }) =>
 		activity,
 		`${group}/peilingen?lang=en`,
 		`${group}/uitleen?lang=en`,
-		thing
+		thing,
+		`${group}/agenda?lang=de`,
+		activity.replace('lang=en', 'lang=de'),
+		`${group}/peilingen?lang=de`,
+		thing.replace('lang=en', 'lang=de')
 	]);
 });

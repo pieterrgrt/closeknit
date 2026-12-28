@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Closeknit contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for groups, members and invitations, in Dutch and English; see login.ts. */
+/** Texts for groups, members and invitations, in Dutch, English and German; see login.ts. */
 
 import type { Role } from '@closeknit/db';
-import type { Lang } from './login.js';
+import { locales, type Lang } from './login.js';
 
 const nl = {
 	account: 'Account',
@@ -319,12 +319,167 @@ const en: typeof nl = {
 	openGroup: 'Open group'
 };
 
-export const groupText: Record<Lang, typeof nl> = { nl, en };
+const de: typeof nl = {
+	account: 'Konto',
+	save: 'Speichern',
+	remove: 'Entfernen',
+	optional: 'kann leer bleiben',
+
+	groupsTitle: 'Deine Gruppen',
+	noGroups:
+		'Du bist noch in keiner Gruppe. Hast du eine Einladung? Dann öffne den Link oder scanne den QR-Code.',
+	waiting: 'Wartet auf Bestätigung',
+	newGroup: 'Neue Gruppe',
+
+	groupName: 'Name der Gruppe',
+	address: 'Adresse',
+	addressHint:
+		'Kleinbuchstaben, Ziffern und Bindestriche. Die Adresse kannst du später nicht ändern.',
+	type: 'Art der Gruppe',
+	types: { building: 'Haus', association: 'Verein', other: 'Andere' },
+	floors: 'Etagen',
+	floorsHint: 'Eine pro Zeile. Du kannst sie auch später hinzufügen.',
+	requireApproval: 'Neue Mitglieder erst bestätigen',
+	yourName: 'Dein Name',
+	yourNameHint: 'So sehen dich die anderen Mitglieder.',
+	create: 'Gruppe erstellen',
+	termsHint: 'Für alles, was Mitglieder veröffentlichen, gelten die',
+	termsLink: 'Nutzungsbedingungen',
+	errors: {
+		name: 'Gib einen Namen mit höchstens 80 Zeichen ein.',
+		displayName: 'Gib deinen Namen ein, höchstens 60 Zeichen.',
+		floors: 'Höchstens 60 Etagen, mit Namen von höchstens 60 Zeichen.',
+		unit: 'Die Wohnungsnummer darf höchstens 20 Zeichen lang sein.',
+		slugFormat:
+			'Die Adresse hat 3 bis 40 Zeichen: Kleinbuchstaben, Ziffern und einzelne Bindestriche dazwischen.',
+		slugReserved: 'Diese Adresse ist nicht verfügbar. Wähle eine andere.',
+		slugTaken: 'Diese Adresse ist schon vergeben. Wähle eine andere.',
+		tooManyGroups: 'Du leitest schon zehn Gruppen. Mehr geht nicht.',
+		floor: 'Gib einen Namen mit höchstens 60 Zeichen ein.',
+		floorExists: 'Diese Etage gibt es schon.',
+		invite: 'Wähle eine Gültigkeit und eine Anzahl zwischen 1 und 1000.',
+		notAllowed: 'Das geht nicht (mehr).',
+		groupNameMismatch: 'Der Name stimmt nicht. Gib den Namen der Gruppe genau so ein.',
+		ownsTooMany: 'Diese Person leitet schon zehn Gruppen. Wähle jemand anderen.',
+		tooManyAttempts: 'Zu viele Versuche. Versuch es in einer Viertelstunde noch einmal.'
+	},
+
+	navHome: 'Gruppe',
+	navBoard: 'Pinnwand',
+	navChat: 'Chat',
+	navEvents: 'Kalender',
+	navPolls: 'Umfragen',
+	navItems: 'Leihecke',
+	navMembers: 'Mitglieder',
+	navInvite: 'Einladen',
+	navReports: 'Meldungen',
+	newCount: (n: number) => (n > 9 ? '9+' : String(n)),
+	newBoardLabel: (n: number) =>
+		n > 9 ? 'mehr als 9 neue Nachrichten' : n === 1 ? '1 neue Nachricht' : `${n} neue Nachrichten`,
+	newChatLabel: (n: number) =>
+		n > 9
+			? 'mehr als 9 neue Chatnachrichten'
+			: n === 1
+				? '1 neue Chatnachricht'
+				: `${n} neue Chatnachrichten`,
+	newEventsLabel: (n: number) =>
+		n > 9 ? 'mehr als 9 neue Aktivitäten' : n === 1 ? '1 neue Aktivität' : `${n} neue Aktivitäten`,
+	isNew: 'Neu',
+	allGroups: 'Alle deine Gruppen',
+	memberCount: (n) => (n === 1 ? '1 Mitglied' : `${n} Mitglieder`),
+	pendingCount: (n) =>
+		n === 1 ? '1 Person wartet auf Bestätigung' : `${n} Personen warten auf Bestätigung`,
+	yourFloor: 'Deine Etage',
+	noFloor: 'Keine',
+	urgentMail: 'E-Mail bei dringenden Nachrichten',
+	urgentMailHint:
+		'Ohne sie bekommst du zum Beispiel bei einem Wasserschaden keine E-Mail; die Nachricht hängt trotzdem an der Pinnwand.',
+	manageFloors: 'Etagen verwalten',
+	addFloor: 'Etage hinzufügen',
+	add: 'Hinzufügen',
+	removeFloor: (name) => `Etage ${name} entfernen`,
+	eventsHeading: 'Aktivitäten',
+	boardHeading: 'Pinnwand',
+	pollsHeading: 'Umfragen',
+	seeAll: 'Alles ansehen',
+	noEvents: 'Keine Aktivitäten geplant.',
+	noPosts: 'An der Pinnwand hängt noch nichts.',
+	noPolls: 'Es gibt keine offenen Umfragen.',
+	forFloor: (name) => `Für ${name}`,
+
+	members: 'Mitglieder',
+	pending: 'Wartet auf Bestätigung',
+	approve: 'Aufnehmen',
+	approveLabel: (name) => `${name} aufnehmen`,
+	decline: 'Ablehnen',
+	declineLabel: (name) => `${name} ablehnen`,
+	you: 'du',
+	noName: 'Ohne Namen',
+	unit: 'Wohnungsnummer',
+	unitShort: (unit) => `Nr. ${unit}`,
+	roles: { owner: 'Leitung', admin: 'Verwaltung', member: 'Mitglied' },
+	removeMemberLabel: (name) => `${name} entfernen`,
+	removeWarning:
+		'Diese Person hat dann keinen Zugang mehr zur Gruppe. Ein noch gültiger Einladungslink funktioniert weiter; zieh ihn bei Bedarf zurück.',
+	leave: 'Gruppe verlassen',
+	leaveWarning:
+		'Danach hast du keinen Zugang mehr zur Gruppe. Mit einer neuen Einladung kannst du zurückkommen.',
+	left: (name) => `Du bist nicht mehr in ${name}.`,
+	makeOwner: 'Leitung übergeben',
+	makeOwnerLabel: (name) => `Leitung übergeben an ${name}`,
+	makeOwnerWarning: (name) =>
+		`${name} übernimmt die Leitung, und du bleibst in der Verwaltung. Nur ${name} kann das danach rückgängig machen.`,
+	deleteGroup: 'Gruppe löschen',
+	deleteGroupWarning:
+		'Alles in der Gruppe wird gelöscht, für alle: Mitglieder, Pinnwand, Chat und Meldungen. Das lässt sich nicht rückgängig machen. Die Daten der Gruppe kannst du vorher auf der Seite Gruppe herunterladen.',
+	deleteGroupName: (name) => `Gib zur Bestätigung den Namen der Gruppe ein: ${name}`,
+	deletedGroup: (name) => `${name} wurde gelöscht.`,
+
+	invite: 'Einladen',
+	inviteLead: 'Wer den Link oder QR-Code hat, kann Mitglied werden.',
+	inviteLeadApproval: 'Wer den Link oder QR-Code hat, kann eine Mitgliedschaft anfragen.',
+	validFor: 'Gültig',
+	days: (n) => `${n} Tage`,
+	maxUses: 'Wie viele Personen',
+	makeInvite: 'Link und QR-Code erstellen',
+	inviteReady: 'Einladung',
+	inviteOnce: 'Diesen Link siehst du nur jetzt. Kopiere oder drucke ihn, bevor du weitermachst.',
+	inviteLink: 'Link',
+	copy: 'Link kopieren',
+	copied: 'Kopiert.',
+	copyFailed: 'Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.',
+	share: 'Teilen',
+	print: 'Drucken',
+	posterLead: 'Scanne den Code, um Mitglied zu werden.',
+	qrLabel: 'QR-Code mit dem Einladungslink',
+	validUntil: (date) => `Gültig bis einschließlich ${date}`,
+	activeInvites: 'Laufende Einladungen',
+	noInvites: 'Es gibt keine laufenden Einladungen.',
+	madeOn: (date) => `Erstellt am ${date}`,
+	used: (uses, max) => (max === null ? `${uses}-mal genutzt` : `${uses} von ${max} genutzt`),
+	revoke: 'Zurückziehen',
+	revokeLabel: (date) => `Einladung vom ${date} zurückziehen`,
+
+	joinTitle: 'Einladung',
+	join: 'Mitglied werden',
+	askToJoin: 'Mitgliedschaft anfragen',
+	joinApproval: 'Danach musst du noch aufgenommen werden.',
+	joinSignIn: 'Logge dich erst mit deiner E-Mail-Adresse ein. Danach kommst du hierher zurück.',
+	signIn: 'Einloggen',
+	badInvite: 'Diese Einladung funktioniert nicht (mehr). Bitte in der Gruppe um eine neue.',
+	joined: (name) => `Du bist in ${name}`,
+	joinPending: 'Deine Anfrage wurde gesendet',
+	joinPendingLead: (name) =>
+		`Die Verwaltung von ${name} muss dich noch aufnehmen. Danach steht die Gruppe bei deinen Gruppen.`,
+	openGroup: 'Gruppe öffnen'
+};
+
+export const groupText: Record<Lang, typeof nl> = { nl, en, de };
 export type GroupError = keyof typeof nl.errors;
 
 /** A date such as 16 dec 2026, the same on the server and in the browser. */
 export function formatDay(date: Date, lang: Lang): string {
-	return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+	return new Intl.DateTimeFormat(locales[lang], {
 		dateStyle: 'medium',
 		timeZone: 'Europe/Amsterdam'
 	}).format(date);
@@ -332,7 +487,7 @@ export function formatDay(date: Date, lang: Lang): string {
 
 /** A moment such as 16 dec 2026, 14:05. */
 export function formatMoment(date: Date, lang: Lang): string {
-	return new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+	return new Intl.DateTimeFormat(locales[lang], {
 		dateStyle: 'medium',
 		timeStyle: 'short',
 		timeZone: 'Europe/Amsterdam'
