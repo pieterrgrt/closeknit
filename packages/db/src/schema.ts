@@ -652,7 +652,7 @@ export const removals = pgTable(
 /**
  * The chat: one conversation for the whole group (`subgroup_id` null) and one per
  * floor. A floor's chat is only for the members of that floor; it goes with the
- * floor when that is removed. The author may edit a message; it is sent or deleted.
+ * floor when that is removed. Only the author can change the text of a message.
  */
 export const messages = pgTable(
 	'messages',
