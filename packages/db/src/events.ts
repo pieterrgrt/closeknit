@@ -34,6 +34,8 @@ export interface CalendarEvent {
 	subgroup: string | null;
 	/** The series this activity is part of, or null for a one-off. */
 	seriesId: string | null;
+	/** Most people who can come, or null for no maximum. */
+	capacity: number | null;
 	createdAt: Date;
 	/** When the author last changed the activity; null until then. */
 	editedAt: Date | null;
@@ -56,6 +58,8 @@ export interface NewEvent {
 	startsAt: Date;
 	endsAt: Date | null;
 	subgroupId: string | null;
+	/** Most people who can come, or null for no maximum. */
+	capacity: number | null;
 }
 
 /** A first activity and how often it comes back, through a last day. */
@@ -100,6 +104,7 @@ async function selectEvents(
 			past: isPast,
 			subgroup: subgroups.name,
 			seriesId: events.seriesId,
+			capacity: events.capacity,
 			createdAt: events.createdAt,
 			editedAt: events.editedAt
 		})
@@ -212,7 +217,7 @@ export async function getEvent(
 /**
  * Puts an activity in the calendar. Throws 42501 without the right to (or a floor
  * one is not on), 22023 if it starts in the past or more than a year ahead, and
- * 23514 if it ends before it starts or a text is too long.
+ * 23514 if it ends before it starts, a text is too long or the maximum is out of range.
  */
 export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): Promise<string> {
 	const rows = await withContext(db, scope, (tx) =>
@@ -220,7 +225,8 @@ export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): P
 			id: string;
 		}>(sql`select app.create_event(${event.subgroupId}::uuid, ${event.title},
 			${event.description}, ${event.location}, ${event.startsAt.toISOString()}::timestamptz,
-			${event.endsAt?.toISOString() ?? null}::timestamptz) as id`)
+			${event.endsAt?.toISOString() ?? null}::timestamptz,
+			${event.capacity}::integer) as id`)
 	);
 	return rows[0]!.id;
 }
@@ -229,8 +235,8 @@ export async function createEvent(db: Db, scope: GroupScope, event: NewEvent): P
  * Puts a series of activities in the calendar, every week or every other week.
  * Throws 42501 without the right to (or a floor one is not on), 22023 if the
  * start is out of range, the last day is before it, or there would be more than
- * 26 activities or more than a year, and 23514 if it ends before it starts or a
- * text is too long. Returns the ids, soonest first.
+ * 26 activities or more than a year, and 23514 if it ends before it starts, a
+ * text is too long or the maximum is out of range. Returns the ids, soonest first.
  */
 export async function createEventSeries(
 	db: Db,
@@ -242,15 +248,16 @@ export async function createEventSeries(
 			${event.title}, ${event.description}, ${event.location},
 			${event.startsAt.toISOString()}::timestamptz,
 			${event.endsAt?.toISOString() ?? null}::timestamptz,
-			${event.everyWeeks}::integer, ${event.until}::date) as ids`)
+			${event.everyWeeks}::integer, ${event.until}::date, ${event.capacity}::integer) as ids`)
 	);
 	return rows[0]!.ids;
 }
 
 /**
  * Changes an activity that has not been called off, for its maker only; false
- * without the right to. Throws 23514 when it ends before it starts or a text is
- * too long.
+ * without the right to. Throws 22023 when the new start is out of range or the
+ * maximum is below the number of people already coming, and 23514 when it ends
+ * before it starts, a text is too long or the maximum is out of range.
  */
 export async function updateEvent(
 	db: Db,
@@ -263,7 +270,8 @@ export async function updateEvent(
 		scope,
 		sql`app.update_event(${eventId}::uuid, ${event.title}, ${event.description},
 			${event.startsAt.toISOString()}::timestamptz,
-			${event.endsAt?.toISOString() ?? null}::timestamptz, ${event.location})`
+			${event.endsAt?.toISOString() ?? null}::timestamptz, ${event.location},
+			${event.capacity}::integer)`
 	);
 }
 

@@ -109,6 +109,7 @@ export interface AccountActivity {
 		endsAt: string | null;
 		canceledAt: string | null;
 		createdAt: string;
+		capacity: number | null;
 	}[];
 	attendance: {
 		eventId: string;
@@ -197,6 +198,7 @@ export interface GroupEvent {
 	endsAt: Date | null;
 	canceledAt: Date | null;
 	createdAt: Date;
+	capacity: number | null;
 	going: number;
 	maybe: number;
 }
@@ -540,6 +542,7 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 				endsAt: events.endsAt,
 				canceledAt: events.canceledAt,
 				createdAt: events.createdAt,
+				capacity: events.capacity,
 				going: count('going'),
 				maybe: count('maybe')
 			})
