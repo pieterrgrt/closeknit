@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test, type Page } from '@playwright/test';
-import { createGroup, groupWithTwo, makeInvite, run, signIn } from './people.ts';
+import { createGroup, expectNoSideways, groupWithTwo, makeInvite, run, signIn } from './people.ts';
+
+/** Messages as shown; the edit form of one's own message holds the same text. */
+const bubble = (page: Page, text: string) => page.locator('p.bubble').filter({ hasText: text });
 
 async function send(page: Page, text: string): Promise<void> {
 	await page.getByRole('textbox', { name: /^Message to/ }).fill(text);
 	await page.getByRole('button', { name: 'Send' }).click();
-	await expect(page.getByText(text, { exact: true })).toBeVisible();
+	await expect(bubble(page, text)).toBeVisible();
 	await expect(page.getByRole('textbox', { name: /^Message to/ })).toHaveValue('');
 }
 
@@ -93,7 +96,7 @@ test('members search the chat, find nothing from a floor they are not on, and cl
 	await owner.getByRole('link', { name: 'Clear search' }).click();
 	await expect(owner).not.toHaveURL((url) => url.searchParams.has('q'));
 	await expect(owner.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
-	await expect(owner.getByText('Ik, kom maar langs')).toBeVisible();
+	await expect(bubble(owner, 'Ik, kom maar langs')).toBeVisible();
 
 	// The member finds the message on their own floor; the link goes to that channel.
 	await member.goto(chat);
@@ -102,7 +105,7 @@ test('members search the chat, find nothing from a floor they are not on, and cl
 	await member.getByRole('link', { name: 'Fietsen in de gang?' }).click();
 	await expect(member).toHaveURL(/\/chat\/[0-9a-f-]{36}\?lang=en#message-/);
 	await expect(member.getByRole('heading', { level: 1, name: 'First floor' })).toBeVisible();
-	await expect(member.getByText('Fietsen in de gang?', { exact: true })).toBeVisible();
+	await expect(bubble(member, 'Fietsen in de gang?')).toBeVisible();
 });
 
 test('a neighbour reports a floor message; the owner sees only that one and removes it', async ({
@@ -145,6 +148,40 @@ test('a neighbour reports a floor message; the owner sees only that one and remo
 	await expect(owner.getByText('There is nothing to review.')).toBeVisible();
 
 	await noor.reload();
-	await expect(noor.getByText('Iets anders')).toBeVisible();
+	await expect(bubble(noor, 'Iets anders')).toBeVisible();
 	await expect(noor.getByText('Rot toch op')).toHaveCount(0);
+});
+
+test('a chat message can be edited by its author only, and says it was edited', async ({
+	browser
+}) => {
+	test.setTimeout(60_000);
+	const [owner, member] = await groupWithTwo(browser, 'chatbewerk', '/chat');
+	await member.getByRole('link', { name: /^Whole group/ }).click();
+	await send(member, 'Tikfout');
+	const address = member.url();
+
+	await owner.goto(address);
+	await expect(owner.getByText('Tikfout')).toBeVisible();
+	await expect(owner.locator('summary', { hasText: 'Edit' })).toHaveCount(0);
+
+	await member.reload();
+	await expect(member.locator('summary', { hasText: 'Edit' })).toHaveCount(1);
+	await member.locator('summary', { hasText: 'Edit' }).click();
+	await member.emulateMedia({ colorScheme: 'dark' });
+	await expectNoSideways(member);
+	await member.emulateMedia({ colorScheme: 'light' });
+	await expectNoSideways(member);
+
+	const form = member.locator('details').filter({ hasText: 'Edit' });
+	await form.getByLabel('Edit message').fill('Hersteld bericht');
+	await form.getByRole('button', { name: 'Save' }).click();
+	await expect(member).toHaveURL(/#message-/);
+	await expect(member.locator('p.bubble')).toHaveText('Hersteld bericht');
+	await expect(member.getByText('Tikfout')).toHaveCount(0);
+	await expect(member.getByText(/\bedited /i)).toBeVisible();
+
+	await owner.reload();
+	await expect(owner.locator('p.bubble')).toHaveText('Hersteld bericht');
+	await expect(owner.getByText(/\bedited /i)).toBeVisible();
 });

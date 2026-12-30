@@ -176,6 +176,13 @@
       "when": 1798433610285,
       "tag": "0024_event_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798641295067,
+      "tag": "0025_edit_messages",
+      "breakpoints": true
     }
   ]
 }

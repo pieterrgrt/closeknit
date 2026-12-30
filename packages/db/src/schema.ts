@@ -652,7 +652,7 @@ export const removals = pgTable(
 /**
  * The chat: one conversation for the whole group (`subgroup_id` null) and one per
  * floor. A floor's chat is only for the members of that floor; it goes with the
- * floor when that is removed. Nothing is edited: a message is sent or deleted.
+ * floor when that is removed. Only the author can change the text of a message.
  */
 export const messages = pgTable(
 	'messages',
@@ -667,6 +667,8 @@ export const messages = pgTable(
 			.notNull()
 			.references(() => actors.id, { onDelete: 'cascade' }),
 		body: text('body').notNull(),
+		/** When the author last changed the text; null until then. */
+		editedAt: timestamp('edited_at', { withTimezone: true }),
 		/** The global ActivityPub URI and the server it came from; both null for now. */
 		apId: text('ap_id').unique(),
 		originServer: text('origin_server'),
