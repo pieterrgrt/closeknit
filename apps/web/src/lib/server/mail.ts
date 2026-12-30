@@ -5,7 +5,6 @@ import { createTransport, type Transporter } from 'nodemailer';
 import { dev } from '$app/env';
 import { MAIL_FROM, MAIL_LOG_LINKS, SMTP_URL } from '$app/env/private';
 import { urgentMail } from '#lib/i18n/board.js';
-import type { LegalLang } from '#lib/i18n/legal.js';
 import { loginText, type Lang } from '#lib/i18n/login.js';
 import { decisionMail, operatorMail, receiptMail } from '#lib/i18n/notices.js';
 import { reportMail } from '#lib/i18n/reports.js';
@@ -94,7 +93,7 @@ export function mailReceipt(to: string, lang: Lang, number: string): Promise<num
 /** Tells the sender of a notice what was decided. False if that failed. */
 export async function mailDecision(
 	to: string,
-	lang: LegalLang,
+	lang: Lang,
 	about: Parameters<typeof decisionMail>[1]
 ): Promise<boolean> {
 	return (await sendToEach([to], 'notice decision', decisionMail(lang, about))) === 0;

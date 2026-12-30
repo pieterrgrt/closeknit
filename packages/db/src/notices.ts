@@ -17,6 +17,9 @@ export type NoticeReason = (typeof NOTICE_REASONS)[number];
 /** What a notice can be about, when its address is one of ours. */
 export type NoticeKind = 'post' | 'event' | 'item';
 
+/** The language the notifier used; the e-mail with the decision is in it too. */
+export type NoticeLang = 'nl' | 'en' | 'de';
+
 export interface NewNotice {
 	/** Where it is, as the notifier wrote it. */
 	location: string;
@@ -25,7 +28,7 @@ export interface NewNotice {
 	/** Name and address may only be missing for `child_abuse`. */
 	name: string | null;
 	email: string | null;
-	lang: 'nl' | 'en';
+	lang: NoticeLang;
 	/** What `location` points at, if it is an address in a group. */
 	subject: { slug: string; kind: NoticeKind | null; id: string | null } | null;
 }
@@ -135,9 +138,9 @@ export async function decideNotice(
 	noticeId: string,
 	decision: Decision,
 	reason: string
-): Promise<{ email: string | null; lang: 'nl' | 'en'; deleted: boolean } | null> {
+): Promise<{ email: string | null; lang: NoticeLang; deleted: boolean } | null> {
 	return withContext(db, { userId }, async (tx) => {
-		const rows = await tx.execute<{ email: string | null; locale: 'nl' | 'en'; deleted: boolean }>(
+		const rows = await tx.execute<{ email: string | null; locale: NoticeLang; deleted: boolean }>(
 			sql`select * from app.operator_decide_notice(${noticeId}::uuid, ${decision}, ${reason})`
 		);
 		return rows[0]

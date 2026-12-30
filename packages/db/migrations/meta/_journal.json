@@ -183,6 +183,13 @@
       "when": 1798641295067,
       "tag": "0025_edit_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798642180460,
+      "tag": "0026_notices_german",
+      "breakpoints": true
     }
   ]
 }

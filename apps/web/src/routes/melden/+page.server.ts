@@ -5,7 +5,7 @@ import { fail } from '@sveltejs/kit';
 import { normalizeEmail, submitNotice, type NoticeReason } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
 import { LIMITS, cleanLine, cleanText } from '#lib/group-input.js';
-import { CONTACT, legalLang } from '#lib/i18n/legal.js';
+import { CONTACT } from '#lib/i18n/legal.js';
 import { noticeNumber, noticeText } from '#lib/i18n/notices.js';
 import { getDb } from '#lib/server/db.js';
 import { mailOperator, mailReceipt } from '#lib/server/mail.js';
@@ -64,8 +64,8 @@ export const actions: Actions = {
 			explanation,
 			name,
 			email,
-			// For the e-mail with the decision, which the table keeps in Dutch or English only.
-			lang: legalLang(locals.lang),
+			// For the e-mail with the decision.
+			lang: locals.lang,
 			subject: subjectOfAddress(location, root)
 		});
 		const number = noticeNumber(id);

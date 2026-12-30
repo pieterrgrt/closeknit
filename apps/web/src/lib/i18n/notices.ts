@@ -4,7 +4,6 @@
 /** Texts for reporting without an account and for deciding on it, in Dutch, English and German. */
 
 import type { Decision, NoticeReason } from '@closeknit/db';
-import type { LegalLang } from './legal.js';
 import type { Lang } from './login.js';
 
 const nl = {
@@ -233,7 +232,7 @@ export function receiptMail(lang: Lang, number: string): { subject: string; text
 
 /** Tells the notifier what was decided, why, and what they can do about it. */
 export function decisionMail(
-	lang: LegalLang,
+	lang: Lang,
 	about: {
 		number: string;
 		decision: Decision;
@@ -245,6 +244,21 @@ export function decisionMail(
 ): { subject: string; text: string } {
 	const { number, decision, deleted, reason, contact } = about;
 	const removed = decision === 'removed';
+	if (lang === 'de') {
+		return {
+			subject: `Entscheidung über deine Meldung bei Pantoffel (${number})`,
+			text: [
+				removed
+					? deleted
+						? `Wir haben deiner Meldung ${number} recht gegeben: Was du gemeldet hast, wurde gelöscht.`
+						: `Wir haben deiner Meldung ${number} recht gegeben. Falls es noch da steht, löschen wir es von Hand.`
+					: `Was du gemeldet hast (Nummer ${number}), bleibt stehen.`,
+				`Die Begründung:\n${reason}`,
+				'Ein Mensch hat diese Entscheidung getroffen.',
+				`Wenn du nicht einverstanden bist, schreib eine E-Mail an ${contact}. Du kannst auch vor Gericht gehen.`
+			].join('\n\n')
+		};
+	}
 	return lang === 'nl'
 		? {
 				subject: `Besluit over je melding bij Pantoffel (${number})`,
