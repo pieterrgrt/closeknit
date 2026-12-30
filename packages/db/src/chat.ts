@@ -99,6 +99,7 @@ export async function searchMessages(
 				actorId: messages.authorActorId,
 				body: messages.body,
 				createdAt: messages.createdAt,
+				editedAt: messages.editedAt,
 				subgroupId: messages.subgroupId
 			})
 			.from(messages)

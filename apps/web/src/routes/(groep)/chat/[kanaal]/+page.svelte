@@ -281,6 +281,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		color: var(--ink);
 	}
 
+	.mine .meta {
+		text-align: end;
+	}
+
 	.mine .bubble {
 		background: var(--soft);
 	}
