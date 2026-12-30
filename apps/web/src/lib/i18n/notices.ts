@@ -250,8 +250,8 @@ export function decisionMail(
 			text: [
 				removed
 					? deleted
-						? `Wir haben deiner Meldung ${number} recht gegeben: Was du gemeldet hast, wurde gelöscht.`
-						: `Wir haben deiner Meldung ${number} recht gegeben. Falls es noch da steht, löschen wir es von Hand.`
+						? `Wir haben deiner Meldung ${number} stattgegeben: Was du gemeldet hast, wurde gelöscht.`
+						: `Wir haben deiner Meldung ${number} stattgegeben. Falls es noch da steht, löschen wir es von Hand.`
 					: `Was du gemeldet hast (Nummer ${number}), bleibt stehen.`,
 				`Die Begründung:\n${reason}`,
 				'Ein Mensch hat diese Entscheidung getroffen.',
