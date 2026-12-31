@@ -11,7 +11,7 @@ test('the sign-in page links to the privacy statement', async ({ page }) => {
 });
 
 for (const path of ['/privacy', '/impressum', '/contact']) {
-	for (const lang of ['nl', 'en', 'de']) {
+	for (const lang of ['nl', 'en', 'de', 'fr']) {
 		test(`${path} in ${lang} fits a phone and names a contact`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			const response = await page.goto(`${path}?lang=${lang}`);
@@ -92,4 +92,32 @@ test('the language switch works on the pages with a form', async ({ page }) => {
 		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(german);
 	}
+});
+
+test('in French the statement and the terms are in English and say so', async ({ page }) => {
+	for (const [path, title] of [
+		['/privacy', 'Privacy'],
+		['/voorwaarden', 'Terms']
+	] as const) {
+		await page.goto(`${path}?lang=fr`);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+		await expect(page.getByText('n’existe qu’en anglais et en néerlandais')).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'en');
+	}
+	await page.goto('/impressum?lang=fr');
+	await expect(page.getByText('Informations selon § 5 DDG')).toHaveCount(1);
+	await expect(page.getByText('La version allemande fait foi.')).toBeVisible();
+});
+
+test('a report can be sent in French', async ({ page }) => {
+	await page.goto('/melden?lang=fr');
+	await page.getByLabel('Où est-ce ?').fill('Tableau d’affichage');
+	await page.getByRole('radio', { name: 'Autre chose' }).check();
+	await page.getByLabel('Explication').fill('Juste un essai.');
+	await page.getByLabel('Nom', { exact: true }).fill('Ada');
+	await page.getByLabel('Adresse e-mail').fill('ada@example.org');
+	await page.getByRole('checkbox').check();
+	await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
+	await expect(page.getByText('Votre signalement est arrivé')).toBeVisible();
 });

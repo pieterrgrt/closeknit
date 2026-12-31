@@ -11,9 +11,10 @@ import type { Lang } from './login.js';
 /** The languages these texts exist in; the German of the legal notice stands apart below. */
 export type LegalLang = 'nl' | 'en';
 
-/** German readers get the English text, with a line that says so. */
+/** German and French readers get the English text, with a line that says so. */
 export const legalLang = (lang: Lang): LegalLang => (lang === 'nl' ? 'nl' : 'en');
 export const notInGerman = 'Diesen Text gibt es nur auf Englisch und Niederländisch.';
+export const notInFrench = 'Ce texte n’existe qu’en anglais et en néerlandais.';
 
 export const CONTACT = 'pieter@regoort.me';
 
@@ -236,7 +237,7 @@ export const impressumGerman = {
 };
 
 export const impressumTranslation: Record<
-	LegalLang,
+	LegalLang | 'fr',
 	typeof impressumGerman & { heading: string; note: string }
 > = {
 	nl: {
@@ -258,5 +259,15 @@ export const impressumTranslation: Record<
 		form: 'contact form',
 		dsa: 'Point of contact under Art. 11 and 12 DSA',
 		languages: 'Languages: German, English, Dutch.'
+	},
+	fr: {
+		heading: 'Traduction française',
+		note: 'La version allemande fait foi.',
+		intro: 'Informations selon § 5 DDG',
+		address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlin', 'Allemagne'],
+		contact: 'Contact',
+		form: 'formulaire de contact',
+		dsa: 'Point de contact selon les art. 11 et 12 DSA',
+		languages: 'Langues : allemand, anglais, néerlandais.'
 	}
 };

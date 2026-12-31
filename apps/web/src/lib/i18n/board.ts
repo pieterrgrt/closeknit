@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the notice board, in Dutch, English and German; see login.ts. */
+/** Texts for the notice board, in Dutch, English, German and French; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -169,7 +169,62 @@ const de: typeof nl = {
 	}
 };
 
-export const boardText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	title: 'Tableau d’affichage',
+	write: 'Écrire un message',
+	postTitle: 'Titre',
+	postBody: 'Message',
+	optional: 'peut rester vide',
+	audience: 'Pour',
+	everyone: 'Tout le groupe',
+	audienceHint: 'Tout le monde dans le groupe peut le lire, même si c’est pour un seul étage.',
+	urgent: 'Urgent',
+	urgentLabel: 'Urgent : envoyer tout de suite un e-mail',
+	urgentHint:
+		'Toutes les personnes à qui le message s’adresse reçoivent tout de suite un e-mail avec votre nom et le titre. Uniquement pour ce qui ne peut pas attendre, comme une fuite. Trois fois par jour au maximum.',
+	publish: 'Publier',
+	filter: 'Afficher',
+	search: 'Rechercher',
+	searchButton: 'Rechercher',
+	all: 'Tout',
+	pinned: 'Épinglé',
+	edit: 'Modifier',
+	save: 'Enregistrer',
+	edited: (when) => `modifié ${when}`,
+	forFloor: (name) => `Pour ${name}`,
+	noName: 'Sans nom',
+	unitShort: (unit) => `n° ${unit}`,
+	replies: (n) => (n === 0 ? 'Répondre' : n === 1 ? '1 réponse' : `${n} réponses`),
+	repliesLabel: (title) => `à ${title}`,
+	empty: 'Il n’y a encore rien sur le tableau d’affichage.',
+	emptyFloor: 'Il n’y a rien pour cet étage.',
+	noSearchResults: 'Aucun résultat.',
+	older: 'Messages plus anciens',
+	newest: 'Messages plus récents',
+	back: 'Retour au tableau d’affichage',
+	comments: 'Réponses',
+	reply: 'Réponse',
+	editReply: 'Modifier la réponse',
+	noComments: 'Pas encore de réponse.',
+	pin: 'Épingler',
+	unpin: 'Détacher',
+	remove: 'Supprimer',
+	removePost: 'Supprimer le message',
+	removePostWarning: 'Le message et ses réponses disparaîtront. Cette action est irréversible.',
+	removeComment: (name) => `Supprimer la réponse de ${name}`,
+	errors: {
+		title: 'Saisissez un titre de 120 caractères au maximum.',
+		body: 'Le message peut comporter 5000 caractères au maximum.',
+		comment: 'Saisissez une réponse de 2000 caractères au maximum.',
+		tooUrgent:
+			'Trop de messages urgents ont été publiés aujourd’hui. Décochez la case Urgent pour publier le message sans e-mail.',
+		tooFast:
+			'Vous avez publié beaucoup de choses en peu de temps. Réessayez dans un quart d’heure.',
+		notAllowed: 'Ce n’est pas possible (plus).'
+	}
+};
+
+export const boardText: Record<Lang, typeof nl> = { nl, en, de, fr };
 
 /**
  * The e-mail about an urgent message, in both languages: nobody chose theirs yet.

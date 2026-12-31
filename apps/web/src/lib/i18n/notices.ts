@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting without an account and for deciding on it, in Dutch, English and German. */
+/** Texts for reporting without an account and for deciding on it, in Dutch, English, German and French. */
 
 import type { Decision, NoticeReason } from '@closeknit/db';
 import type { LegalLang } from './legal.js';
@@ -204,7 +204,75 @@ const de: typeof nl = {
 		'Diesen Text bekommt, wer gemeldet hat, und bei einer Löschung auch, wer es geschrieben hat. Nenne nicht, wer gemeldet hat.'
 };
 
-export const noticeText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	title: 'Signaler',
+	lead: 'Si quelque chose sur Pantoffel vous semble punissable ou illicite, signalez-le ici. Aucun compte n’est nécessaire. Une personne examine votre signalement.',
+	member:
+		'Si vous êtes membre du groupe, vous pouvez aussi utiliser « Signaler » directement sur le message.',
+	location: 'Où est-ce ?',
+	locationHint:
+		'De préférence l’adresse complète (le lien). Sinon le groupe et l’endroit dans le groupe.',
+	reason: 'Pourquoi ?',
+	reasons: {
+		illegal: 'C’est punissable ou illicite',
+		harassment: 'Cela insulte, menace ou harcèle quelqu’un',
+		privacy: 'Cela partage les données ou les photos de quelqu’un sans son consentement',
+		child_abuse: 'Exploitation sexuelle d’enfants',
+		other: 'Autre chose'
+	},
+	explanation: 'Explication',
+	explanationHint:
+		'Dites le plus précisément possible ce qui est écrit et pourquoi ce n’est pas permis.',
+	name: 'Nom',
+	email: 'Adresse e-mail',
+	who: 'Le nom et l’adresse e-mail sont nécessaires, sauf en cas d’exploitation sexuelle d’enfants. La personne qui a publié le contenu ne voit pas qui l’a signalé.',
+	goodFaith: 'Je crois de bonne foi que ce signalement est exact et complet.',
+	send: 'Envoyer le signalement',
+	sent: (number) => `Votre signalement est arrivé, numéro ${number}.`,
+	sentMail: 'Vous recevrez une confirmation par e-mail, puis la décision avec les raisons.',
+	sentNoMail:
+		'Vous n’avez pas indiqué d’adresse e-mail. Vous ne recevrez donc pas de message sur la décision.',
+	use: 'Nous n’utilisons vos données que pour traiter votre signalement.',
+	errors: {
+		location: 'Indiquez où c’est, en 500 caractères au maximum.',
+		reason: 'Choisissez pourquoi vous le signalez.',
+		explanation: 'Écrivez une explication de 5000 caractères au maximum.',
+		name: 'Saisissez votre nom.',
+		email: 'Saisissez une adresse e-mail valable.',
+		goodFaith: 'Confirmez que votre signalement est exact et complet.'
+	},
+	tooMany: (address) =>
+		`Votre signalement n’a pas été envoyé. Réessayez plus tard ou écrivez à ${address}.`,
+
+	adminTitle: 'Traiter les signalements',
+	noticesTitle: 'Par le formulaire',
+	noNotices: 'Il n’y a rien à examiner.',
+	overdueTitle: 'Restés sans réponse dans un groupe',
+	overdueLead:
+		'Signalés il y a sept jours ou plus, et les administrateurs du groupe n’ont rien décidé.',
+	noOverdue: 'Rien n’est resté sans réponse.',
+	number: (number) => `Numéro ${number}`,
+	from: 'Signalé par',
+	anonymous: 'Non indiqué',
+	group: 'Groupe',
+	place: 'Endroit',
+	kinds: {
+		post: 'Message',
+		comment: 'Réponse',
+		message: 'Message dans le chat',
+		event: 'Activité',
+		poll: 'Sondage',
+		item: 'Objets'
+	},
+	notFound:
+		'Introuvable à l’adresse indiquée, ou déjà disparu. Supprimer enregistre alors seulement la décision. S’il est toujours là, retirez-le à la main.',
+	notMailed: (number, address) =>
+		`La décision sur ${number} a été enregistrée, mais l’e-mail à ${address} n’a pas été envoyé. Envoyez vous-même la décision et les raisons.`,
+	decisionHint:
+		'La personne qui a signalé reçoit ce texte, et l’auteur aussi si le contenu est supprimé. Ne nommez pas la personne qui a signalé.'
+};
+
+export const noticeText: Record<Lang, typeof nl> = { nl, en, de, fr };
 
 /** The short form of a notice's id that people see. */
 export const noticeNumber = (id: string) => id.slice(0, 8);
@@ -214,6 +282,12 @@ export const noticeNumber = (id: string) => id.slice(0, 8);
  * to send someone else a text of their own.
  */
 export function receiptMail(lang: Lang, number: string): { subject: string; text: string } {
+	if (lang === 'fr') {
+		return {
+			subject: `Votre signalement à Pantoffel (${number})`,
+			text: `Votre signalement est arrivé, numéro ${number}. Une personne l’examine. Vous recevrez la décision et les raisons par e-mail.\n\nVous n’avez rien signalé ? Quelqu’un d’autre a alors saisi votre adresse et vous pouvez ignorer cet e-mail.`
+		};
+	}
 	if (lang === 'de') {
 		return {
 			subject: `Deine Meldung bei Pantoffel (${number})`,

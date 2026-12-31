@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Texts for signing in, in Dutch, English and German. The full i18n setup (eight
- * languages) comes later in M1; these move there.
+ * Texts for signing in, in Dutch, English, German and French. The full i18n setup
+ * (eight languages) comes later in M1; these move there.
  */
 
-export const langs = ['nl', 'en', 'de'] as const;
+export const langs = ['nl', 'en', 'de', 'fr'] as const;
 export type Lang = (typeof langs)[number];
 /** The language in an address, if it was picked by hand. */
 export type LangQuery = '' | `?lang=${Lang}`;
@@ -15,7 +15,7 @@ export const isLang = (value: string | null): value is Lang =>
 	(langs as readonly (string | null)[]).includes(value);
 
 /** What `Intl` formats dates and times with. */
-export const locales: Record<Lang, string> = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE' };
+export const locales: Record<Lang, string> = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' };
 
 /** Keeps a language in an address; English needs nothing, it is what a page falls back to. */
 export const keepLang = (lang: Lang): LangQuery => (lang === 'en' ? '' : `?lang=${lang}`);
@@ -248,5 +248,80 @@ export const loginText = {
 		mailSubject: 'Dein Login-Link für Pantoffel',
 		mailBody: (link: string) =>
 			`Hallo,\n\nmit diesem Link loggst du dich bei Pantoffel ein:\n\n${link}\n\nDer Link ist 15 Minuten gültig und funktioniert einmal. Hast du keinen Link angefordert? Dann kannst du diese E-Mail ignorieren.\n`
+	},
+	fr: {
+		title: 'Connexion',
+		heading: 'Connexion',
+		lead: 'Vous recevez un lien par e-mail. Aucun mot de passe n’est nécessaire.',
+		emailLabel: 'Adresse e-mail',
+		send: 'Envoyer un lien de connexion',
+		sentHeading: 'Consultez votre boîte e-mail',
+		sent: (email: string) =>
+			`Si ${email} est une adresse valable, un lien se trouve maintenant dans votre boîte e-mail. Il est valable 15 minutes et ne fonctionne qu’une fois.`,
+		otherAddress: 'Autre adresse',
+		invalidEmail: 'Ce n’est pas une adresse e-mail valable.',
+		tooMany: 'Trop de demandes. Réessayez dans un quart d’heure.',
+		mailDown: 'L’e-mail ne peut pas être envoyé pour le moment. Réessayez plus tard.',
+		confirmHeading: 'Confirmer la connexion',
+		confirmLead: 'Appuyez sur le bouton pour vous connecter sur cet appareil.',
+		confirm: 'Se connecter',
+		badLink: 'Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.',
+		newLink: 'Demander un nouveau lien',
+		signedInHeading: 'Vous êtes connecté',
+		signedInAs: 'Connecté en tant que',
+		yourGroups: 'Vos groupes',
+		profileHeading: 'Votre profil',
+		displayNameLabel: 'Votre nom',
+		saveName: 'Enregistrer le nom',
+		nameSaved: 'Votre nom a été enregistré.',
+		invalidDisplayName: 'Saisissez un nom de 60 caractères au maximum.',
+		privacyNote: 'Ce que nous faisons avec votre adresse :',
+		privacyLink: 'déclaration de confidentialité',
+		dataHeading: 'Vos données',
+		dataLead:
+			'Téléchargez votre profil, vos clés d’accès, vos messages, vos discussions et vos signalements au format JSON.',
+		downloadData: 'Télécharger les données',
+		otherSessionsHeading: 'Autres appareils',
+		otherSessionsLead: 'Déconnectez tous les appareils sauf celui-ci.',
+		signOutElsewhere: 'Se déconnecter partout ailleurs',
+		signedOutElsewhere: 'Les autres appareils ont été déconnectés.',
+		signOut: 'Se déconnecter',
+		deleteHeading: 'Supprimer le compte',
+		deleteLead:
+			'Sont supprimés votre profil, vos clés d’accès, vos adhésions, vos messages avec les réponses des autres, vos propres réponses, vos messages dans le chat et les signalements que vous avez faits ou qui vous concernent. Cette action est irréversible.',
+		deleteDownload: 'Télécharger d’abord vos données',
+		deleteConfirm: 'Je comprends que cette action est irréversible',
+		deleteAccount: 'Supprimer le compte',
+		deleteNotConfirmed: 'Cochez d’abord la case.',
+		deleteTooMany: 'Trop de tentatives. Réessayez dans un quart d’heure.',
+		deleteOwner:
+			'Vous êtes encore propriétaire d’un groupe. Nommez d’abord un autre membre propriétaire, ou supprimez le groupe.',
+		deleteTransfer: 'Transférer',
+		deleteTransferLabel: (name: string) => `Transférer ${name}`,
+		deleteGroup: 'Supprimer le groupe',
+		deleteGroupLabel: (name: string) => `Supprimer le groupe ${name}`,
+		deletedHeading: 'Votre compte a été supprimé',
+		deletedLead: 'Tout ce qui en faisait partie a disparu. Vous êtes déconnecté.',
+		toHome: 'Vers la page d’accueil',
+		passkeyOr: 'ou',
+		passkeySignIn: 'Se connecter avec une clé d’accès',
+		passkeyFailed:
+			'La connexion avec une clé d’accès n’a pas fonctionné. Réessayez ou demandez un lien.',
+		passkeysHeading: 'Clés d’accès',
+		passkeysLead:
+			'Avec une clé d’accès, vous vous connecterez désormais avec votre visage, votre empreinte ou votre code secret, sans e-mail.',
+		passkeysNone: 'Vous n’avez encore aucune clé d’accès.',
+		passkeyAdd: 'Ajouter une clé d’accès',
+		passkeyAdded: 'Clé d’accès ajoutée.',
+		passkeyAddFailed: 'La clé d’accès n’a pas été ajoutée.',
+		passkeyDelete: 'Supprimer',
+		passkeyDeleteLabel: (name: string) => `Supprimer la clé d’accès ${name}`,
+		passkeyMeta: (created: string, used: string | null) =>
+			used
+				? `Ajoutée le ${created}, dernière utilisation le ${used}`
+				: `Ajoutée le ${created}, pas encore utilisée`,
+		mailSubject: 'Votre lien de connexion à Pantoffel',
+		mailBody: (link: string) =>
+			`Bonjour,\n\nAvec ce lien, vous vous connectez à Pantoffel :\n\n${link}\n\nLe lien est valable 15 minutes et ne fonctionne qu’une fois. Vous n’avez pas demandé de lien ? Vous pouvez ignorer cet e-mail.\n`
 	}
 } satisfies Record<Lang, Record<string, unknown>>;

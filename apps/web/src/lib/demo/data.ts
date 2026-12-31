@@ -862,4 +862,259 @@ const de: DemoContent = {
 	]
 };
 
-export const demoData = { nl, en, de } satisfies Record<Lang, DemoContent>;
+const fr: DemoContent = {
+	me: { name: 'Vous', unit: '3e' },
+
+	group: {
+		name: 'Ahorn 12',
+		place: 'Berlin-Wedding',
+		members: 48,
+		dateLine: 'Samedi 24 octobre'
+	},
+
+	subgroups: [
+		{ id: 'gebouw', name: 'Tout l’immeuble' },
+		{ id: '3e', name: '3e étage' },
+		{ id: 'tuin', name: 'Groupe jardin' }
+	],
+
+	announcement: {
+		from: 'De l’administrateur',
+		title: 'Eau coupée mar. 27 oct., 9 h–12 h',
+		body: 'Remplissez d’abord une casserole ou une bouteille. L’ascenseur continue de fonctionner.'
+	},
+
+	events: [
+		{
+			id: 'borrel',
+			weekday: 'jeu',
+			day: '29',
+			month: 'oct.',
+			title: 'Apéritif sur le toit',
+			time: '19:00',
+			place: 'Terrasse sur le toit',
+			description: 'Apportez quelque chose à boire. En cas de pluie, dans la salle commune.',
+			attendees: ['Mira', 'Jonas', 'Lena', 'Sam', 'Ada', 'Tomasz'],
+			attending: true
+		},
+		{
+			id: 'schoonmaak',
+			weekday: 'sam',
+			day: '31',
+			month: 'oct.',
+			title: 'Journée de nettoyage de la cave à vélos',
+			time: '10:00',
+			place: 'Cave',
+			description:
+				'Nous rangeons ensemble. Les vélos sans étiquette partent au magasin d’occasion.',
+			attendees: ['Sanne', 'Sam'],
+			attending: false
+		},
+		{
+			id: 'vergadering',
+			weekday: 'mar',
+			day: '3',
+			month: 'nov.',
+			title: 'Réunion des habitants',
+			time: '20:00',
+			place: 'Salle commune',
+			description: 'À l’ordre du jour : les nouveaux verrous, le jardin et l’apéritif de Noël.',
+			attendees: ['Sanne', 'Mira', 'Ada'],
+			attending: false
+		}
+	],
+
+	posts: [
+		{
+			id: 'fietsenkelder',
+			author: 'Sanne',
+			unit: 'administration',
+			when: 'il y a 2 semaines',
+			subgroup: 'gebouw',
+			title: 'Règles de la cave à vélos',
+			body: 'Les vélos sans étiquette partent le 1er décembre au magasin d’occasion. Les étiquettes se trouvent près des boîtes aux lettres.',
+			pinned: true,
+			liked: [],
+			comments: []
+		},
+		{
+			id: 'pakketje',
+			author: 'Mira',
+			unit: '1er',
+			when: 'aujourd’hui 11:20',
+			subgroup: 'gebouw',
+			title: 'Colis pour Weber réceptionné',
+			body: 'Il est chez moi, numéro 4. Je rentre ce soir après six heures.',
+			liked: ['Weber'],
+			comments: [{ author: 'Weber', body: 'Merci ! Je passe le chercher à sept heures.' }]
+		},
+		{
+			id: 'ladder',
+			author: 'Jonas',
+			unit: '3e',
+			when: 'hier',
+			subgroup: '3e',
+			title: 'Qui a une échelle de 3 mètres ?',
+			body: 'La lampe de l’escalier au 3e est cassée. Je la remplace si quelqu’un a une échelle.',
+			photo: 'Lampe dans l’escalier',
+			liked: ['Lena', 'Mira'],
+			comments: [
+				{ author: 'Lena', body: 'Elle est dans la cave, box 12. Tu connais le code.' },
+				{ author: 'Jonas', body: 'Super, je la prends ce soir.' }
+			]
+		},
+		{
+			id: 'tomaten',
+			author: 'Ada',
+			unit: 'rez-de-chaussée',
+			when: 'lundi',
+			subgroup: 'tuin',
+			title: 'Les dernières tomates de la saison',
+			body: 'Il reste quelques grappes dans le bac près de la porte de derrière. Servez-vous.',
+			liked: ['Sam'],
+			comments: []
+		}
+	],
+
+	items: [
+		{
+			id: 'boor',
+			title: 'Perceuse',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4e',
+			note: 'Avec fonction perçage à percussion et une boîte de forets.',
+			requested: false
+		},
+		{
+			id: 'ladder',
+			title: 'Échelle, 3 mètres',
+			kind: 'lenen',
+			owner: 'Lena',
+			unit: '4e',
+			note: 'Elle est dans la cave, box 12.',
+			requested: false
+		},
+		{
+			id: 'fietsje',
+			title: 'Vélo d’enfant',
+			kind: 'weggeven',
+			owner: 'Sam',
+			unit: '2e',
+			note: '16 pouces, avec roues stabilisatrices. À récupérer au 2e.',
+			requested: false
+		},
+		{
+			id: 'raclette',
+			title: 'Appareil à raclette',
+			kind: 'lenen',
+			owner: 'Mira',
+			unit: '1er',
+			note: 'Pour huit personnes.',
+			requested: false
+		}
+	],
+
+	poll: {
+		question: 'De nouveaux verrous pour la cave à vélos ?',
+		closes: 'se termine vendredi',
+		options: [
+			{ id: 'code', label: 'Oui, avec un code', votes: 9 },
+			{ id: 'sleutel', label: 'Oui, avec une clé', votes: 4 },
+			{ id: 'nee', label: 'Non, laisser comme ça', votes: 3 }
+		]
+	},
+
+	channels: [
+		{
+			id: 'gebouw',
+			name: 'Tout l’immeuble',
+			members: 48,
+			note: 'Tout le monde dans l’immeuble',
+			messages: [
+				{
+					id: 'g1',
+					author: 'Sanne',
+					unit: 'administration',
+					time: '09:12',
+					body: 'Le conteneur à verre à l’arrière a de nouveau été vidé. Merci de ne rien poser à côté.'
+				},
+				{
+					id: 'g2',
+					author: 'Tomasz',
+					unit: '5e',
+					time: '10:40',
+					body: 'Quelqu’un connaît un bon réparateur de vélos dans le coin ?',
+					thread: [
+						{
+							author: 'Ada',
+							body: 'Radhaus dans la Kopernikusstraße, rapide et pas cher.'
+						},
+						{ author: 'Tomasz', body: 'Merci !' }
+					]
+				}
+			]
+		},
+		{
+			id: '3e',
+			name: '3e étage',
+			members: 8,
+			note: 'Visible uniquement pour cet étage',
+			messages: [
+				{
+					id: 'd1',
+					author: 'Lena',
+					unit: '4e',
+					time: '18:02',
+					body: 'Quelqu’un d’autre sent le gaz près de l’ascenseur ?',
+					thread: [
+						{
+							author: 'Mira',
+							body: 'Je le sens aussi, j’appelle le gestionnaire du réseau.'
+						},
+						{ author: 'Jonas', body: 'J’ouvre les fenêtres de l’escalier.' },
+						{ author: 'Mira', body: 'Ils arrivent dans une heure.' }
+					]
+				},
+				{
+					id: 'd2',
+					author: 'Jonas',
+					unit: '3e',
+					time: '18:20',
+					body: 'Le gestionnaire du réseau est passé, c’était le drain du numéro 9. Tout est sûr.'
+				},
+				{
+					id: 'd3',
+					author: 'Vous',
+					unit: '3e',
+					time: '18:24',
+					body: 'Merci ! Quelqu’un a envie de soupe ? J’en ai fait trop.'
+				},
+				{
+					id: 'd4',
+					author: 'Mira',
+					unit: '1er',
+					time: '18:31',
+					body: 'Oui, avec plaisir, je viens en chercher un bol.'
+				}
+			]
+		},
+		{
+			id: 'tuin',
+			name: 'Groupe jardin',
+			members: 6,
+			note: 'Groupe de travail pour la cour intérieure',
+			messages: [
+				{
+					id: 't1',
+					author: 'Ada',
+					unit: 'rez-de-chaussée',
+					time: 'hier',
+					body: 'Samedi, on plante des bulbes ? J’en ai acheté cent.'
+				}
+			]
+		}
+	]
+};
+
+export const demoData = { nl, en, de, fr } satisfies Record<Lang, DemoContent>;

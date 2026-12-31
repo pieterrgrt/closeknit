@@ -79,6 +79,22 @@ test('the pages anyone can open, in German', async ({ page }) => {
 	);
 });
 
+test('the pages anyone can open, in French', async ({ page }) => {
+	await check(
+		page,
+		[
+			'/',
+			...demoPages,
+			'/inloggen',
+			'/impressum',
+			'/contact',
+			'/melden',
+			'/privacy',
+			'/voorwaarden'
+		].map((path) => `${path}?lang=fr`)
+	);
+});
+
 test('the pages of someone signed in and of their group', async ({ browser }) => {
 	const page = await signIn(browser, 'toegankelijk');
 	const name = `Toegang ${run}`;
