@@ -2,8 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { fail, redirect } from '@sveltejs/kit';
-import { createItem, hasSqlState, listItems, type ItemKind } from '@closeknit/db';
+import {
+	createItem,
+	hasSqlState,
+	listItems,
+	listMyLoans,
+	type ItemKind,
+	type ItemLoan
+} from '@closeknit/db';
 import { LIMITS, cleanLine, cleanSearch, cleanText } from '#lib/group-input.js';
+import { formatDay } from '#lib/i18n/groups.js';
+import { returnState } from '#lib/item-return.js';
+import { toLocalDate } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { itemsPerUser } from '#lib/server/rate-limit.js';
@@ -17,11 +27,24 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const kind = parseKind(url.searchParams.get('kind'));
 	const mine = url.searchParams.get('kind') === 'mine';
 	const q = cleanSearch(url.searchParams.get('q'));
+	const today = toLocalDate(new Date());
+	const [items, loans] = await Promise.all([
+		listItems(getDb(), scope, { kind, mine, q: q || null }),
+		listMyLoans(getDb(), scope)
+	]);
+	const shown = (loan: ItemLoan) => ({
+		...loan,
+		returnWhen: loan.returnBy
+			? formatDay(new Date(`${loan.returnBy}T12:00:00Z`), locals.lang)
+			: null,
+		returnState: loan.returnBy ? returnState(loan.returnBy, today) : null
+	});
 	return {
 		kind,
 		mine,
 		q,
-		items: await listItems(getDb(), scope, { kind, mine, q: q || null })
+		items,
+		loans: { borrowed: loans.borrowed.map(shown), lent: loans.lent.map(shown) }
 	};
 };
 
