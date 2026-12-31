@@ -30,8 +30,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	});
 </script>
 
+{#snippet loans(heading: string, id: string, list: typeof data.loans.borrowed)}
+	{#if list.length}
+		<section aria-labelledby={id}>
+			<h2 {id}>{heading}</h2>
+			<ul>
+				{#each list as loan (loan.id)}
+					<li>
+						<!-- resolve() takes no query with a route that has a parameter. -->
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={resolve('/(groep)/uitleen/[id]', { id: loan.id }) + data.query}>{loan.title}</a
+						>
+						{#if loan.returnBy}
+							<span>{t.returnBy} {loan.returnWhen}</span>
+							{#if loan.returnState}
+								<span class="tag">{t.returnStates[loan.returnState]}</span>
+							{/if}
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/snippet}
+
 <GroupScreen {data} title={t.title}>
 	<h1>{t.title}</h1>
+
+	{#if data.loans.borrowed.length || data.loans.lent.length}
+		<div class="loans">
+			{@render loans(t.loans.borrowed, 'loans-borrowed', data.loans.borrowed)}
+			{@render loans(t.loans.lent, 'loans-lent', data.loans.lent)}
+		</div>
+	{/if}
 
 	<details open={!!form?.error}>
 		<summary>{t.write}</summary>
@@ -229,5 +260,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		align-items: center;
 		gap: 6px;
 		color: var(--accent);
+	}
+
+	.loans {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.loans section {
+		padding-left: 14px;
+		border-left: 2px solid var(--rule);
+	}
+
+	.loans h2 {
+		font-size: var(--text-m);
+	}
+
+	.loans ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.loans li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
 	}
 </style>

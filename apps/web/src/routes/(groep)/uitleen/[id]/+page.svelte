@@ -36,6 +36,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			at={data.item.createdAt}
 			edited={data.item.edited}
 		/>
+		{#if data.item.returnBy}
+			<p class="return">
+				{t.returnBy}
+				<time datetime={data.item.returnBy}>{data.item.returnWhen}</time>
+				{#if data.item.returnState}
+					<span class="tag">{t.returnStates[data.item.returnState]}</span>
+				{/if}
+			</p>
+		{/if}
 		{#if data.item.description}<p class="text">{data.item.description}</p>{/if}
 	</article>
 
@@ -87,6 +96,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				{/each}
 			</select>
 			<p class="hint" id="item-status-hint">{t.statusHint}</p>
+			<div class="input">
+				<label for="item-return-by">{t.returnBy} <span class="hint">({t.optional})</span></label>
+				<input
+					id="item-return-by"
+					name="return_by"
+					type="date"
+					class="field"
+					value={data.item.returnBy ?? ''}
+				/>
+			</div>
 			<button type="submit" class="btn">{t.save}</button>
 		</form>
 		<section class="part" aria-labelledby="requests-heading">
@@ -181,6 +200,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		color: var(--body);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+
+	.return {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
 	}
 
 	.requests {

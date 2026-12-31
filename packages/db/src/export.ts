@@ -137,6 +137,7 @@ export interface AccountActivity {
 		title: string;
 		description: string;
 		status: ItemStatus;
+		returnBy: string | null;
 		createdAt: string;
 		updatedAt: string;
 	}[];
@@ -226,6 +227,7 @@ export interface GroupItem {
 	title: string;
 	description: string;
 	status: ItemStatus;
+	returnBy: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -581,6 +583,7 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 				title: items.title,
 				description: items.description,
 				status: items.status,
+				returnBy: items.returnBy,
 				createdAt: items.createdAt,
 				updatedAt: items.updatedAt
 			})

@@ -2,8 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { fail, redirect } from '@sveltejs/kit';
-import { createItem, hasSqlState, listItems, type ItemKind } from '@closeknit/db';
+import {
+	createItem,
+	hasSqlState,
+	listItems,
+	listMyLoans,
+	type ItemKind,
+	type ItemLoan
+} from '@closeknit/db';
 import { LIMITS, cleanLine, cleanSearch, cleanText } from '#lib/group-input.js';
+import { formatDay } from '#lib/i18n/groups.js';
+import { returnState } from '#lib/item-return.js';
+import { toLocalDate } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { itemsPerUser } from '#lib/server/rate-limit.js';

@@ -34,6 +34,8 @@ export interface Item {
 	createdAt: Date;
 	/** When the owner last changed the title or description; null until then. */
 	editedAt: Date | null;
+	/** The agreed day it should come back (`YYYY-MM-DD`), while lent; null when none. */
+	returnBy: string | null;
 	/** The signed-in user asked for it. */
 	requested: boolean;
 	/** How many people asked; only for the owner, otherwise null. */
@@ -52,6 +54,13 @@ export interface NewItem {
 	kind: ItemKind;
 	title: string;
 	description: string;
+}
+
+/** A thing on loan, from the view of who borrowed it or who lent it out. */
+export interface ItemLoan {
+	id: string;
+	title: string;
+	returnBy: string | null;
 }
 
 /** Most things in the list. */
@@ -77,7 +86,8 @@ async function selectItems(tx: Tx, where: SQL | undefined, limit: number): Promi
 			status: items.status,
 			ownerActive: sql<boolean>`app.is_active_actor(${items.ownerActorId})`,
 			createdAt: items.createdAt,
-			editedAt: items.editedAt
+			editedAt: items.editedAt,
+			returnBy: items.returnBy
 		})
 		.from(items)
 		.where(where)
@@ -180,14 +190,49 @@ export function updateItem(
 	return call(db, scope, sql`app.update_item(${itemId}::uuid, ${item.title}, ${item.description})`);
 }
 
-/** Only for the owner of the thing; false for anybody else. */
+/**
+ * Only for the owner of the thing; false for anybody else. `returnBy` is the day
+ * it should come back while lent; null clears it, and without the status lent it
+ * is ignored.
+ */
 export function setItemStatus(
 	db: Db,
 	scope: GroupScope,
 	itemId: string,
-	status: ItemStatus
+	status: ItemStatus,
+	returnBy: string | null = null
 ): Promise<boolean> {
-	return call(db, scope, sql`app.set_item_status(${itemId}::uuid, ${status})`);
+	return call(db, scope, sql`app.set_item_status(${itemId}::uuid, ${status}, ${returnBy}::date)`);
+}
+
+/** What the signed-in user borrowed (lent to them) and what they lent out, while lent. */
+export async function listMyLoans(
+	db: Db,
+	scope: GroupScope
+): Promise<{ borrowed: ItemLoan[]; lent: ItemLoan[] }> {
+	return withContext(db, scope, async (tx) => {
+		const own = sql`${itemRequests.requesterActorId} in (select a.id from actors a)`;
+		const order = sql`${items.returnBy} asc nulls last, ${items.title} asc, ${items.id} asc`;
+		const borrowed = await tx
+			.select({ id: items.id, title: items.title, returnBy: items.returnBy })
+			.from(items)
+			.innerJoin(itemRequests, eq(itemRequests.itemId, items.id))
+			.where(
+				and(
+					eq(items.groupId, scope.groupId),
+					eq(itemRequests.groupId, scope.groupId),
+					eq(items.status, 'lent'),
+					own
+				)
+			)
+			.orderBy(order);
+		const lent = await tx
+			.select({ id: items.id, title: items.title, returnBy: items.returnBy })
+			.from(items)
+			.where(and(eq(items.groupId, scope.groupId), eq(items.status, 'lent'), isOwn))
+			.orderBy(order);
+		return { borrowed, lent };
+	});
 }
 
 /** Asks for a thing. False if it is not available, one's own, or already asked for. */

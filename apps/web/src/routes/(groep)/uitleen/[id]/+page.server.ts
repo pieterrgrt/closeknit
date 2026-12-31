@@ -5,6 +5,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	deleteItem,
 	getItem,
+	hasSqlState,
 	requestItem,
 	setItemStatus,
 	updateItem,
@@ -12,8 +13,10 @@ import {
 	type ItemStatus
 } from '@closeknit/db';
 import { LIMITS, cleanLine, cleanText, parseId } from '#lib/group-input.js';
-import { formatMoment } from '#lib/i18n/groups.js';
+import { formatDay, formatMoment } from '#lib/i18n/groups.js';
 import { itemText } from '#lib/i18n/items.js';
+import { returnState } from '#lib/item-return.js';
+import { parseLocalDate, toLocalDate } from '#lib/local-time.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { requestsPerUser, writesPerUser } from '#lib/server/rate-limit.js';
@@ -32,10 +35,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		...row,
 		when: formatMoment(row.createdAt, locals.lang)
 	});
+	const today = toLocalDate(new Date());
 	return {
 		item: {
 			...dated(found.item),
 			edited: found.item.editedAt ? formatMoment(found.item.editedAt, locals.lang) : null,
+			returnWhen: found.item.returnBy
+				? formatDay(new Date(`${found.item.returnBy}T12:00:00Z`), locals.lang)
+				: null,
+			returnState: found.item.returnBy ? returnState(found.item.returnBy, today) : null,
 			removable: found.item.mine || isAdmin
 		},
 		requests: found.requests.map(dated)
@@ -47,13 +55,22 @@ export const actions: Actions = {
 	status: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);
 		const id = itemId(params);
-		const status = String((await request.formData()).get('status') ?? '');
-		if (
-			!Object.hasOwn(itemText.nl.statuses, status) ||
-			!(await setItemStatus(getDb(), scope, id, status as ItemStatus))
-		) {
+		const data = await request.formData();
+		const status = String(data.get('status') ?? '');
+		const typedReturn = String(data.get('return_by') ?? '').trim();
+		const returnBy = typedReturn ? parseLocalDate(typedReturn) : null;
+		if (typedReturn && !returnBy) return fail(400, { error: 'returnBy' as const });
+		if (!Object.hasOwn(itemText.nl.statuses, status)) {
 			return fail(400, { error: 'notAllowed' as const });
 		}
+		let saved: boolean;
+		try {
+			saved = await setItemStatus(getDb(), scope, id, status as ItemStatus, returnBy);
+		} catch (cause) {
+			if (hasSqlState(cause, '22023')) return fail(400, { error: 'returnBy' as const });
+			throw cause;
+		}
+		if (!saved) return fail(400, { error: 'notAllowed' as const });
 		redirect(303, `/uitleen/${id}${langQuery(url)}`);
 	},
 	edit: async ({ request, params, locals, url }) => {
