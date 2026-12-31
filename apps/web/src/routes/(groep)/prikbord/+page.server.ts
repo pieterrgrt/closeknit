@@ -10,6 +10,7 @@ import {
 	listPosts,
 	listSubgroups,
 	markSeen,
+	reactionsFor,
 	type Post
 } from '@closeknit/db';
 import { ORIGIN } from '$app/env/private';
@@ -18,6 +19,7 @@ import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { mailUrgent } from '#lib/server/mail.js';
+import { takeReaction } from '#lib/server/react.js';
 import { urgentPerGroup, urgentPerUser, writesPerUser } from '#lib/server/rate-limit.js';
 import { groupUrl, siteRoot } from '#lib/server/site.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -34,8 +36,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		listPosts(getDb(), scope, { subgroupId: floor, before, q: q || null }),
 		markSeen(getDb(), scope, 'board')
 	]);
+	const reactions = await reactionsFor(getDb(), scope, 'post', [
+		...board.pinned.map((post) => post.id),
+		...board.posts.map((post) => post.id)
+	]);
 	const dated = (post: Post) => ({
 		...post,
+		reactions: reactions.get(post.id)!,
 		when: formatMoment(post.createdAt, locals.lang),
 		edited: post.editedAt ? formatMoment(post.editedAt, locals.lang) : null
 	});
@@ -44,6 +51,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		floor,
 		q,
 		firstPage: before === null,
+		before,
 		since,
 		pinned: board.pinned.map(dated),
 		posts: board.posts.map(dated),
@@ -52,6 +60,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
+	react: async ({ request, locals }) => {
+		const { scope } = requireGroup(locals);
+		return takeReaction(scope, await request.formData(), 'post');
+	},
 	post: async ({ request, locals, url }) => {
 		const { scope, group } = requireGroup(locals);
 		const data = await request.formData();

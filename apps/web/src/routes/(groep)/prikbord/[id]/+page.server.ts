@@ -8,6 +8,7 @@ import {
 	deletePost,
 	getPost,
 	hasSqlState,
+	reactionsFor,
 	setPinned,
 	updateComment,
 	updatePost
@@ -17,6 +18,7 @@ import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
 import { writesPerUser } from '#lib/server/rate-limit.js';
+import { takeReaction } from '#lib/server/react.js';
 import { takeRemoval } from '#lib/server/remove.js';
 import { takeReport } from '#lib/server/report.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,8 +38,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		edited: row.editedAt ? formatMoment(row.editedAt, locals.lang) : null,
 		removable: row.mine || isAdmin
 	});
+	const reactions = await reactionsFor(getDb(), scope, 'post', [found.post.id]);
 	return {
-		post: shown(found.post),
+		post: { ...shown(found.post), reactions: reactions.get(found.post.id)! },
 		comments: found.comments.map(shown)
 	};
 };
@@ -45,6 +48,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 // Who may pin and delete is checked in the database: the policies on `posts` and
 // `comments`, and `app.remove_with_reason()`.
 export const actions: Actions = {
+	react: async ({ request, params, locals }) => {
+		const { scope } = requireGroup(locals);
+		postId(params);
+		return takeReaction(scope, await request.formData(), 'post');
+	},
 	comment: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);
 		const id = postId(params);
