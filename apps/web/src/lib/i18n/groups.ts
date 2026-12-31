@@ -619,7 +619,8 @@ const fr: typeof nl = {
 	activeInvites: 'Invitations en cours',
 	noInvites: 'Il n’y a aucune invitation en cours.',
 	madeOn: (date) => `Créée le ${date}`,
-	used: (uses, max) => (max === null ? `${uses} fois utilisée` : `${uses} fois utilisée sur ${max}`),
+	used: (uses, max) =>
+		max === null ? `${uses} fois utilisée` : `${uses} fois utilisée sur ${max}`,
 	revoke: 'Retirer',
 	revokeLabel: (date) => `Retirer l’invitation du ${date}`,
 
