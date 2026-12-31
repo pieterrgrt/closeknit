@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the calendar, in Dutch, English and German; see login.ts. */
+/** Texts for the calendar, in Dutch, English, German and French; see login.ts. */
 
 import { locales, type Lang } from './login.js';
 
@@ -280,7 +280,103 @@ const de: typeof nl = {
 	}
 };
 
-export const eventText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	title: 'Calendrier',
+	write: 'Ajouter une activité',
+	eventTitle: 'Titre',
+	starts: 'Début',
+	ends: 'Fin',
+	timeHint: 'Heure en France et en Allemagne.',
+	location: 'Lieu',
+	capacity: 'Nombre maximal de participants',
+	capacityHint: 'Entre 1 et 500. Laissez vide s’il n’y a pas de maximum.',
+	description: 'Description',
+	optional: 'peut rester vide',
+	repeat: 'Se répète',
+	repeatNone: 'Non',
+	repeatWeekly: 'Chaque semaine',
+	repeatEveryTwoWeeks: 'Toutes les deux semaines',
+	until: 'Jusqu’au',
+	untilHint: 'La dernière date à laquelle l’activité revient.',
+	audience: 'Pour',
+	everyone: 'Tout le groupe',
+	audienceHint: 'Une activité pour votre étage n’est visible que par les membres de cet étage.',
+	edit: 'Modifier',
+	save: 'Enregistrer',
+	edited: (when) => `modifié ${when}`,
+	publish: 'Publier',
+	filter: 'Afficher',
+	all: 'Tout',
+	upcoming: 'À venir',
+	past: 'Passées',
+	empty: 'Il n’y a rien dans le calendrier.',
+	older: 'Activités précédentes',
+	newest: 'Retour à ce qui vient',
+	back: 'Retour au calendrier',
+	canceled: 'Annulée',
+	seriesOf: (n) => `Fait partie d’une série de ${n}`,
+	cancelSeries: 'Annuler toute la série',
+	cancelSeriesWarning:
+		'Toutes les activités à venir de cette série sont annulées. Ce qui est déjà passé reste tel quel. Cette action est irréversible.',
+	addToCalendar: 'Ajouter à mon calendrier',
+	by: 'Publié par',
+	counts: (going, maybe) =>
+		[
+			going === 0
+				? 'Personne n’est encore inscrit'
+				: going === 1
+					? '1 personne vient'
+					: `${going} personnes viennent`,
+			maybe ? `${maybe} peut-être` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	capacityCount: (going, capacity) => `${going} sur ${capacity} viennent`,
+	full: 'Complet',
+	fullHint: 'Il n’y a plus de place. Vous pouvez encore choisir « peut-être ».',
+	yourAnswer: { going: 'Vous venez.', maybe: 'Vous venez peut-être.' },
+	attendance: 'Vous venez ?',
+	going: 'Je viens',
+	maybe: 'Peut-être',
+	withdraw: 'Se désinscrire',
+	who: 'Qui vient',
+	maybeWho: 'Peut-être',
+	you: 'vous',
+	cancel: 'Annuler',
+	cancelWarning:
+		'L’activité reste dans le calendrier comme annulée. Cette action est irréversible.',
+	remove: 'Supprimer',
+	removeEvent: 'Supprimer l’activité',
+	removeWarning: 'L’activité et les inscriptions disparaîtront. Cette action est irréversible.',
+	subscribe: 'S’abonner',
+	subscribeLead: 'Quiconque a ce lien peut voir le calendrier du groupe, même sans se connecter.',
+	makeFeed: 'Créer un lien',
+	newFeed: 'Créer un nouveau lien',
+	feedOnce:
+		'Vous ne voyez ce lien que maintenant. Avec un nouveau lien, l’ancien ne fonctionne plus. Si vous quittez le groupe, le lien s’arrête.',
+	feedLink: 'Lien vers le calendrier',
+	copy: 'Copier le lien',
+	copied: 'Copié.',
+	copyFailed: 'La copie n’a pas fonctionné. Sélectionnez le lien et copiez-le vous-même.',
+	errors: {
+		title: 'Saisissez un titre de 120 caractères au maximum.',
+		starts: 'Choisissez un début encore à venir et au plus un an plus tard.',
+		ends: 'La fin doit être après le début.',
+		location: 'Le lieu peut comporter 120 caractères au maximum.',
+		capacity: 'Saisissez un maximum de 1 à 500, ou laissez vide.',
+		capacityBelowAnswers:
+			'Le maximum ne peut pas être inférieur au nombre de personnes qui viennent déjà.',
+		description: 'La description peut comporter 2000 caractères au maximum.',
+		repeat: 'Choisissez à quelle fréquence l’activité revient.',
+		until:
+			'Choisissez une date de fin à partir du début, dans un délai d’un an et 26 fois au maximum.',
+		tooFast: 'Cela a fait beaucoup en peu de temps. Réessayez dans un quart d’heure.',
+		full: 'L’activité est complète. Vous pouvez encore répondre « peut-être ».',
+		notAllowed: 'Ce n’est pas possible (plus).'
+	}
+};
+
+export const eventText: Record<Lang, typeof nl> = { nl, en, de, fr };
 
 const format = (lang: Lang, options: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat(locales[lang], {

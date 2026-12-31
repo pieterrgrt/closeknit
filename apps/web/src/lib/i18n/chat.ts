@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the chat, in Dutch, English and German; see login.ts. */
+/** Texts for the chat, in Dutch, English, German and French; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -100,4 +100,37 @@ const de: typeof nl = {
 	}
 };
 
-export const chatText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	title: 'Chat',
+	channels: 'Conversations',
+	wholeGroup: 'Tout le groupe',
+	wholeGroupNote: 'Pour tout le monde dans le groupe',
+	floorNote: 'Uniquement pour les personnes qui habitent à cet étage',
+	noFloor:
+		'Choisissez votre étage sur la page Groupe ; la discussion de cet étage apparaîtra alors ici aussi.',
+	back: 'Toutes les conversations',
+	empty: 'Pas encore de message.',
+	search: 'Rechercher',
+	searchButton: 'Rechercher',
+	noSearchResults: (q) => `Aucun message trouvé pour « ${q} ».`,
+	clearSearch: 'Effacer la recherche',
+	older: 'Messages plus anciens',
+	newest: 'Messages plus récents',
+	message: (channel) => `Message à ${channel}`,
+	send: 'Envoyer',
+	you: 'Vous',
+	edit: 'Modifier',
+	save: 'Enregistrer',
+	editMessage: 'Modifier le message',
+	edited: (when) => `modifié ${when}`,
+	remove: (name) => `Supprimer le message de ${name}`,
+	removeOwn: 'Supprimer mon message',
+	errors: {
+		message: 'Saisissez un message de 2000 caractères au maximum.',
+		tooFast:
+			'Vous avez envoyé beaucoup de messages en peu de temps. Réessayez dans un quart d’heure.',
+		notAllowed: 'Ce n’est pas possible (plus).'
+	}
+};
+
+export const chatText: Record<Lang, typeof nl> = { nl, en, de, fr };

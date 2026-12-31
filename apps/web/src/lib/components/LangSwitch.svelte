@@ -10,7 +10,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 	let { lang }: { lang: Lang } = $props();
 
-	const label = { nl: 'Taal', en: 'Language', de: 'Sprache' } satisfies Record<Lang, string>;
+	const label = { nl: 'Taal', en: 'Language', de: 'Sprache', fr: 'Langue' } satisfies Record<
+		Lang,
+		string
+	>;
 
 	function inLang(target: Lang): `?${string}` {
 		const query = new SvelteURLSearchParams(page.url.search);

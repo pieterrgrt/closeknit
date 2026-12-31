@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for groups, members and invitations, in Dutch, English and German; see login.ts. */
+/** Texts for groups, members and invitations, in Dutch, English, German and French; see login.ts. */
 
 import type { Role } from '@closeknit/db';
 import { locales, type Lang } from './login.js';
@@ -474,7 +474,171 @@ const de: typeof nl = {
 	openGroup: 'Gruppe öffnen'
 };
 
-export const groupText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	account: 'Compte',
+	save: 'Enregistrer',
+	remove: 'Supprimer',
+	optional: 'peut rester vide',
+
+	groupsTitle: 'Vos groupes',
+	noGroups:
+		'Vous ne faites encore partie d’aucun groupe. Vous avez une invitation ? Ouvrez le lien ou scannez le code QR.',
+	waiting: 'En attente d’approbation',
+	newGroup: 'Nouveau groupe',
+
+	groupName: 'Nom du groupe',
+	address: 'Adresse',
+	addressHint:
+		'Lettres minuscules, chiffres et tirets. L’adresse ne peut pas être modifiée plus tard.',
+	type: 'Type de groupe',
+	types: { building: 'Immeuble', association: 'Association', other: 'Autre' },
+	floors: 'Étages',
+	floorsHint: 'Un par ligne. Vous pouvez aussi les ajouter plus tard.',
+	requireApproval: 'Approuver d’abord les nouveaux membres',
+	yourName: 'Votre nom',
+	yourNameHint: 'C’est ainsi que les autres membres vous voient.',
+	create: 'Créer le groupe',
+	termsHint: 'Tout ce que publient les membres est soumis aux',
+	termsLink: 'conditions',
+	errors: {
+		name: 'Saisissez un nom de 80 caractères au maximum.',
+		displayName: 'Saisissez votre nom, 60 caractères au maximum.',
+		floors: '60 étages au maximum, avec des noms de 60 caractères au maximum.',
+		unit: 'Le numéro de logement peut comporter 20 caractères au maximum.',
+		slugFormat:
+			'L’adresse comporte 3 à 40 caractères : lettres minuscules, chiffres et tirets simples entre eux.',
+		slugReserved: 'Cette adresse n’est pas disponible. Choisissez-en une autre.',
+		slugTaken: 'Cette adresse est déjà utilisée. Choisissez-en une autre.',
+		tooManyGroups: 'Vous gérez déjà dix groupes, c’est le maximum.',
+		floor: 'Saisissez un nom de 60 caractères au maximum.',
+		floorExists: 'Cet étage existe déjà.',
+		invite: 'Choisissez une durée de validité et un nombre entre 1 et 1000.',
+		notAllowed: 'Ce n’est pas possible (plus).',
+		groupNameMismatch: 'Le nom ne correspond pas. Saisissez exactement le nom du groupe.',
+		ownsTooMany: 'Cette personne gère déjà dix groupes. Choisissez quelqu’un d’autre.',
+		tooManyAttempts: 'Trop de tentatives. Réessayez dans un quart d’heure.'
+	},
+
+	navHome: 'Groupe',
+	navBoard: 'Tableau d’affichage',
+	navChat: 'Chat',
+	navEvents: 'Calendrier',
+	navPolls: 'Sondages',
+	navItems: 'Prêt',
+	navMembers: 'Membres',
+	navInvite: 'Inviter',
+	navReports: 'Signalements',
+	newCount: (n) => (n > 9 ? '9+' : String(n)),
+	newBoardLabel: (n) =>
+		n > 9
+			? 'plus de 9 nouveaux messages'
+			: n === 1
+				? '1 nouveau message'
+				: `${n} nouveaux messages`,
+	newChatLabel: (n) =>
+		n > 9
+			? 'plus de 9 nouveaux messages dans le chat'
+			: n === 1
+				? '1 nouveau message dans le chat'
+				: `${n} nouveaux messages dans le chat`,
+	newEventsLabel: (n) =>
+		n > 9
+			? 'plus de 9 nouvelles activités'
+			: n === 1
+				? '1 nouvelle activité'
+				: `${n} nouvelles activités`,
+	isNew: 'Nouveau',
+	allGroups: 'Tous vos groupes',
+	memberCount: (n) => (n === 1 ? '1 membre' : `${n} membres`),
+	pendingCount: (n) =>
+		n === 1 ? '1 personne attend une approbation' : `${n} personnes attendent une approbation`,
+	yourFloor: 'Votre étage',
+	noFloor: 'Aucun',
+	urgentMail: 'E-mail pour les messages urgents',
+	urgentMailHint:
+		'Vous manquez alors un signalement de fuite par e-mail ; le message reste sur le tableau d’affichage.',
+	manageFloors: 'Gérer les étages',
+	addFloor: 'Ajouter un étage',
+	add: 'Ajouter',
+	removeFloor: (name) => `Supprimer l’étage ${name}`,
+	eventsHeading: 'Activités',
+	boardHeading: 'Tableau d’affichage',
+	pollsHeading: 'Sondages',
+	seeAll: 'Tout voir',
+	noEvents: 'Aucune activité prévue.',
+	noPosts: 'Il n’y a encore rien sur le tableau d’affichage.',
+	noPolls: 'Il n’y a aucun sondage ouvert.',
+	forFloor: (name) => `Pour ${name}`,
+
+	members: 'Membres',
+	pending: 'En attente d’approbation',
+	approve: 'Accepter',
+	approveLabel: (name) => `Accepter ${name}`,
+	decline: 'Refuser',
+	declineLabel: (name) => `Refuser ${name}`,
+	you: 'vous',
+	noName: 'Sans nom',
+	unit: 'Numéro de logement',
+	unitShort: (unit) => `n° ${unit}`,
+	roles: { owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre' },
+	removeMemberLabel: (name) => `Supprimer ${name}`,
+	removeWarning:
+		'Cette personne n’a plus accès au groupe. Un lien d’invitation encore valable continue de fonctionner ; retirez-le si nécessaire.',
+	leave: 'Quitter le groupe',
+	leaveWarning:
+		'Vous n’aurez plus accès au groupe après cela. Vous pouvez revenir avec une nouvelle invitation.',
+	left: (name) => `Vous ne faites plus partie de ${name}.`,
+	makeOwner: 'Faire propriétaire',
+	makeOwnerLabel: (name) => `Faire de ${name} le propriétaire`,
+	makeOwnerWarning: (name) =>
+		`${name} devient propriétaire et vous administrateur. Seul ${name} peut ensuite annuler cela.`,
+	deleteGroup: 'Supprimer le groupe',
+	deleteGroupWarning:
+		'Tout dans le groupe disparaît, pour tout le monde : membres, tableau d’affichage, chat et signalements. Cette action est irréversible. Vous pouvez d’abord télécharger les données du groupe sur la page Groupe.',
+	deleteGroupName: (name) => `Pour confirmer, saisissez le nom du groupe : ${name}`,
+	deletedGroup: (name) => `${name} a été supprimé.`,
+
+	invite: 'Inviter',
+	inviteLead: 'Quiconque a le lien ou le code QR peut devenir membre.',
+	inviteLeadApproval: 'Quiconque a le lien ou le code QR peut demander à devenir membre.',
+	validFor: 'Valable',
+	days: (n) => `${n} jours`,
+	maxUses: 'Combien de personnes',
+	makeInvite: 'Créer un lien et un code QR',
+	inviteReady: 'Invitation',
+	inviteOnce: 'Vous ne voyez ce lien que maintenant. Copiez-le ou imprimez-le avant de continuer.',
+	inviteLink: 'Lien',
+	copy: 'Copier le lien',
+	copied: 'Copié.',
+	copyFailed: 'La copie n’a pas fonctionné. Sélectionnez le lien et copiez-le vous-même.',
+	share: 'Partager',
+	print: 'Imprimer',
+	posterLead: 'Scannez le code pour devenir membre.',
+	qrLabel: 'Code QR avec le lien d’invitation',
+	validUntil: (date) => `Valable jusqu’au ${date} inclus`,
+	activeInvites: 'Invitations en cours',
+	noInvites: 'Il n’y a aucune invitation en cours.',
+	madeOn: (date) => `Créée le ${date}`,
+	used: (uses, max) => (max === null ? `${uses} fois utilisée` : `${uses} fois utilisée sur ${max}`),
+	revoke: 'Retirer',
+	revokeLabel: (date) => `Retirer l’invitation du ${date}`,
+
+	joinTitle: 'Invitation',
+	join: 'Devenir membre',
+	askToJoin: 'Demander à devenir membre',
+	joinApproval: 'Un administrateur vous acceptera ensuite.',
+	joinSignIn: 'Connectez-vous d’abord avec votre adresse e-mail. Vous reviendrez ensuite ici.',
+	signIn: 'Se connecter',
+	badInvite:
+		'Cette invitation ne fonctionne pas (plus). Demandez-en une nouvelle à l’administrateur.',
+	joined: (name) => `Vous faites partie de ${name}`,
+	joinPending: 'Votre demande a été envoyée',
+	joinPendingLead: (name) =>
+		`Un administrateur de ${name} doit encore vous accepter. Ensuite, le groupe apparaîtra dans vos groupes.`,
+	openGroup: 'Ouvrir le groupe'
+};
+
+export const groupText: Record<Lang, typeof nl> = { nl, en, de, fr };
 export type GroupError = keyof typeof nl.errors;
 
 /** A date such as 16 dec 2026, the same on the server and in the browser. */

@@ -21,8 +21,8 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.spec.
 	eager: true
 });
 
-// The privacy statement, the terms and the translation of the legal notice are in Dutch and
-// English only; login.ts also has a list of names per language.
+// The privacy statement and the terms are in Dutch and English only; login.ts also has a list
+// of names per language.
 const texts = Object.entries(modules)
 	.filter(([file]) => file !== './legal.ts')
 	.flatMap(([file, exported]) =>

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Texts for the home page, in Dutch, English and German; see login.ts. The page names
+ * Texts for the home page, in Dutch, English, German and French; see login.ts. The page names
  * only what works today. What stands behind the windows is made up and could be
  * a message on the notice board or in a chat; keep it that way.
  */
@@ -148,4 +148,61 @@ const de: typeof nl = {
 	openSource: 'Quellcode auf GitHub'
 };
 
-export const homeText = { nl, en, de } satisfies Record<Lang, typeof nl>;
+const fr: typeof nl = {
+	description: 'Un lieu de rencontre privé et open source pour votre immeuble, hébergé en Europe.',
+	signIn: 'Se connecter',
+	windows: 'Fenêtres d’une maison d’exemple',
+	example: 'Exemple',
+	house: 'Ahorn 12',
+	houseNote: 'Une maison inventée.',
+	tap: 'Touchez une fenêtre.',
+	behind: [
+		{
+			title: 'Échelle à prêter, 3 mètres',
+			note: 'Lena, quatrième étage, sur le tableau d’affichage'
+		},
+		{ title: 'Qui a une perceuse ?', note: 'Jonas, deuxième étage, sur le tableau d’affichage' },
+		{ title: 'Apéritif sur le toit', note: 'Jeudi à 19 h, sur le tableau d’affichage' },
+		{ title: 'Colis pour Weber', note: 'Mira, premier étage, dans le chat' },
+		{ title: 'Ranger la cave à vélos', note: 'Samedi à 10 h, sur le tableau d’affichage' },
+		{ title: 'Qui a la clé de la cave ?', note: 'Sam, rez-de-chaussée, dans le chat' },
+		{ title: 'Eau coupée', note: 'Mardi de 9 h à 12 h, épinglé sur le tableau d’affichage' },
+		{
+			title: 'La musique peut-elle être un peu moins forte ?',
+			note: 'Dans le chat du troisième étage'
+		},
+		{ title: 'Boutures en trop', note: 'Sanne, rez-de-chaussée, sur le tableau d’affichage' }
+	],
+	lead: 'Pantoffel est un lieu privé pour les personnes d’un même immeuble, avec un tableau d’affichage et un chat par étage. Seuls les membres voient ce qui s’y trouve.',
+	worksHeading: 'Ce qui fonctionne',
+	works: [
+		[
+			'Tableau d’affichage',
+			'Des messages pour tout l’immeuble ou pour un seul étage, avec des réponses. Pour ce qui est urgent, aussi un e-mail.'
+		],
+		['Chat', 'Un pour tout l’immeuble et un par étage.'],
+		['Calendrier', 'Des activités auxquelles vous inscrivez.'],
+		['Sondages', 'Le résultat montre des nombres, pas des noms.'],
+		['Prêt entre voisins', 'Des objets à prêter ou à donner.'],
+		[
+			'Inviter',
+			'Avec un lien ou un code QR. Un administrateur peut approuver d’abord les nouveaux membres.'
+		],
+		[
+			'Signaler',
+			'Les membres signalent un message ou une réponse sur le tableau d’affichage ou un message dans le chat ; les administrateurs décident et donnent une raison. Sans compte, utilisez le formulaire sous Signaler.'
+		],
+		[
+			'Télécharger',
+			'Tout ce que vous avez saisi, écrit et choisi vous-même, sous forme de fichier.'
+		]
+	],
+	demoHeading: 'Exemple',
+	demo: 'Ahorn 12, à parcourir vous-même. Rien n’est enregistré.',
+	openDemo: 'Ouvrir l’exemple',
+	sourceHeading: 'Code source',
+	source: 'Pantoffel est open source (AGPL-3.0) et hébergé en Europe.',
+	openSource: 'Code source sur GitHub'
+};
+
+export const homeText = { nl, en, de, fr } satisfies Record<Lang, typeof nl>;

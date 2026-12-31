@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting and deciding on reports, in Dutch, English and German; see login.ts. */
+/** Texts for reporting and deciding on reports, in Dutch, English, German and French; see login.ts. */
 
 import type { ReportReason, ReportStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -216,7 +216,78 @@ const de: typeof nl = {
 	}
 };
 
-export const reportText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	report: 'Signaler',
+	reportPost: 'Signaler le message',
+	reportComment: (name) => `Signaler la réponse de ${name}`,
+	reportLead:
+		'Un propriétaire ou un administrateur du groupe examine le signalement. Il ne voit pas qui a signalé, ni l’auteur. S’ils ne décident rien après sept jours, Pantoffel l’examine.',
+	reportFloorLead:
+		'Le propriétaire et les administrateurs voient alors ce seul message, même s’ils n’habitent pas à cet étage. Ils ne voient pas le reste du chat.',
+	reportMessage: (name) => `Signaler le message dans le chat de ${name}`,
+	why: 'Pourquoi ?',
+	reasons: {
+		illegal: 'C’est punissable ou illicite',
+		harassment: 'Cela insulte, menace ou harcèle quelqu’un',
+		privacy: 'Cela partage les données ou les photos de quelqu’un sans son consentement',
+		spam: 'C’est de la publicité ou du spam',
+		other: 'Autre chose'
+	},
+	explanation: 'Explication',
+	explanationHint:
+		'Peut rester vide. Pour quelque chose de punissable : dites le plus précisément possible quoi et pourquoi.',
+	send: 'Envoyer le signalement',
+	sent: 'Signalé. Sous Signalements, vous verrez ce qui en advient.',
+
+	title: 'Signalements',
+	openTitle: 'À examiner',
+	openLead:
+		'Voyez s’il faut le retirer. Vos raisons sont lues par la personne qui a signalé et, si le contenu est retiré, par l’auteur. Vous ne voyez pas qui a signalé.',
+	noOpen: 'Il n’y a rien à examiner.',
+	reportedAt: (when) => `signalé ${when}`,
+	writtenAt: (when) => `écrit ${when}`,
+	gone: 'Déjà supprimé.',
+	open: 'Ouvrir',
+	decision: 'Décision',
+	remove: 'Supprimer',
+	keep: 'Laisser',
+	decisionReason: 'Raisons',
+	decisionHint: 'Bref et factuel : ce qui est écrit et pourquoi c’est permis ou non.',
+	decide: 'Enregistrer la décision',
+	removeWarning: 'Supprimer est définitif, avec les réponses.',
+	removeForGood: 'Supprimer est définitif.',
+	removeHint:
+		'Bref et factuel : pourquoi cela doit disparaître. L’auteur le lit sous Signalements, et la personne qui a signalé aussi.',
+
+	mineTitle: 'Vos signalements',
+	noMine: 'Vous n’avez rien signalé.',
+	status: {
+		open: 'En cours d’examen',
+		removed: 'Supprimé',
+		kept: 'Reste affiché'
+	},
+
+	removalsTitle: 'Contenus supprimés de vous',
+	removalsLead:
+		'Ceci a été retiré, après un signalement ou sans. Si un propriétaire ou un administrateur du groupe l’a fait et que vous n’êtes pas d’accord, discutez-en avec eux.',
+	byOperator: (contact) =>
+		`Pantoffel a pris cette décision, pas votre groupe. Pas d’accord ? Écrivez à ${contact}.`,
+	removalLine: (kind, written, decided) => `${kind} du ${written}, supprimé ${decided}`,
+	groundLabel: 'Signalé comme',
+
+	errors: {
+		explanation: 'L’explication peut comporter 2000 caractères au maximum.',
+		reason: 'Choisissez pourquoi vous le signalez.',
+		decisionReason: 'Écrivez des raisons de 2000 caractères au maximum.',
+		decision: 'Choisissez supprimer ou laisser.',
+		own: 'Vous pouvez supprimer vous-même votre propre message.',
+		tooFast:
+			'Vous avez fait beaucoup de signalements en peu de temps. Réessayez dans un quart d’heure.',
+		notAllowed: 'Ce n’est pas possible (plus).'
+	}
+};
+
+export const reportText: Record<Lang, typeof nl> = { nl, en, de, fr };
 
 /**
  * The e-mail to owners and admins about a new report, in both languages. It does

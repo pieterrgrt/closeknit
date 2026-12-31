@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the demo, in Dutch, English and German; see login.ts. */
+/** Texts for the demo, in Dutch, English, German and French; see login.ts. */
 
 import type { Accent, ItemKind } from '#lib/demo/data.js';
 import { joinNames } from '#lib/demo/format.js';
@@ -471,4 +471,154 @@ const de: typeof nl = {
 	}
 };
 
-export const demoText = { nl, en, de } satisfies Record<Lang, typeof nl>;
+const fr: typeof nl = {
+	all: 'Tout',
+	filter: 'Afficher',
+	accents: {
+		groen: 'Vert',
+		blauw: 'Bleu',
+		baksteen: 'Brique',
+		pruim: 'Prune',
+		oker: 'Ocre'
+	},
+	itemTags: { lenen: 'À prêter', weggeven: 'À donner' },
+	itemAsk: { lenen: 'Emprunter', weggeven: 'Je le veux' },
+	itemMeta: (kind, owner, unit) => `${kind} chez ${owner} · ${unit}`,
+	replies: (n) => (n === 0 ? 'Répondre' : n === 1 ? '1 réponse' : `${n} réponses`),
+	neighbours: (n) => `${n} voisins`,
+
+	demoBar: {
+		label: 'Exemple',
+		notStored: 'rien n’est enregistré',
+		nav: 'Exemple',
+		about: 'À propos de Pantoffel',
+		signInScreen: 'Écran de connexion',
+		accentLabel: 'Couleur d’accent du groupe',
+		theme: 'Thème',
+		themes: { system: 'Automatique', light: 'Clair', dark: 'Sombre' }
+	},
+
+	frame: {
+		skip: 'Aller au contenu',
+		menu: 'Menu',
+		mainMenu: 'Menu principal',
+		chat: 'Chat',
+		foot: 'Pantoffel · open source · hébergé en Europe',
+		nav: {
+			overview: 'Vue d’ensemble',
+			board: 'Tableau d’affichage',
+			chat: 'Chat',
+			agenda: 'Calendrier',
+			items: 'Prêt entre voisins'
+		},
+		lendingTab: 'Prêt'
+	},
+
+	overview: {
+		title: (group) => `Ce qui se passe · ${group}`,
+		thisWeek: 'Cette semaine',
+		agenda: 'Calendrier',
+		board: 'Sur le tableau d’affichage',
+		lending: 'Prêt entre voisins',
+		end1: 'C’est tout pour cette semaine.',
+		end2: 'Le résumé arrive par e-mail le dimanche.'
+	},
+
+	agenda: {
+		title: (group) => `Calendrier · ${group}`,
+		heading: 'Calendrier',
+		lead: 'Ce qui se passe dans et autour de l’immeuble. Inscrivez-vous et tout le monde saura qui vient.'
+	},
+
+	event: {
+		whoAttending: (names) => `${joinNames(['Vous', ...names], 'fr')} venez`,
+		whoOthers: (names, one) => `${names} ${one ? 'vient' : 'viennent'}`,
+		whoNone: 'Personne n’est encore inscrit',
+		attend: 'Je viens',
+		withdraw: 'Me désinscrire'
+	},
+
+	poll: {
+		heading: 'Vote rapide',
+		yourVote: 'votre vote',
+		votes: (n) => (n === 1 ? '1 voix' : `${n} voix`),
+		changeVote: 'Modifier le vote',
+		vote: 'Voter',
+		resultAfter: 'Résultat après le vote'
+	},
+
+	chat: {
+		title: (group) => `Chat · ${group}`,
+		heading: 'Chat',
+		lead: 'Un canal pour tout l’immeuble et un par étage ou groupe de travail.',
+		members: (n) => `${n} voisins`
+	},
+
+	channel: {
+		title: (name, group) => `# ${name} · ${group}`,
+		back: 'Tous les canaux',
+		today: 'Aujourd’hui',
+		threadCount: (n) => (n === 1 ? '1 réponse dans le fil' : `${n} réponses dans le fil`),
+		thread: 'Fil',
+		reply: 'Répondre',
+		replyLabel: 'Réponse dans le fil',
+		replyPlaceholder: 'Répondre dans le fil',
+		send: 'Envoyer',
+		messageTo: (channel) => `Message à ${channel}`,
+		sendMessage: 'Envoyer',
+		notFound: 'Ce canal n’existe pas'
+	},
+
+	board: {
+		title: (group) => `Tableau d’affichage · ${group}`,
+		heading: 'Tableau d’affichage',
+		composeTitle: 'Titre',
+		composeTitlePlaceholder: 'De quoi s’agit-il ?',
+		composeBody: 'Message',
+		composeBodyPlaceholder: 'Donnez plus de détails (facultatif)',
+		publish: 'Publier',
+		cancel: 'Annuler',
+		prompt: 'Écrivez quelque chose pour vos voisins…',
+		pinned: 'Épinglé par l’administrateur',
+		photo: (text) => `Photo : ${text}`,
+		photoTag: (text) => `[photo : ${text}]`,
+		justNow: 'à l’instant',
+		liked: (line, oneOther) => `${line} ${oneOther ? 'aime' : 'aiment'} cela`,
+		like: 'J’aime',
+		replyLabel: 'Réponse',
+		replyPlaceholder: 'Écrivez une réponse',
+		end: 'Vous avez vu tout ce qui s’est passé la semaine dernière.'
+	},
+
+	lending: {
+		title: (group) => `Prêt entre voisins · ${group}`,
+		heading: 'Prêt entre voisins',
+		lead: 'Prêter et donner dans l’immeuble. Ainsi, tout le monde n’a pas besoin d’avoir une perceuse.',
+		sent: (owner) => `${owner} recevra votre demande et vous répondra.`,
+		withdraw: 'Retirer la demande'
+	},
+
+	login: {
+		titleDoc: 'Connexion · Pantoffel',
+		language: 'Langue',
+		invite: (group) => `${group} vous invite`,
+		heading: 'Bienvenue chez vous.',
+		lead: 'Connectez-vous pour voir vos voisins. Pas de mot de passe, pas de numéro de téléphone.',
+		sentHeading: 'Consultez votre boîte e-mail',
+		sentPrefix: 'Nous avons envoyé un lien à',
+		yourAddress: 'votre adresse',
+		sentSuffix:
+			'. Il est valable 15 minutes et ne fonctionne qu’une fois. Ensuite, vous pourrez créer une clé d’accès et vous connecter avec votre empreinte ou votre visage.',
+		continue: 'Continuer vers l’exemple',
+		otherAddress: 'Autre adresse',
+		passkey: 'Se connecter avec une clé d’accès',
+		orEmail: 'ou avec un lien par e-mail',
+		email: 'Adresse e-mail',
+		emailPlaceholder: 'nom@exemple.eu',
+		send: 'Envoyer un lien de connexion',
+		foot1: 'Hébergé en Europe · open source · sans publicité',
+		foot2: 'Seulement des cookies fonctionnels.'
+	}
+};
+
+export const demoText = { nl, en, de, fr } satisfies Record<Lang, typeof nl>;

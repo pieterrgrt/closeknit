@@ -10,7 +10,7 @@ import type { Lang } from '#lib/i18n/login.js';
 export function joinNames(names: string[], lang: Lang = 'nl', shown = 2): string {
 	if (names.length === 0) return '';
 	if (names.length === 1) return names[0]!;
-	const and = { nl: 'en', en: 'and', de: 'und' }[lang];
+	const and = { nl: 'en', en: 'and', de: 'und', fr: 'et' }[lang];
 	if (names.length <= shown + 1) {
 		return `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`;
 	}
@@ -19,7 +19,8 @@ export function joinNames(names: string[], lang: Lang = 'nl', shown = 2): string
 	const other = {
 		nl: one ? 'ander' : 'anderen',
 		en: one ? 'other' : 'others',
-		de: one ? 'weitere Person' : 'weitere'
+		de: one ? 'weitere Person' : 'weitere',
+		fr: one ? 'autre' : 'autres'
 	}[lang];
 	return `${names.slice(0, shown).join(', ')} ${and} ${rest} ${other}`;
 }
