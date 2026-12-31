@@ -22,6 +22,7 @@ import {
 	bigint,
 	boolean,
 	check,
+	date,
 	foreignKey,
 	index,
 	integer,
@@ -911,7 +912,9 @@ export const items = pgTable(
 		/** When the status last changed. */
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		/** When the owner last changed the title or description; null until then. */
-		editedAt: timestamp('edited_at', { withTimezone: true })
+		editedAt: timestamp('edited_at', { withTimezone: true }),
+		/** The agreed day it should come back, while lent. */
+		returnBy: date('return_by')
 	},
 	(t) => [
 		unique('items_group_id_id_unique').on(t.groupId, t.id),

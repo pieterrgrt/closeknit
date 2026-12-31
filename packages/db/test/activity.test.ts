@@ -29,6 +29,7 @@ import {
 	hasSqlState,
 	listEvents,
 	listItems,
+	listMyLoans,
 	listPolls,
 	listSubgroups,
 	redeemInvite,
@@ -857,6 +858,48 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			expect(await listItems(app.db, await newGroup())).toEqual([]);
 		});
 
+		it('agrees a return day for what is lent, within a year and not in the past', async () => {
+			const scope = await newGroup();
+			const noor = await join(scope, 'Noor');
+			const sem = await join(scope, 'Sem');
+			const id = await createItem(app.db, noor, drill);
+			expect(await requestItem(app.db, sem, id, 'Zaterdag?')).toBe(true);
+			const day = (offset: number) => {
+				const today = new Intl.DateTimeFormat('en-CA', {
+					timeZone: 'Europe/Amsterdam',
+					year: 'numeric',
+					month: '2-digit',
+					day: '2-digit'
+				}).format(new Date());
+				const date = new Date(`${today}T12:00:00Z`);
+				date.setUTCDate(date.getUTCDate() + offset);
+				return date.toISOString().slice(0, 10);
+			};
+			const agreed = day(3);
+			expect(await setItemStatus(app.db, noor, id, 'lent', agreed)).toBe(true);
+			expect((await getItem(app.db, noor, id))!.item.returnBy).toBe(agreed);
+			expect((await getItem(app.db, sem, id))!.item.returnBy).toBe(agreed);
+			await refused(setItemStatus(app.db, noor, id, 'lent', day(-1)), '22023');
+			await refused(setItemStatus(app.db, noor, id, 'lent', day(400)), '22023');
+			expect(await setItemStatus(app.db, sem, id, 'lent', day(5))).toBe(false);
+			const later = day(5);
+			expect(await setItemStatus(app.db, noor, id, 'lent', later)).toBe(true);
+			expect((await getItem(app.db, noor, id))!.item.returnBy).toBe(later);
+			expect(await listMyLoans(app.db, sem)).toEqual({
+				borrowed: [{ id, title: drill.title, returnBy: later }],
+				lent: []
+			});
+			expect(await listMyLoans(app.db, noor)).toEqual({
+				borrowed: [],
+				lent: [{ id, title: drill.title, returnBy: later }]
+			});
+			expect(await listMyLoans(app.db, await newGroup())).toEqual({ borrowed: [], lent: [] });
+			// No longer lent clears the day.
+			expect(await setItemStatus(app.db, noor, id, 'available')).toBe(true);
+			expect((await getItem(app.db, noor, id))!.item.returnBy).toBeNull();
+			expect((await listMyLoans(app.db, noor)).lent).toEqual([]);
+		});
+
 		it('lets only the maker edit an item, keeps its kind and status, and marks it edited', async () => {
 			const scope = await newGroup();
 			const noor = await join(scope, 'Noor');
@@ -1041,6 +1084,16 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 			description: ''
 		});
 		await requestItem(app.db, noor, chair, 'Graag');
+		const today = new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'Europe/Amsterdam',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit'
+		}).format(new Date());
+		const returnDay = new Date(`${today}T12:00:00Z`);
+		returnDay.setUTCDate(returnDay.getUTCDate() + 3);
+		const agreed = returnDay.toISOString().slice(0, 10);
+		await setItemStatus(app.db, scope, chair, 'lent', agreed);
 		// Also what was for a floor she has left.
 		await setMyFloor(app.db, noor, first);
 
@@ -1063,7 +1116,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('calendar, polls and lending cor
 		const closed = (await exportGroup(app.db, scope))!;
 		expect(closed.polls[0]!.options[0]).toEqual({ label: 'Vrijdag', votes: 1 });
 		expect(closed.items.map((i) => i.title)).toEqual(['Stoel']);
+		expect(closed.items[0]!.returnBy).toBe(agreed);
 		expect(JSON.stringify(closed)).not.toMatch(/Graag|actorId/);
+		const ownerDownload = (await exportAccount(app.db, scope.userId)).groups[0]!;
+		expect(ownerDownload.items?.find((i) => i.id === chair)?.returnBy).toBe(agreed);
 	});
 
 	it('gives the app role no way around the functions', async () => {
