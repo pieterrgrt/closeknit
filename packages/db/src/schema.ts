@@ -327,6 +327,47 @@ export const lastSeen = pgTable(
 ).enableRLS();
 
 /**
+ * A member's reaction (a thumb or a heart) to a message on the board or in the chat:
+ * at most one of each kind per member and message. The app role reads its own rows and
+ * no more; setting a reaction and counting them go through `app.set_reaction()` and
+ * `app.reaction_counts()`, which look at the floor a message is for. Reactions go with
+ * the membership, the message and the group.
+ */
+export const reactions = pgTable(
+	'reactions',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		userId: uuid('user_id').notNull(),
+		/** Exactly one of `post_id` and `message_id` is set. */
+		postId: uuid('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+		messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['thumb', 'heart'] }).notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		foreignKey({
+			name: 'reactions_member_fk',
+			columns: [t.groupId, t.userId],
+			foreignColumns: [memberships.groupId, memberships.userId]
+		}).onDelete('cascade'),
+		unique('reactions_post_unique').on(t.userId, t.postId, t.kind),
+		unique('reactions_message_unique').on(t.userId, t.messageId, t.kind),
+		index('reactions_post_idx').on(t.postId),
+		index('reactions_message_idx').on(t.messageId),
+		check('reactions_kind', sql`${t.kind} in ('thumb', 'heart')`),
+		check(
+			'reactions_one_target',
+			sql`(${t.postId} is not null and ${t.messageId} is null) or (${t.postId} is null and ${t.messageId} is not null)`
+		),
+		pgPolicy('reactions_select_own', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
  * A member's subscription link for the group calendar: one per member per group.
  * Only the SHA-256 of the token is stored, so the link is shown once when it is
  * made. The app role sees only its own row; making, revoking and looking up a

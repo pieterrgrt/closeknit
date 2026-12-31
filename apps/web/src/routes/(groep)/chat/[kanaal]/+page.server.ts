@@ -8,6 +8,7 @@ import {
 	listMessages,
 	listSubgroups,
 	markSeen,
+	reactionsFor,
 	searchMessages,
 	sendMessage,
 	updateMessage,
@@ -17,6 +18,7 @@ import { LIMITS, cleanSearch, cleanText, parseId } from '#lib/group-input.js';
 import { formatMoment } from '#lib/i18n/groups.js';
 import { getDb } from '#lib/server/db.js';
 import { langQuery, requireGroup } from '#lib/server/group.js';
+import { takeReaction } from '#lib/server/react.js';
 import { chatPerUser, writesPerUser } from '#lib/server/rate-limit.js';
 import { takeRemoval } from '#lib/server/remove.js';
 import { takeReport } from '#lib/server/report.js';
@@ -67,6 +69,12 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		};
 	}
 	const [chat, since] = await Promise.all([listMessages(getDb(), scope, subgroupId, before), seen]);
+	const reactions = await reactionsFor(
+		getDb(),
+		scope,
+		'message',
+		chat.messages.map((m) => m.id)
+	);
 	return {
 		since,
 		kanaal: params.kanaal,
@@ -77,6 +85,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		q,
 		messages: chat.messages.map((m) => ({
 			...m,
+			reactions: reactions.get(m.id)!,
 			when: formatMoment(m.createdAt, locals.lang),
 			edited: m.editedAt ? formatMoment(m.editedAt, locals.lang) : null,
 			// What the policy allows, so no button leads nowhere.
@@ -89,6 +98,11 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 // Who may write and delete is checked in the database: the policies on `messages`
 // and `app.remove_with_reason()`.
 export const actions: Actions = {
+	react: async ({ request, params, locals }) => {
+		const { scope } = requireGroup(locals);
+		channel(await listSubgroups(getDb(), scope), params.kanaal);
+		return takeReaction(scope, await request.formData(), 'message');
+	},
 	send: async ({ request, params, locals, url }) => {
 		const { scope } = requireGroup(locals);
 		const { subgroupId } = channel(await listSubgroups(getDb(), scope), params.kanaal);

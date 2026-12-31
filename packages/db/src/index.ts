@@ -203,4 +203,12 @@ export {
 	type ItemStatus,
 	type NewItem
 } from './items.ts';
+export {
+	REACTION_KINDS,
+	reactionsFor,
+	setReaction,
+	type ReactionKind,
+	type ReactionTarget,
+	type Reactions
+} from './reactions.ts';
 export { UNSEEN_MAX, markSeen, unseenCounts, type SeenArea, type UnseenCounts } from './seen.ts';

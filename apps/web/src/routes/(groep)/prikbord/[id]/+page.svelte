@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import Byline from '#lib/components/Byline.svelte';
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Reactions from '#lib/components/Reactions.svelte';
 	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
 	import { LIMITS } from '#lib/group-input.js';
@@ -18,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	const t = $derived(boardText[data.lang]);
 	const typed = $derived(form && 'typed' in form ? form.typed : '');
 	const r = $derived(reportText[data.lang]);
+	const reactError = $derived(form && 'reactError' in form ? form.reactError : null);
 	const reportAction = $derived(`${data.actionQuery}/report`);
 	const reported = $derived(form && 'reported' in form ? form.reported : null);
 	const reportError = (target: string) =>
@@ -48,6 +50,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			edited={data.post.edited}
 		/>
 		{#if data.post.body}<p class="text">{data.post.body}</p>{/if}
+		<Reactions
+			lang={data.lang}
+			action="{data.actionQuery}/react"
+			id={data.post.id}
+			reactions={data.post.reactions}
+			error={reactError}
+		/>
 		{#if !data.post.mine}
 			<ReportForm
 				lang={data.lang}
