@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting and deciding on reports, in Dutch, English, German and French; see login.ts. */
+/** Texts for reporting and deciding on reports, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { ReportReason, ReportStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -287,7 +287,148 @@ const fr: typeof nl = {
 	}
 };
 
-export const reportText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	report: 'Denunciar',
+	reportPost: 'Denunciar el mensaje',
+	reportComment: (name) => `Denunciar la respuesta de ${name}`,
+	reportLead:
+		'Un propietario o administrador del grupo lo mira. No ven quién denuncia, ni tampoco el autor. Si tras siete días no han decidido nada, Pantoffel lo mira.',
+	reportFloorLead:
+		'El propietario y los administradores ven entonces este único mensaje, aunque no vivan en esta planta. El resto del chat no lo ven.',
+	reportMessage: (name) => `Denunciar el mensaje de chat de ${name}`,
+	why: '¿Por qué?',
+	reasons: {
+		illegal: 'Es delictivo o ilícito',
+		harassment: 'Insulta, amenaza o acosa a alguien',
+		privacy: 'Comparte datos o fotos de alguien sin permiso',
+		spam: 'Es publicidad o spam',
+		other: 'Otra cosa'
+	},
+	explanation: 'Explicación',
+	explanationHint:
+		'Puede quedarse vacío. Si es algo delictivo: di con la mayor precisión posible qué y por qué.',
+	send: 'Enviar denuncia',
+	sent: 'Denunciado. En Denuncias ves lo que pasa con ello.',
+
+	title: 'Denuncias',
+	openTitle: 'Por revisar',
+	openLead:
+		'Mira si debe desaparecer. Quien denunció ve tu motivación, y el autor también si desaparece. No ves quién lo denunció.',
+	noOpen: 'No hay nada que revisar.',
+	reportedAt: (when) => `denunciado ${when}`,
+	writtenAt: (when) => `escrito ${when}`,
+	gone: 'Ya se ha eliminado.',
+	open: 'Abrir',
+	decision: 'Decisión',
+	remove: 'Eliminar',
+	keep: 'Dejar',
+	decisionReason: 'Motivación',
+	decisionHint: 'Breve y concreto: qué pone y por qué se permite o no.',
+	decide: 'Guardar decisión',
+	removeWarning: 'Eliminar es para siempre, con las respuestas incluidas.',
+	removeForGood: 'Eliminar es para siempre.',
+	removeHint:
+		'Breve y concreto: por qué esto debe desaparecer. El autor lo lee en Denuncias, y quien lo denunció también.',
+
+	mineTitle: 'Tus denuncias',
+	noMine: 'No has denunciado nada.',
+	status: {
+		open: 'En revisión',
+		removed: 'Eliminado',
+		kept: 'Sigue publicado'
+	},
+
+	removalsTitle: 'Eliminado de lo tuyo',
+	removalsLead:
+		'Esto se ha retirado, tras una denuncia o sin ella. Si lo hizo un propietario o administrador del grupo y no estás de acuerdo, habla con ellos.',
+	byOperator: (contact) =>
+		`Pantoffel tomó esta decisión, no tu grupo. ¿No estás de acuerdo? Escribe a ${contact}.`,
+	removalLine: (kind, written, decided) => `${kind} de ${written}, eliminado ${decided}`,
+	groundLabel: 'Denunciado como',
+
+	errors: {
+		explanation: 'La explicación puede tener como máximo 2000 caracteres.',
+		reason: 'Elige por qué lo denuncias.',
+		decisionReason: 'Escribe una motivación de como máximo 2000 caracteres.',
+		decision: 'Elige eliminar o dejar.',
+		own: 'Tu propio mensaje puedes eliminarlo tú.',
+		tooFast:
+			'Has denunciado muchas cosas en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	report: 'Segnala',
+	reportPost: 'Segnala il messaggio',
+	reportComment: (name) => `Segnala la risposta di ${name}`,
+	reportLead:
+		'Chi possiede o amministra il gruppo lo guarda. Non vede chi lo ha segnalato, né l’autore. Se dopo sette giorni non hanno deciso nulla, lo guarda Pantoffel.',
+	reportFloorLead:
+		'Chi possiede il gruppo e chi lo amministra vedono allora questo solo messaggio, anche se non abitano a questo piano. Il resto della chat non lo vedono.',
+	reportMessage: (name) => `Segnala il messaggio in chat di ${name}`,
+	why: 'Perché?',
+	reasons: {
+		illegal: 'È un reato o comunque illecito',
+		harassment: 'Insulta, minaccia o molesta qualcuno',
+		privacy: 'Condivide dati o foto di qualcuno senza consenso',
+		spam: 'È pubblicità o spam',
+		other: 'Qualcos’altro'
+	},
+	explanation: 'Spiegazione',
+	explanationHint:
+		'Può restare vuota. Per qualcosa di illecito: di’ con quanta più precisione puoi cosa e perché.',
+	send: 'Invia segnalazione',
+	sent: 'Segnalato. Alla voce Segnalazioni vedi cosa ne succede.',
+
+	title: 'Segnalazioni',
+	openTitle: 'Da esaminare',
+	openLead:
+		'Guarda se deve andare via. Chi ha segnalato legge la tua motivazione, e anche l’autore se il contenuto viene tolto. Non vedi chi ha segnalato.',
+	noOpen: 'Non c’è niente da esaminare.',
+	reportedAt: (when) => `segnalato ${when}`,
+	writtenAt: (when) => `scritto ${when}`,
+	gone: 'Già eliminato.',
+	open: 'Apri',
+	decision: 'Decisione',
+	remove: 'Elimina',
+	keep: 'Lascia',
+	decisionReason: 'Motivazione',
+	decisionHint: 'Breve e concreto: cosa c’è scritto e perché è ammesso oppure no.',
+	decide: 'Salva decisione',
+	removeWarning: 'Eliminare è per sempre, comprese le risposte.',
+	removeForGood: 'Eliminare è per sempre.',
+	removeHint:
+		'Breve e concreto: perché questo deve andare via. L’autore lo legge in Segnalazioni, e anche chi lo ha segnalato.',
+
+	mineTitle: 'Le tue segnalazioni',
+	noMine: 'Non hai segnalato nulla.',
+	status: {
+		open: 'In esame',
+		removed: 'Eliminato',
+		kept: 'Resta'
+	},
+
+	removalsTitle: 'Contenuti tuoi rimossi',
+	removalsLead:
+		'Questo è stato tolto, dopo una segnalazione o senza. Se l’ha fatto chi possiede o amministra il gruppo e non sei d’accordo, parla con loro.',
+	byOperator: (contact) =>
+		`Pantoffel ha deciso così, non il tuo gruppo. Non sei d’accordo? Scrivi a ${contact}.`,
+	removalLine: (kind, written, decided) => `${kind} del ${written}, eliminato ${decided}`,
+	groundLabel: 'Segnalato come',
+
+	errors: {
+		explanation: 'La spiegazione può contenere al massimo 2000 caratteri.',
+		reason: 'Scegli perché lo segnali.',
+		decisionReason: 'Scrivi una motivazione di al massimo 2000 caratteri.',
+		decision: 'Scegli eliminare o lasciare.',
+		own: 'Il tuo messaggio puoi eliminarlo tu.',
+		tooFast: 'Hai segnalato molto in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const reportText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };
 
 /**
  * The e-mail to owners and admins about a new report, in both languages. It does

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for reporting without an account and for deciding on it, in Dutch, English, German and French. */
+/** Texts for reporting without an account and for deciding on it, in Dutch, English, German, French, Spanish and Italian. */
 
 import type { Decision, NoticeReason } from '@closeknit/db';
 import type { LegalLang } from './legal.js';
@@ -272,7 +272,138 @@ const fr: typeof nl = {
 		'La personne qui a signalé reçoit ce texte, et l’auteur aussi si le contenu est supprimé. Ne nommez pas la personne qui a signalé.'
 };
 
-export const noticeText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Denunciar',
+	lead: 'Si hay algo en Pantoffel que según tú es delictivo o ilícito, denúncialo aquí. No hace falta cuenta. Una persona mira tu denuncia.',
+	member: 'Si eres miembro del grupo, también puedes usar «Denunciar» en el propio mensaje.',
+	location: '¿Dónde está?',
+	locationHint: 'Mejor la dirección completa (el enlace). Si no, el grupo y dónde dentro del grupo.',
+	reason: '¿Por qué?',
+	reasons: {
+		illegal: 'Es delictivo o ilícito',
+		harassment: 'Insulta, amenaza o acosa a alguien',
+		privacy: 'Comparte datos o fotos de alguien sin permiso',
+		child_abuse: 'Abuso sexual de menores',
+		other: 'Otra cosa'
+	},
+	explanation: 'Explicación',
+	explanationHint: 'Di con la mayor precisión posible qué pone y por qué no está permitido.',
+	name: 'Nombre',
+	email: 'Correo electrónico',
+	who: 'Hacen falta nombre y correo electrónico, excepto en caso de abuso sexual de menores. Quien publicó algo no ve quién lo denunció.',
+	goodFaith: 'Creo de buena fe que esta denuncia es exacta y completa.',
+	send: 'Enviar denuncia',
+	sent: (number) => `Tu denuncia ha llegado, número ${number}.`,
+	sentMail: 'Recibirás una confirmación por correo, y más tarde la decisión con el motivo.',
+	sentNoMail:
+		'No has dado una dirección de correo. Por eso no recibirás noticias sobre la decisión.',
+	use: 'Solo usamos tus datos para tramitar tu denuncia.',
+	errors: {
+		location: 'Di dónde está, en como máximo 500 caracteres.',
+		reason: 'Elige por qué lo denuncias.',
+		explanation: 'Escribe una explicación de como máximo 5000 caracteres.',
+		name: 'Escribe tu nombre.',
+		email: 'Escribe una dirección de correo válida.',
+		goodFaith: 'Confirma que tu denuncia es exacta y completa.'
+	},
+	tooMany: (address) =>
+		`Tu denuncia no se ha enviado. Inténtalo más tarde o escribe a ${address}.`,
+
+	adminTitle: 'Tramitar denuncias',
+	noticesTitle: 'Por el formulario',
+	noNotices: 'No hay nada que evaluar.',
+	overdueTitle: 'Pendientes en un grupo',
+	overdueLead:
+		'Denunciado hace siete días o más, y los administradores del grupo no decidieron nada.',
+	noOverdue: 'No hay nada pendiente.',
+	number: (number) => `Número ${number}`,
+	from: 'Denunciado por',
+	anonymous: 'No indicado',
+	group: 'Grupo',
+	place: 'Lugar',
+	kinds: {
+		post: 'Mensaje',
+		comment: 'Respuesta',
+		message: 'Mensaje de chat',
+		event: 'Actividad',
+		poll: 'Encuesta',
+		item: 'Objetos'
+	},
+	notFound:
+		'No se ha encontrado en la dirección indicada, o ya no está. Al eliminar solo se registra la decisión. Si sigue ahí, quítalo a mano.',
+	notMailed: (number, address) =>
+		`La decisión sobre ${number} se ha guardado, pero el correo a ${address} no se ha enviado. Envía la decisión y el motivo tú.`,
+	decisionHint:
+		'Quien denunció recibe este texto, y el autor también si desaparece. No nombres a quien denunció.'
+};
+
+const it: typeof nl = {
+	title: 'Segnala',
+	lead: 'Se su Pantoffel c’è qualcosa che secondo te è reato o comunque illecito, segnalalo qui. Non serve un account. Una persona esamina la tua segnalazione.',
+	member: 'Se fai parte del gruppo, puoi usare «Segnala» anche direttamente sul messaggio.',
+	location: 'Dov’è?',
+	locationHint:
+		'Preferibilmente l’indirizzo completo (il link). Altrimenti il gruppo e dove nel gruppo.',
+	reason: 'Perché?',
+	reasons: {
+		illegal: 'È un reato o comunque illecito',
+		harassment: 'Insulta, minaccia o molesta qualcuno',
+		privacy: 'Condivide dati o foto di qualcuno senza consenso',
+		child_abuse: 'Abuso sessuale su minori',
+		other: 'Qualcos’altro'
+	},
+	explanation: 'Spiegazione',
+	explanationHint: 'Di’ con quanta più precisione puoi cosa c’è scritto e perché non è permesso.',
+	name: 'Nome',
+	email: 'Indirizzo e-mail',
+	who: 'Nome e indirizzo e-mail sono necessari, tranne in caso di abuso sessuale su minori. Chi ha pubblicato non vede chi ha segnalato.',
+	goodFaith: 'Credo in buona fede che questa segnalazione sia corretta e completa.',
+	send: 'Invia segnalazione',
+	sent: (number) => `La tua segnalazione è arrivata, numero ${number}.`,
+	sentMail: 'Riceverai una conferma via e-mail e, più tardi, la decisione con il motivo.',
+	sentNoMail:
+		'Non hai indicato un indirizzo e-mail. Per questo non riceverai notizie sulla decisione.',
+	use: 'Usiamo i tuoi dati solo per trattare la tua segnalazione.',
+	errors: {
+		location: 'Indica dov’è, in al massimo 500 caratteri.',
+		reason: 'Scegli perché lo segnali.',
+		explanation: 'Scrivi una spiegazione di al massimo 5000 caratteri.',
+		name: 'Inserisci il tuo nome.',
+		email: 'Inserisci un indirizzo e-mail valido.',
+		goodFaith: 'Conferma che la tua segnalazione è corretta e completa.'
+	},
+	tooMany: (address) =>
+		`La tua segnalazione non è stata inviata. Riprova più tardi o scrivi a ${address}.`,
+
+	adminTitle: 'Trattare le segnalazioni',
+	noticesTitle: 'Dal modulo',
+	noNotices: 'Non c’è niente da valutare.',
+	overdueTitle: 'Rimaste in sospeso in un gruppo',
+	overdueLead:
+		'Segnalato sette giorni fa o più, e chi amministra il gruppo non ha deciso nulla.',
+	noOverdue: 'Non è rimasto niente in sospeso.',
+	number: (number) => `Numero ${number}`,
+	from: 'Segnalato da',
+	anonymous: 'Non indicato',
+	group: 'Gruppo',
+	place: 'Luogo',
+	kinds: {
+		post: 'Messaggio',
+		comment: 'Risposta',
+		message: 'Messaggio in chat',
+		event: 'Attività',
+		poll: 'Sondaggio',
+		item: 'Oggetti'
+	},
+	notFound:
+		'Non trovato all’indirizzo indicato, oppure già sparito. Eliminando si registra solo la decisione. Se c’è ancora, rimuovilo a mano.',
+	notMailed: (number, address) =>
+		`La decisione su ${number} è stata salvata, ma l’e-mail a ${address} non è stata inviata. Manda tu la decisione e il motivo.`,
+	decisionHint:
+		'Chi ha segnalato riceve questo testo, e anche l’autore se il contenuto viene tolto. Non nominare chi ha segnalato.'
+};
+
+export const noticeText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };
 
 /** The short form of a notice's id that people see. */
 export const noticeNumber = (id: string) => id.slice(0, 8);
@@ -282,6 +413,18 @@ export const noticeNumber = (id: string) => id.slice(0, 8);
  * to send someone else a text of their own.
  */
 export function receiptMail(lang: Lang, number: string): { subject: string; text: string } {
+	if (lang === 'es') {
+		return {
+			subject: `Tu denuncia en Pantoffel (${number})`,
+			text: `Tu denuncia ha llegado, número ${number}. Una persona la examina. Recibirás la decisión y el motivo por correo.\n\n¿No has denunciado nada? Entonces otra persona escribió tu dirección y puedes ignorar este correo.`
+		};
+	}
+	if (lang === 'it') {
+		return {
+			subject: `La tua segnalazione a Pantoffel (${number})`,
+			text: `La tua segnalazione è arrivata, numero ${number}. Una persona la esamina. Riceverai la decisione e il motivo via e-mail.\n\nNon hai segnalato nulla? Allora qualcun altro ha inserito il tuo indirizzo e puoi ignorare questa e-mail.`
+		};
+	}
 	if (lang === 'fr') {
 		return {
 			subject: `Votre signalement à Pantoffel (${number})`,
