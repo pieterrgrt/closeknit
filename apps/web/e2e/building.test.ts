@@ -15,7 +15,9 @@ test('an admin fills in the page about the building and a member reads it', asyn
 
 	await owner.getByText('Edit', { exact: true }).click();
 	await owner.getByRole('textbox', { name: 'Emergency numbers' }).fill('Lift: 020 123 45 67');
-	await owner.getByRole('textbox', { name: 'House rules' }).fill('Quiet after ten.\n<b>No bikes</b> in the hall.');
+	await owner
+		.getByRole('textbox', { name: 'House rules' })
+		.fill('Quiet after ten.\n<b>No bikes</b> in the hall.');
 	await owner.getByRole('button', { name: 'Save' }).click();
 	await expect(owner.getByText(/^Last changed on/)).toBeVisible();
 
