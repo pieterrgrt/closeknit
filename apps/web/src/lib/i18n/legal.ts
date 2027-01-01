@@ -39,7 +39,7 @@ export const privacyText: Record<
 				text: [
 					'Je e-mailadres, om je een inloglink te sturen, om je te mailen als iemand in je groep iets dringends op het prikbord zet en, als je eigenaar of beheerder van een groep bent, als daar iets is gemeld; zonder adres kun je niet inloggen. Je weergavenaam en, als je die invult, je huisnummer en verdieping. Per groep onthouden we of je die dringende e-mails wilt ontvangen. Bij je account staan ook een taal en tijdzone (nu standaard Nederlands en Europe/Amsterdam).',
 					'Passkeys die je toevoegt: de publieke sleutel met het bijbehorende ID, een gebruiksteller, hoe het apparaat verbinding maakt, de naam van het soort apparaat en wanneer je hem maakte en gebruikte. Van elke keer dat je inlogt een hash (een onomkeerbare afdruk) van je sessie, met begin, einde en laatste gebruik.',
-					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Meldingen die je doet of die over jouw berichten gaan. Voor een abonnement op de agenda bewaren we per groep een hash (een onomkeerbare afdruk) van de link van elk lid, niet de link zelf. Verwijdert een eigenaar of beheerder zonder melding een bericht, reactie, chatbericht, activiteit, peiling of voorwerp van jou: de motivering, wie het deed en wanneer, en van wanneer het was, niet de tekst.',
+					'De groepen waarvan je lid bent en je rol daarin. Wat je schrijft op het prikbord, in reacties en in de chat. Activiteiten die je in de agenda zet en waarvoor je je aanmeldt, peilingen die je maakt en wat je stemt, spullen die je in de uitleenhoek zet en je aanvragen. Wat de eigenaar en beheerders op de pagina Over het gebouw zetten, zoals namen en telefoonnummers van contactpersonen, en wie die pagina het laatst wijzigde. Meldingen die je doet of die over jouw berichten gaan. Voor een abonnement op de agenda bewaren we per groep een hash (een onomkeerbare afdruk) van de link van elk lid, niet de link zelf. Verwijdert een eigenaar of beheerder zonder melding een bericht, reactie, chatbericht, activiteit, peiling of voorwerp van jou: de motivering, wie het deed en wanneer, en van wanneer het was, niet de tekst.',
 					'Om misbruik te beperken tellen we inlogaanvragen in het werkgeheugen van de server; een e-mailadres verdwijnt daar binnen anderhalf uur.'
 				]
 			},
@@ -90,7 +90,7 @@ export const privacyText: Record<
 				]
 			}
 		],
-		updated: 'Stand: 26 december 2026.'
+		updated: 'Stand: 1 januari 2027.'
 	},
 	en: {
 		title: 'Privacy',
@@ -104,7 +104,7 @@ export const privacyText: Record<
 				text: [
 					'Your e-mail address, to send you a sign-in link, to e-mail you when someone in your group posts something urgent on the notice board and, if you are the owner or an admin of a group, when something there has been reported; without it you cannot sign in. Your display name and, if you fill them in, your house number and floor. Per group we keep whether you want to receive those urgent e-mails. Your account also holds a language and time zone (currently Dutch and Europe/Amsterdam by default).',
 					'Passkeys you add: the public key and its ID, a usage counter, how the device connects, the name of the kind of device and when you made and used it. For each sign-in a hash (an irreversible fingerprint) of your session, with its start, end and last use.',
-					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. Reports you make or that concern your messages. For a calendar subscription we keep, per group, a hash (an irreversible fingerprint) of each member’s link, not the link itself. If an owner or admin deletes a message, reply, chat message, activity, poll or item of yours without a report: the reasons, who did it and when, and when it was written, not the text.',
+					'The groups you belong to and your role in them. What you write on the notice board, in replies and in the chat. Activities you put in the calendar and sign up for, polls you make and what you vote, things you put in the lending corner and your requests. What the owner and admins put on the page about the building, such as names and phone numbers of contacts, and who last changed that page. Reports you make or that concern your messages. For a calendar subscription we keep, per group, a hash (an irreversible fingerprint) of each member’s link, not the link itself. If an owner or admin deletes a message, reply, chat message, activity, poll or item of yours without a report: the reasons, who did it and when, and when it was written, not the text.',
 					'To limit abuse we count sign-in requests in the server’s memory; an e-mail address is removed from it within an hour and a half.'
 				]
 			},
@@ -155,7 +155,7 @@ export const privacyText: Record<
 				]
 			}
 		],
-		updated: 'Last updated: 26 December 2026.'
+		updated: 'Last updated: 1 January 2027.'
 	}
 };
 

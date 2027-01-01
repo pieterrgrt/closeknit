@@ -211,4 +211,12 @@ export {
 	type ReactionTarget,
 	type Reactions
 } from './reactions.ts';
+export {
+	BUILDING_FIELDS,
+	getBuildingInfo,
+	saveBuildingInfo,
+	type BuildingField,
+	type BuildingInfo,
+	type BuildingTexts
+} from './building-info.ts';
 export { UNSEEN_MAX, markSeen, unseenCounts, type SeenArea, type UnseenCounts } from './seen.ts';
