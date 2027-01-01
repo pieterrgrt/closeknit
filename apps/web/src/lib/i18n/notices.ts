@@ -277,7 +277,8 @@ const es: typeof nl = {
 	lead: 'Si hay algo en Pantoffel que según tú es delictivo o ilícito, denúncialo aquí. No hace falta cuenta. Una persona mira tu denuncia.',
 	member: 'Si eres miembro del grupo, también puedes usar «Denunciar» en el propio mensaje.',
 	location: '¿Dónde está?',
-	locationHint: 'Mejor la dirección completa (el enlace). Si no, el grupo y dónde dentro del grupo.',
+	locationHint:
+		'Mejor la dirección completa (el enlace). Si no, el grupo y dónde dentro del grupo.',
 	reason: '¿Por qué?',
 	reasons: {
 		illegal: 'Es delictivo o ilícito',
@@ -306,8 +307,7 @@ const es: typeof nl = {
 		email: 'Escribe una dirección de correo válida.',
 		goodFaith: 'Confirma que tu denuncia es exacta y completa.'
 	},
-	tooMany: (address) =>
-		`Tu denuncia no se ha enviado. Inténtalo más tarde o escribe a ${address}.`,
+	tooMany: (address) => `Tu denuncia no se ha enviado. Inténtalo más tarde o escribe a ${address}.`,
 
 	adminTitle: 'Tramitar denuncias',
 	noticesTitle: 'Por el formulario',
@@ -379,8 +379,7 @@ const it: typeof nl = {
 	noticesTitle: 'Dal modulo',
 	noNotices: 'Non c’è niente da valutare.',
 	overdueTitle: 'Rimaste in sospeso in un gruppo',
-	overdueLead:
-		'Segnalato sette giorni fa o più, e chi amministra il gruppo non ha deciso nulla.',
+	overdueLead: 'Segnalato sette giorni fa o più, e chi amministra il gruppo non ha deciso nulla.',
 	noOverdue: 'Non è rimasto niente in sospeso.',
 	number: (number) => `Numero ${number}`,
 	from: 'Segnalato da',

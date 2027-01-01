@@ -434,7 +434,8 @@ export const loginText = {
 		privacyNote: 'Cosa facciamo con il tuo indirizzo:',
 		privacyLink: 'informativa sulla privacy',
 		dataHeading: 'I tuoi dati',
-		dataLead: 'Scarica il tuo profilo, le chiavi d’accesso, i messaggi, la chat e le segnalazioni in JSON.',
+		dataLead:
+			'Scarica il tuo profilo, le chiavi d’accesso, i messaggi, la chat e le segnalazioni in JSON.',
 		downloadData: 'Scarica i dati',
 		otherSessionsHeading: 'Altri dispositivi',
 		otherSessionsLead: 'Disconnetti tutti i dispositivi tranne questo.',

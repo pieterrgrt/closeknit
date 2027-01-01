@@ -17,7 +17,9 @@ const descriptions = {
 	nl: 'Een besloten, open-source ontmoetingsplek voor je gebouw, gehost in Europa.',
 	en: 'A private, open-source meeting place for your building, hosted in Europe.',
 	de: 'Ein geschlossener Open-Source-Treffpunkt für dein Haus, gehostet in Europa.',
-	fr: 'Un lieu de rencontre privé et open source pour votre immeuble, hébergé en Europe.'
+	fr: 'Un lieu de rencontre privé et open source pour votre immeuble, hébergé en Europe.',
+	es: 'Un lugar de encuentro privado y de código abierto para tu edificio, alojado en Europa.',
+	it: 'Un luogo d’incontro privato e open source per il tuo edificio, ospitato in Europa.'
 };
 
 // Words that belong to the Dutch interface or the Dutch sample. On an English
@@ -116,7 +118,7 @@ function watchErrors(page: Page): string[] {
 
 async function expectShareTags(
 	page: Page,
-	lang: 'nl' | 'en' | 'de' | 'fr',
+	lang: 'nl' | 'en' | 'de' | 'fr' | 'es' | 'it',
 	baseURL: string | undefined
 ) {
 	const description = descriptions[lang];
@@ -157,7 +159,7 @@ async function expectShareTags(
 	}
 }
 
-for (const lang of ['nl', 'en', 'de', 'fr'] as const) {
+for (const lang of ['nl', 'en', 'de', 'fr', 'es', 'it'] as const) {
 	for (const path of pages) {
 		test(`${path}?lang=${lang} renders without errors or CSP violations`, async ({
 			page,
@@ -182,7 +184,7 @@ for (const lang of ['nl', 'en', 'de', 'fr'] as const) {
 				.evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href') ?? ''));
 			for (const href of links) {
 				if (href.startsWith('#')) continue;
-				expect(href, `${path}: ${href}`).toMatch(/[?&]lang=(nl|en|de|fr)/);
+				expect(href, `${path}: ${href}`).toMatch(/[?&]lang=(nl|en|de|fr|es|it)/);
 			}
 
 			if (lang !== 'nl') {

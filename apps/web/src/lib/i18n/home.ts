@@ -206,7 +206,8 @@ const fr: typeof nl = {
 };
 
 const es: typeof nl = {
-	description: 'Un lugar de encuentro privado y de código abierto para tu edificio, alojado en Europa.',
+	description:
+		'Un lugar de encuentro privado y de código abierto para tu edificio, alojado en Europa.',
 	signIn: 'Iniciar sesión',
 	windows: 'Ventanas de una casa de ejemplo',
 	example: 'Ejemplo',
@@ -214,11 +215,17 @@ const es: typeof nl = {
 	houseNote: 'Una casa inventada.',
 	tap: 'Toca una ventana.',
 	behind: [
-		{ title: 'Escalera para prestar, 3 metros', note: 'Lena, cuarta planta, en el tablón de anuncios' },
+		{
+			title: 'Escalera para prestar, 3 metros',
+			note: 'Lena, cuarta planta, en el tablón de anuncios'
+		},
 		{ title: '¿Quién tiene un taladro?', note: 'Jonas, segunda planta, en el tablón de anuncios' },
 		{ title: 'Aperitivo en la azotea', note: 'Jueves a las 19:00, en el tablón de anuncios' },
 		{ title: 'Paquete para Weber', note: 'Mira, primera planta, en el chat' },
-		{ title: 'Recoger el sótano de bicicletas', note: 'Sábado a las 10:00, en el tablón de anuncios' },
+		{
+			title: 'Recoger el sótano de bicicletas',
+			note: 'Sábado a las 10:00, en el tablón de anuncios'
+		},
 		{ title: '¿Quién tiene la llave del sótano?', note: 'Sam, planta baja, en el chat' },
 		{ title: 'Agua cortada', note: 'Martes de 9 a 12, fijado en el tablón de anuncios' },
 		{ title: '¿Se puede bajar un poco la música?', note: 'En el chat de la tercera planta' },
@@ -283,10 +290,7 @@ const it: typeof nl = {
 		['Calendario', 'Attività a cui iscriversi.'],
 		['Sondaggi', 'Il risultato mostra numeri, non nomi.'],
 		['Angolo del prestito', 'Cose da prestare o da regalare.'],
-		[
-			'Invitare',
-			'Con un link o un codice QR. Chi amministra può approvare prima i nuovi membri.'
-		],
+		['Invitare', 'Con un link o un codice QR. Chi amministra può approvare prima i nuovi membri.'],
 		[
 			'Segnalare',
 			'I membri segnalano un messaggio o una risposta in bacheca o un messaggio in chat, chi amministra decide e dà un motivo. Senza account si può con il modulo alla voce Segnala.'

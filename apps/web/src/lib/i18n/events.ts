@@ -460,8 +460,7 @@ const es: typeof nl = {
 		ends: 'El fin debe ser después del inicio.',
 		location: 'El lugar puede tener como máximo 120 caracteres.',
 		capacity: 'Escribe un máximo de 1 a 500, o déjalo vacío.',
-		capacityBelowAnswers:
-			'El máximo no puede ser menor que el número de personas que ya vienen.',
+		capacityBelowAnswers: 'El máximo no puede ser menor que el número de personas que ya vienen.',
 		description: 'La descripción puede tener como máximo 2000 caracteres.',
 		repeat: 'Elige cada cuánto vuelve la actividad.',
 		until: 'Elige una fecha final desde el inicio, dentro de un año y como máximo 26 veces.',
@@ -539,8 +538,7 @@ const it: typeof nl = {
 	removeEvent: 'Elimina attività',
 	removeWarning: 'L’attività e le iscrizioni non ci saranno più. Non si può annullare.',
 	subscribe: 'Abbonati',
-	subscribeLead:
-		'Chi ha questo link può vedere il calendario del gruppo, anche senza accedere.',
+	subscribeLead: 'Chi ha questo link può vedere il calendario del gruppo, anche senza accedere.',
 	makeFeed: 'Crea link',
 	newFeed: 'Crea un nuovo link',
 	feedOnce:

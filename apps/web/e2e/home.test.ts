@@ -89,7 +89,9 @@ test('the start page of a group shows what is going on, except another floor', a
 for (const [lang, title, first] of [
 	['nl', 'Wat er werkt', 'Ladder te leen, 3 meter'],
 	['en', 'What works', 'Ladder to borrow, 3 metres'],
-	['fr', 'Ce qui fonctionne', 'Échelle à prêter, 3 mètres']
+	['fr', 'Ce qui fonctionne', 'Échelle à prêter, 3 mètres'],
+	['es', 'Lo que funciona', 'Escalera para prestar, 3 metros'],
+	['it', 'Cosa funziona', 'Scaletta da prestare, 3 metri']
 ] as const) {
 	test(`the home page in ${lang}: a window shows what is behind it`, async ({ page }) => {
 		const errors: string[] = [];

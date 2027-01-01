@@ -228,8 +228,7 @@ const es: typeof nl = {
 	removeWarning: 'Al eliminar desaparecen la encuesta y los votos. No se puede recuperar.',
 	errors: {
 		question: 'Escribe una pregunta de como máximo 200 caracteres.',
-		options:
-			'Escribe de dos a ocho respuestas distintas, cada una de como máximo 80 caracteres.',
+		options: 'Escribe de dos a ocho respuestas distintas, cada una de como máximo 80 caracteres.',
 		closes: 'Elige un momento que todavía esté por venir y como máximo un año por delante.',
 		choice: 'Elige primero una respuesta.',
 		tooFast: 'Ha sido mucho en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',

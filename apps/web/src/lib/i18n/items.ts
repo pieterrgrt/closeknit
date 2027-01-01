@@ -238,9 +238,13 @@ const es: typeof nl = {
 	back: 'Volver al rincón del préstamo',
 	edit: 'Editar',
 	status: 'Estado',
-	statuses: { available: 'Disponible', reserved: 'Reservado', lent: 'Prestado', gone: 'Ya no está' },
-	statusHint:
-		'Lo que ya no está solo lo ves tú: treinta días en la lista y después en «Míos».',
+	statuses: {
+		available: 'Disponible',
+		reserved: 'Reservado',
+		lent: 'Prestado',
+		gone: 'Ya no está'
+	},
+	statusHint: 'Lo que ya no está solo lo ves tú: treinta días en la lista y después en «Míos».',
 	returnBy: 'Devolver como máximo',
 	returnStates: { soon: 'Devolución próxima', late: 'Con retraso' },
 	loans: { borrowed: 'Contigo', lent: 'Con otros' },
@@ -289,8 +293,14 @@ const it: typeof nl = {
 	back: 'Torna all’angolo del prestito',
 	edit: 'Modifica',
 	status: 'Stato',
-	statuses: { available: 'Disponibile', reserved: 'Prenotato', lent: 'Prestato', gone: 'Non c’è più' },
-	statusHint: 'Quello che non c’è più lo vedi solo tu: trenta giorni nella lista, poi sotto «I miei».',
+	statuses: {
+		available: 'Disponibile',
+		reserved: 'Prenotato',
+		lent: 'Prestato',
+		gone: 'Non c’è più'
+	},
+	statusHint:
+		'Quello che non c’è più lo vedi solo tu: trenta giorni nella lista, poi sotto «I miei».',
 	returnBy: 'Restituire entro',
 	returnStates: { soon: 'Restituzione vicina', late: 'In ritardo' },
 	loans: { borrowed: 'Presso di te', lent: 'Presso altri' },
@@ -300,7 +310,8 @@ const it: typeof nl = {
 	noRequests: 'Ancora nessuna richiesta.',
 	ask: { lend: 'Prenderlo in prestito', give: 'Lo voglio' },
 	message: 'Messaggio',
-	askHint: 'Solo chi lo offre vede la tua richiesta, con il tuo nome. Accordatevi su come ritirarlo.',
+	askHint:
+		'Solo chi lo offre vede la tua richiesta, con il tuo nome. Accordatevi su come ritirarlo.',
 	send: 'Invia richiesta',
 	asked: 'Hai richiesto questo oggetto.',
 	withdraw: 'Ritira richiesta',

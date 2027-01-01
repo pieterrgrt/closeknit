@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the demo, in Dutch, English, German and French; see login.ts. */
+/** Texts for the demo, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Accent, ItemKind } from '#lib/demo/data.js';
 import { joinNames } from '#lib/demo/format.js';
@@ -621,4 +621,305 @@ const fr: typeof nl = {
 	}
 };
 
-export const demoText = { nl, en, de, fr } satisfies Record<Lang, typeof nl>;
+const es: typeof nl = {
+	all: 'Todo',
+	filter: 'Mostrar',
+	accents: {
+		groen: 'Verde',
+		blauw: 'Azul',
+		baksteen: 'Ladrillo',
+		pruim: 'Ciruela',
+		oker: 'Ocre'
+	},
+	itemTags: { lenen: 'Se presta', weggeven: 'Se regala' },
+	itemAsk: { lenen: 'Pedir prestado', weggeven: 'Lo quiero' },
+	itemMeta: (kind, owner, unit) => `${kind} en casa de ${owner} · ${unit}`,
+	replies: (n) => (n === 0 ? 'Responder' : n === 1 ? '1 respuesta' : `${n} respuestas`),
+	neighbours: (n) => `${n} vecinos`,
+
+	demoBar: {
+		label: 'Ejemplo',
+		notStored: 'no se guarda nada',
+		nav: 'Ejemplo',
+		about: 'Sobre Pantoffel',
+		signInScreen: 'Pantalla de inicio de sesión',
+		accentLabel: 'Color de acento del grupo',
+		theme: 'Tema',
+		themes: { system: 'Automático', light: 'Claro', dark: 'Oscuro' }
+	},
+
+	frame: {
+		skip: 'Ir al contenido',
+		menu: 'Menú',
+		mainMenu: 'Menú principal',
+		chat: 'Chat',
+		foot: 'Pantoffel · código abierto · alojado en Europa',
+		nav: {
+			overview: 'Resumen',
+			board: 'Tablón',
+			chat: 'Chat',
+			agenda: 'Agenda',
+			items: 'Rincón de préstamos'
+		},
+		lendingTab: 'Préstamos'
+	},
+
+	overview: {
+		title: (group) => `Lo que pasa · ${group}`,
+		thisWeek: 'Esta semana',
+		agenda: 'Agenda',
+		board: 'En el tablón',
+		lending: 'Rincón de préstamos',
+		end1: 'Eso es todo por esta semana.',
+		end2: 'El resumen te llega por correo el domingo.'
+	},
+
+	agenda: {
+		title: (group) => `Agenda · ${group}`,
+		heading: 'Agenda',
+		lead: 'Lo que pasa en el edificio y alrededor. Apúntate y todos sabrán quién viene.'
+	},
+
+	event: {
+		whoAttending: (names) => `${joinNames(['Tú', ...names], 'es')} venís`,
+		whoOthers: (names, one) => `${names} ${one ? 'viene' : 'vienen'}`,
+		whoNone: 'Todavía no se ha apuntado nadie',
+		attend: 'Yo voy',
+		withdraw: 'Borrarme'
+	},
+
+	poll: {
+		heading: 'Votación rápida',
+		yourVote: 'tu voto',
+		votes: (n) => (n === 1 ? '1 voto' : `${n} votos`),
+		changeVote: 'Cambiar el voto',
+		vote: 'Votar',
+		resultAfter: 'Resultado después de votar'
+	},
+
+	chat: {
+		title: (group) => `Chat · ${group}`,
+		heading: 'Chat',
+		lead: 'Un canal para todo el edificio y uno por planta o grupo de trabajo.',
+		members: (n) => `${n} vecinos`
+	},
+
+	channel: {
+		title: (name, group) => `# ${name} · ${group}`,
+		back: 'Todos los canales',
+		today: 'Hoy',
+		threadCount: (n) => (n === 1 ? '1 respuesta en el hilo' : `${n} respuestas en el hilo`),
+		thread: 'Hilo',
+		reply: 'Responder',
+		replyLabel: 'Respuesta en el hilo',
+		replyPlaceholder: 'Responder en el hilo',
+		send: 'Enviar',
+		messageTo: (channel) => `Mensaje a ${channel}`,
+		sendMessage: 'Enviar',
+		notFound: 'Este canal no existe'
+	},
+
+	board: {
+		title: (group) => `Tablón · ${group}`,
+		heading: 'Tablón',
+		composeTitle: 'Título',
+		composeTitlePlaceholder: '¿De qué se trata?',
+		composeBody: 'Mensaje',
+		composeBodyPlaceholder: 'Cuenta algo más (opcional)',
+		publish: 'Publicar',
+		cancel: 'Cancelar',
+		prompt: 'Escribe algo para tus vecinos…',
+		pinned: 'Fijado por el administrador',
+		photo: (text) => `Foto: ${text}`,
+		photoTag: (text) => `[foto: ${text}]`,
+		justNow: 'ahora mismo',
+		liked: (line, oneOther) => `A ${line} ${oneOther ? 'le gusta' : 'les gusta'} esto`,
+		like: 'Me gusta',
+		replyLabel: 'Respuesta',
+		replyPlaceholder: 'Escribe una respuesta',
+		end: 'Has visto todo lo de la semana pasada.'
+	},
+
+	lending: {
+		title: (group) => `Rincón de préstamos · ${group}`,
+		heading: 'Rincón de préstamos',
+		lead: 'Prestar y regalar en el edificio. Así no hace falta que cada casa tenga un taladro.',
+		sent: (owner) => `${owner} recibirá tu solicitud y te responderá.`,
+		withdraw: 'Retirar la solicitud'
+	},
+
+	login: {
+		titleDoc: 'Iniciar sesión · Pantoffel',
+		language: 'Idioma',
+		invite: (group) => `${group} te invita`,
+		heading: 'Bienvenido a casa.',
+		lead: 'Inicia sesión para ver a tus vecinos. Sin contraseña, sin número de teléfono.',
+		sentHeading: 'Mira tu correo',
+		sentPrefix: 'Hemos enviado un enlace a',
+		yourAddress: 'tu dirección',
+		sentSuffix:
+			'. Es válido durante 15 minutos y funciona una sola vez. Después podrás crear una clave de acceso y entrar la próxima vez con tu huella o tu cara.',
+		continue: 'Continuar al ejemplo',
+		otherAddress: 'Otra dirección',
+		passkey: 'Iniciar sesión con clave de acceso',
+		orEmail: 'o con un enlace por correo',
+		email: 'Correo electrónico',
+		emailPlaceholder: 'nombre@ejemplo.eu',
+		send: 'Enviar enlace de acceso',
+		foot1: 'Alojado en Europa · código abierto · sin publicidad',
+		foot2: 'Solo cookies funcionales.'
+	}
+};
+
+const it: typeof nl = {
+	all: 'Tutto',
+	filter: 'Mostra',
+	accents: {
+		groen: 'Verde',
+		blauw: 'Blu',
+		baksteen: 'Mattone',
+		pruim: 'Prugna',
+		oker: 'Ocra'
+	},
+	itemTags: { lenen: 'In prestito', weggeven: 'Da regalare' },
+	itemAsk: { lenen: 'Prendi in prestito', weggeven: 'Lo voglio' },
+	itemMeta: (kind, owner, unit) => `${kind} da ${owner} · ${unit}`,
+	replies: (n) => (n === 0 ? 'Rispondi' : n === 1 ? '1 risposta' : `${n} risposte`),
+	neighbours: (n) => `${n} vicini`,
+
+	demoBar: {
+		label: 'Esempio',
+		notStored: 'non viene salvato niente',
+		nav: 'Esempio',
+		about: 'Su Pantoffel',
+		signInScreen: 'Schermata di accesso',
+		accentLabel: 'Colore d’accento del gruppo',
+		theme: 'Tema',
+		themes: { system: 'Automatico', light: 'Chiaro', dark: 'Scuro' }
+	},
+
+	frame: {
+		skip: 'Vai al contenuto',
+		menu: 'Menu',
+		mainMenu: 'Menu principale',
+		chat: 'Chat',
+		foot: 'Pantoffel · open source · ospitato in Europa',
+		nav: {
+			overview: 'Panoramica',
+			board: 'Bacheca',
+			chat: 'Chat',
+			agenda: 'Calendario',
+			items: 'Angolo dei prestiti'
+		},
+		lendingTab: 'Prestiti'
+	},
+
+	overview: {
+		title: (group) => `Cosa succede · ${group}`,
+		thisWeek: 'Questa settimana',
+		agenda: 'Calendario',
+		board: 'In bacheca',
+		lending: 'Angolo dei prestiti',
+		end1: 'Per questa settimana è tutto.',
+		end2: 'Il riepilogo arriva per e-mail la domenica.'
+	},
+
+	agenda: {
+		title: (group) => `Calendario · ${group}`,
+		heading: 'Calendario',
+		lead: 'Cosa succede nell’edificio e intorno. Iscriviti e tutti sapranno chi viene.'
+	},
+
+	event: {
+		whoAttending: (names) => `${joinNames(['Tu', ...names], 'it')} venite`,
+		whoOthers: (names, one) => `${names} ${one ? 'viene' : 'vengono'}`,
+		whoNone: 'Non si è ancora iscritto nessuno',
+		attend: 'Io vengo',
+		withdraw: 'Cancellami'
+	},
+
+	poll: {
+		heading: 'Voto rapido',
+		yourVote: 'il tuo voto',
+		votes: (n) => (n === 1 ? '1 voto' : `${n} voti`),
+		changeVote: 'Cambia il voto',
+		vote: 'Vota',
+		resultAfter: 'Risultato dopo il voto'
+	},
+
+	chat: {
+		title: (group) => `Chat · ${group}`,
+		heading: 'Chat',
+		lead: 'Un canale per tutto l’edificio e uno per piano o gruppo di lavoro.',
+		members: (n) => `${n} vicini`
+	},
+
+	channel: {
+		title: (name, group) => `# ${name} · ${group}`,
+		back: 'Tutti i canali',
+		today: 'Oggi',
+		threadCount: (n) =>
+			n === 1 ? '1 risposta nella discussione' : `${n} risposte nella discussione`,
+		thread: 'Discussione',
+		reply: 'Rispondi',
+		replyLabel: 'Risposta nella discussione',
+		replyPlaceholder: 'Rispondi nella discussione',
+		send: 'Invia',
+		messageTo: (channel) => `Messaggio a ${channel}`,
+		sendMessage: 'Invia',
+		notFound: 'Questo canale non esiste'
+	},
+
+	board: {
+		title: (group) => `Bacheca · ${group}`,
+		heading: 'Bacheca',
+		composeTitle: 'Titolo',
+		composeTitlePlaceholder: 'Di cosa si tratta?',
+		composeBody: 'Messaggio',
+		composeBodyPlaceholder: 'Aggiungi qualche dettaglio (facoltativo)',
+		publish: 'Pubblica',
+		cancel: 'Annulla',
+		prompt: 'Scrivi qualcosa ai tuoi vicini…',
+		pinned: 'Fissato dall’amministratore',
+		photo: (text) => `Foto: ${text}`,
+		photoTag: (text) => `[foto: ${text}]`,
+		justNow: 'proprio ora',
+		liked: (line, oneOther) => `${line} ${oneOther ? 'apprezza' : 'apprezzano'} questo`,
+		like: 'Mi piace',
+		replyLabel: 'Risposta',
+		replyPlaceholder: 'Scrivi una risposta',
+		end: 'Hai visto tutto quello che è successo la settimana scorsa.'
+	},
+
+	lending: {
+		title: (group) => `Angolo dei prestiti · ${group}`,
+		heading: 'Angolo dei prestiti',
+		lead: 'Prestare e regalare nell’edificio. Così non serve che ogni appartamento abbia un trapano.',
+		sent: (owner) => `${owner} riceverà la tua richiesta e ti risponderà.`,
+		withdraw: 'Ritira la richiesta'
+	},
+
+	login: {
+		titleDoc: 'Accedi · Pantoffel',
+		language: 'Lingua',
+		invite: (group) => `${group} ti invita`,
+		heading: 'Bentornato a casa.',
+		lead: 'Accedi per vedere i tuoi vicini. Niente password, niente numero di telefono.',
+		sentHeading: 'Controlla la tua posta',
+		sentPrefix: 'Abbiamo inviato un link a',
+		yourAddress: 'il tuo indirizzo',
+		sentSuffix:
+			'. È valido per 15 minuti e funziona una sola volta. Poi potrai creare una passkey e la prossima volta accedere con l’impronta o il volto.',
+		continue: 'Continua con l’esempio',
+		otherAddress: 'Altro indirizzo',
+		passkey: 'Accedi con passkey',
+		orEmail: 'oppure con un link via e-mail',
+		email: 'Indirizzo e-mail',
+		emailPlaceholder: 'nome@esempio.eu',
+		send: 'Invia il link di accesso',
+		foot1: 'Ospitato in Europa · open source · senza pubblicità',
+		foot2: 'Solo cookie funzionali.'
+	}
+};
+
+export const demoText = { nl, en, de, fr, es, it } satisfies Record<Lang, typeof nl>;
