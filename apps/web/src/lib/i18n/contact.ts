@@ -58,5 +58,33 @@ export const contactText = {
 		invalidMessage: (max: number) => `Écrivez un message de ${max} caractères au maximum.`,
 		notSent: (address: string) =>
 			`Votre message n’a pas été envoyé. Réessayez plus tard ou écrivez à ${address}.`
+	},
+	es: {
+		title: 'Contacto',
+		email: 'Correo',
+		name: 'Nombre (opcional)',
+		from: 'Correo electrónico',
+		message: 'Mensaje',
+		send: 'Enviar',
+		sent: 'Tu mensaje se ha enviado. La respuesta te llegará por correo.',
+		use: 'Solo usamos tus datos para responderte.',
+		invalidEmail: 'Escribe una dirección de correo válida.',
+		invalidMessage: (max: number) => `Escribe un mensaje de como máximo ${max} caracteres.`,
+		notSent: (address: string) =>
+			`Tu mensaje no se ha enviado. Inténtalo más tarde o escribe a ${address}.`
+	},
+	it: {
+		title: 'Contatti',
+		email: 'E-mail',
+		name: 'Nome (facoltativo)',
+		from: 'Indirizzo e-mail',
+		message: 'Messaggio',
+		send: 'Invia',
+		sent: 'Il tuo messaggio è stato inviato. La risposta arriverà via e-mail.',
+		use: 'Usiamo i tuoi dati solo per risponderti.',
+		invalidEmail: 'Inserisci un indirizzo e-mail valido.',
+		invalidMessage: (max: number) => `Scrivi un messaggio di al massimo ${max} caratteri.`,
+		notSent: (address: string) =>
+			`Il tuo messaggio non è stato inviato. Riprova più tardi o scrivi a ${address}.`
 	}
 } satisfies Record<Lang, unknown>;

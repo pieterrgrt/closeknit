@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the error page, in Dutch, English, German and French; see login.ts. */
+/** Texts for the error page, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -29,4 +29,16 @@ const fr: typeof nl = {
 	home: 'Vers le début'
 };
 
-export const errorText = { nl, en, de, fr } satisfies Record<Lang, typeof nl>;
+const es: typeof nl = {
+	missing: 'Esta página no existe.',
+	failed: 'Algo ha salido mal. Inténtalo de nuevo.',
+	home: 'Al principio'
+};
+
+const it: typeof nl = {
+	missing: 'Questa pagina non esiste.',
+	failed: 'Qualcosa è andato storto. Riprova.',
+	home: 'All’inizio'
+};
+
+export const errorText = { nl, en, de, fr, es, it } satisfies Record<Lang, typeof nl>;

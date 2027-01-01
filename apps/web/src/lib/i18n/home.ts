@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Texts for the home page, in Dutch, English, German and French; see login.ts. The page names
+ * Texts for the home page, in Dutch, English, German, French, Spanish and Italian; see login.ts. The page names
  * only what works today. What stands behind the windows is made up and could be
  * a message on the notice board or in a chat; keep it that way.
  */
@@ -205,4 +205,100 @@ const fr: typeof nl = {
 	openSource: 'Code source sur GitHub'
 };
 
-export const homeText = { nl, en, de, fr } satisfies Record<Lang, typeof nl>;
+const es: typeof nl = {
+	description: 'Un lugar de encuentro privado y de código abierto para tu edificio, alojado en Europa.',
+	signIn: 'Iniciar sesión',
+	windows: 'Ventanas de una casa de ejemplo',
+	example: 'Ejemplo',
+	house: 'Ahorn 12',
+	houseNote: 'Una casa inventada.',
+	tap: 'Toca una ventana.',
+	behind: [
+		{ title: 'Escalera para prestar, 3 metros', note: 'Lena, cuarta planta, en el tablón de anuncios' },
+		{ title: '¿Quién tiene un taladro?', note: 'Jonas, segunda planta, en el tablón de anuncios' },
+		{ title: 'Aperitivo en la azotea', note: 'Jueves a las 19:00, en el tablón de anuncios' },
+		{ title: 'Paquete para Weber', note: 'Mira, primera planta, en el chat' },
+		{ title: 'Recoger el sótano de bicicletas', note: 'Sábado a las 10:00, en el tablón de anuncios' },
+		{ title: '¿Quién tiene la llave del sótano?', note: 'Sam, planta baja, en el chat' },
+		{ title: 'Agua cortada', note: 'Martes de 9 a 12, fijado en el tablón de anuncios' },
+		{ title: '¿Se puede bajar un poco la música?', note: 'En el chat de la tercera planta' },
+		{ title: 'Esquejes de sobra', note: 'Sanne, planta baja, en el tablón de anuncios' }
+	],
+	lead: 'Pantoffel es un lugar privado para las personas de un mismo edificio, con un tablón de anuncios y un chat por planta. Solo los miembros ven lo que hay.',
+	worksHeading: 'Lo que funciona',
+	works: [
+		[
+			'Tablón de anuncios',
+			'Mensajes para todo el edificio o para una planta, con respuestas. Si es urgente, también un correo.'
+		],
+		['Chat', 'Uno para todo el edificio y otro por planta.'],
+		['Calendario', 'Actividades a las que te apuntas.'],
+		['Encuestas', 'El resultado muestra números, no nombres.'],
+		['Rincón del préstamo', 'Cosas para prestar o regalar.'],
+		[
+			'Invitar',
+			'Con un enlace o un código QR. Un administrador puede aprobar antes a los nuevos miembros.'
+		],
+		[
+			'Denunciar',
+			'Los miembros denuncian un mensaje o una respuesta del tablón de anuncios o un mensaje de chat, los administradores deciden y dan un motivo. Sin cuenta, se puede con el formulario de Denunciar.'
+		],
+		['Descargar', 'Todo lo que has rellenado, escrito y elegido tú, como archivo.']
+	],
+	demoHeading: 'Ejemplo',
+	demo: 'Ahorn 12, para explorarlo tú. No se guarda nada.',
+	openDemo: 'Abrir el ejemplo',
+	sourceHeading: 'Código fuente',
+	source: 'Pantoffel es de código abierto (AGPL-3.0) y está alojado en Europa.',
+	openSource: 'Código fuente en GitHub'
+};
+
+const it: typeof nl = {
+	description: 'Un luogo d’incontro privato e open source per il tuo edificio, ospitato in Europa.',
+	signIn: 'Accedi',
+	windows: 'Finestre di una casa d’esempio',
+	example: 'Esempio',
+	house: 'Ahorn 12',
+	houseNote: 'Una casa inventata.',
+	tap: 'Tocca una finestra.',
+	behind: [
+		{ title: 'Scaletta da prestare, 3 metri', note: 'Lena, quarto piano, sulla bacheca' },
+		{ title: 'Chi ha un trapano?', note: 'Jonas, secondo piano, sulla bacheca' },
+		{ title: 'Aperitivo sul tetto', note: 'Giovedì alle 19, sulla bacheca' },
+		{ title: 'Pacco per Weber', note: 'Mira, primo piano, nella chat' },
+		{ title: 'Riordinare la cantina delle biciclette', note: 'Sabato alle 10, sulla bacheca' },
+		{ title: 'Chi ha la chiave della cantina?', note: 'Sam, piano terra, nella chat' },
+		{ title: 'Acqua chiusa', note: 'Martedì dalle 9 alle 12, fissato sulla bacheca' },
+		{ title: 'Si può abbassare un po’ la musica?', note: 'Nella chat del terzo piano' },
+		{ title: 'Talee in più', note: 'Sanne, piano terra, sulla bacheca' }
+	],
+	lead: 'Pantoffel è un luogo privato per le persone di uno stesso edificio, con una bacheca e una chat per piano. Solo i membri vedono cosa c’è.',
+	worksHeading: 'Cosa funziona',
+	works: [
+		[
+			'Bacheca',
+			'Messaggi per tutto l’edificio o per un piano, con risposte. Per le cose urgenti anche un’e-mail.'
+		],
+		['Chat', 'Una per tutto l’edificio e una per piano.'],
+		['Calendario', 'Attività a cui iscriversi.'],
+		['Sondaggi', 'Il risultato mostra numeri, non nomi.'],
+		['Angolo del prestito', 'Cose da prestare o da regalare.'],
+		[
+			'Invitare',
+			'Con un link o un codice QR. Chi amministra può approvare prima i nuovi membri.'
+		],
+		[
+			'Segnalare',
+			'I membri segnalano un messaggio o una risposta in bacheca o un messaggio in chat, chi amministra decide e dà un motivo. Senza account si può con il modulo alla voce Segnala.'
+		],
+		['Scaricare', 'Tutto quello che hai compilato, scritto e scelto tu, come file.']
+	],
+	demoHeading: 'Esempio',
+	demo: 'Ahorn 12, da esplorare tu. Niente viene salvato.',
+	openDemo: 'Apri l’esempio',
+	sourceHeading: 'Codice sorgente',
+	source: 'Pantoffel è open source (AGPL-3.0) e ospitato in Europa.',
+	openSource: 'Codice sorgente su GitHub'
+};
+
+export const homeText = { nl, en, de, fr, es, it } satisfies Record<Lang, typeof nl>;
