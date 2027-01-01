@@ -11,6 +11,7 @@
 
 import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
+import { selectBuildingInfo, type BuildingInfo } from './building-info.ts';
 import { withContext } from './context.ts';
 import { listPasskeys } from './passkeys.ts';
 import {
@@ -254,6 +255,8 @@ export interface GroupExport {
 	events: GroupEvent[];
 	polls: GroupPoll[];
 	items: GroupItem[];
+	/** The page about the building; null if nobody has filled it in. */
+	buildingInfo: BuildingInfo | null;
 }
 
 interface PostRow extends AccountPost {
@@ -645,7 +648,8 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 			items: itemRows.map(({ actorId, ...row }) => ({
 				...row,
 				authorName: names.get(actorId) ?? null
-			}))
+			})),
+			buildingInfo: await selectBuildingInfo(tx, scope.groupId)
 		};
 	});
 }

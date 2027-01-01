@@ -69,6 +69,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 				href={resolve(`/(groep)/uitleen${data.query}`)}
 				aria-current={here('/uitleen') ?? (inLending ? 'true' : undefined)}>{t.navItems}</a
 			>
+			<a href={resolve(`/(groep)/gebouw${data.query}`)} aria-current={here('/gebouw')}
+				>{t.navBuilding}</a
+			>
 			<a href={resolve(`/(groep)/leden${data.query}`)} aria-current={here('/leden')}
 				>{t.navMembers}</a
 			>

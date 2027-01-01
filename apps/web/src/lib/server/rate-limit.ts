@@ -98,6 +98,8 @@ export const votesPerUser = new RateLimiter(60, QUARTER_HOUR);
 export const itemsPerUser = new RateLimiter(20, QUARTER_HOUR);
 /** Requests for things per user: forty per quarter of an hour. */
 export const requestsPerUser = new RateLimiter(40, QUARTER_HOUR);
+/** Changes to the page about the building per user: twenty per quarter of an hour. */
+export const buildingEditsPerUser = new RateLimiter(20, QUARTER_HOUR);
 /** Deleting an account or group, or handing a group over, per user: ten per quarter of an hour. */
 export const deletesPerUser = new RateLimiter(10, QUARTER_HOUR);
 /** Changing one's own group settings per user: ten per quarter of an hour. */
