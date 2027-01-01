@@ -44,5 +44,19 @@ export const contactText = {
 		invalidMessage: (max: number) => `Schreib eine Nachricht mit höchstens ${max} Zeichen.`,
 		notSent: (address: string) =>
 			`Deine Nachricht wurde nicht gesendet. Versuch es später noch einmal oder schreib an ${address}.`
+	},
+	fr: {
+		title: 'Contact',
+		email: 'E-mail',
+		name: 'Nom (facultatif)',
+		from: 'Adresse e-mail',
+		message: 'Message',
+		send: 'Envoyer',
+		sent: 'Votre message a été envoyé. La réponse arrivera par e-mail.',
+		use: 'Nous n’utilisons vos données que pour vous répondre.',
+		invalidEmail: 'Saisissez une adresse e-mail valable.',
+		invalidMessage: (max: number) => `Écrivez un message de ${max} caractères au maximum.`,
+		notSent: (address: string) =>
+			`Votre message n’a pas été envoyé. Réessayez plus tard ou écrivez à ${address}.`
 	}
 } satisfies Record<Lang, unknown>;

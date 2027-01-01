@@ -1,5 +1,5 @@
 {
-  "id": "394b7765-1164-4cb0-8281-1d3a600b10e8",
+  "id": "0f5a4b77-8297-4240-8b5b-8173b478e590",
   "prevId": "e2d0243c-f48d-4fdf-b032-08ec7dcf19f1",
   "version": "7",
   "dialect": "postgresql",
@@ -1202,6 +1202,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "return_by": {
+          "name": "return_by",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2026,7 +2032,7 @@
         },
         "notices_locale": {
           "name": "notices_locale",
-          "value": "\"notices\".\"locale\" in ('nl', 'en', 'de')"
+          "value": "\"notices\".\"locale\" in ('nl', 'en')"
         },
         "notices_subject_kind": {
           "name": "notices_subject_kind",

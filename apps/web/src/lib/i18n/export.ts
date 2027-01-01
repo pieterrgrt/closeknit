@@ -12,5 +12,8 @@ export const exportText = {
 	},
 	de: {
 		downloadGroup: 'Daten der Gruppe herunterladen'
+	},
+	fr: {
+		downloadGroup: 'Télécharger les données du groupe'
 	}
 } satisfies Record<Lang, Record<string, string>>;

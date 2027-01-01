@@ -192,14 +192,32 @@ export {
 	deleteItem,
 	getItem,
 	listItems,
+	listMyLoans,
 	requestItem,
 	setItemStatus,
 	updateItem,
 	withdrawRequest,
 	type Item,
 	type ItemKind,
+	type ItemLoan,
 	type ItemRequest,
 	type ItemStatus,
 	type NewItem
 } from './items.ts';
+export {
+	REACTION_KINDS,
+	reactionsFor,
+	setReaction,
+	type ReactionKind,
+	type ReactionTarget,
+	type Reactions
+} from './reactions.ts';
+export {
+	BUILDING_FIELDS,
+	getBuildingInfo,
+	saveBuildingInfo,
+	type BuildingField,
+	type BuildingInfo,
+	type BuildingTexts
+} from './building-info.ts';
 export { UNSEEN_MAX, markSeen, unseenCounts, type SeenArea, type UnseenCounts } from './seen.ts';

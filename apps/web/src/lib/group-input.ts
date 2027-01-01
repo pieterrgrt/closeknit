@@ -25,6 +25,7 @@ export const LIMITS = {
 	itemTitle: 100,
 	itemDescription: 1000,
 	itemMessage: 300,
+	buildingText: 4000,
 	contactName: 100,
 	contactMessage: 5000,
 	noticeLocation: 500,

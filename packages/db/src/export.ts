@@ -11,6 +11,7 @@
 
 import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
+import { selectBuildingInfo, type BuildingInfo } from './building-info.ts';
 import { withContext } from './context.ts';
 import { listPasskeys } from './passkeys.ts';
 import {
@@ -26,6 +27,7 @@ import type { Attendance } from './events.ts';
 import type { ItemKind, ItemStatus } from './items.ts';
 import { pollAnswers } from './polls.ts';
 import type { SeenArea } from './seen.ts';
+import type { ReactionKind } from './reactions.ts';
 import type { ReportKind, ReportReason, ReportStatus } from './reports.ts';
 import {
 	actors,
@@ -38,6 +40,7 @@ import {
 	messages,
 	polls,
 	posts,
+	reactions,
 	reports,
 	subgroupMembers,
 	subgroups,
@@ -137,6 +140,7 @@ export interface AccountActivity {
 		title: string;
 		description: string;
 		status: ItemStatus;
+		returnBy: string | null;
 		createdAt: string;
 		updatedAt: string;
 	}[];
@@ -159,6 +163,8 @@ export interface AccountGroup extends Partial<AccountActivity> {
 	reports?: AccountReport[];
 	/** When the member last opened the board, the chat and the calendar. */
 	lastSeen?: { area: SeenArea; seenAt: Date }[];
+	/** The member's own reactions (a thumb or a heart) to messages on the board and in the chat. */
+	reactions?: { on: 'post' | 'message'; messageId: string; kind: ReactionKind; createdAt: Date }[];
 }
 
 export interface AccountExport {
@@ -226,6 +232,7 @@ export interface GroupItem {
 	title: string;
 	description: string;
 	status: ItemStatus;
+	returnBy: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -248,6 +255,8 @@ export interface GroupExport {
 	events: GroupEvent[];
 	polls: GroupPoll[];
 	items: GroupItem[];
+	/** The page about the building; null if nobody has filled it in. */
+	buildingInfo: BuildingInfo | null;
 }
 
 interface PostRow extends AccountPost {
@@ -402,10 +411,25 @@ async function exportAccountGroup(db: Db, userId: string, group: MyGroup): Promi
 			.select({ area: lastSeen.area, seenAt: lastSeen.seenAt })
 			.from(lastSeen)
 			.orderBy(asc(lastSeen.area));
+		const reactionRows = await tx
+			.select({
+				postId: reactions.postId,
+				messageId: reactions.messageId,
+				kind: reactions.kind,
+				createdAt: reactions.createdAt
+			})
+			.from(reactions)
+			.orderBy(asc(reactions.createdAt), asc(reactions.id));
 		return {
 			...base,
 			...activity!.data,
 			lastSeen: seenRows,
+			reactions: reactionRows.map((r) => ({
+				on: r.postId ? ('post' as const) : ('message' as const),
+				messageId: (r.postId ?? r.messageId)!,
+				kind: r.kind,
+				createdAt: r.createdAt
+			})),
 			unit: membership.unit,
 			floor: floorRows[0]?.name ?? null,
 			posts: postRows.map(({ id, title, body, pinned, urgent, floor, createdAt }) => ({
@@ -581,6 +605,7 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 				title: items.title,
 				description: items.description,
 				status: items.status,
+				returnBy: items.returnBy,
 				createdAt: items.createdAt,
 				updatedAt: items.updatedAt
 			})
@@ -623,7 +648,8 @@ export async function exportGroup(db: Db, scope: GroupScope): Promise<GroupExpor
 			items: itemRows.map(({ actorId, ...row }) => ({
 				...row,
 				authorName: names.get(actorId) ?? null
-			}))
+			})),
+			buildingInfo: await selectBuildingInfo(tx, scope.groupId)
 		};
 	});
 }

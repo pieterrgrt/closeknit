@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the lending corner, in Dutch, English and German; see login.ts. */
+/** Texts for the lending corner, in Dutch, English, German and French; see login.ts. */
 
 import type { ItemKind, ItemStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -35,6 +35,9 @@ const nl = {
 	} as Record<ItemStatus, string>,
 	statusHint:
 		'Wat weg is, zie alleen jij nog: dertig dagen in de lijst, en daarna onder ‘Van mij’.',
+	returnBy: 'Terug uiterlijk',
+	returnStates: { soon: 'Bijna terug', late: 'Te laat' },
+	loans: { borrowed: 'Bij jou', lent: 'Bij anderen' },
 	save: 'Opslaan',
 	requests: 'Aanvragen',
 	requestCount: (n: number) => (n === 1 ? '1 aanvraag' : `${n} aanvragen`),
@@ -53,6 +56,7 @@ const nl = {
 		description: 'De beschrijving mag hooguit 1000 tekens zijn.',
 		kind: 'Kies uitlenen of weggeven.',
 		message: 'Het bericht mag hooguit 300 tekens zijn.',
+		returnBy: 'Kies een datum tussen vandaag en een jaar vooruit.',
 		tooFast: 'Dat waren er veel in korte tijd. Probeer het over een kwartier opnieuw.',
 		notAllowed: 'Dat kan niet (meer).'
 	}
@@ -82,6 +86,9 @@ const en: typeof nl = {
 	statuses: { available: 'Available', reserved: 'Reserved', lent: 'Lent out', gone: 'Gone' },
 	statusHint:
 		'What is gone is seen only by you: thirty days in the list, and after that under ‘Mine’.',
+	returnBy: 'Return by',
+	returnStates: { soon: 'Due soon', late: 'Overdue' },
+	loans: { borrowed: 'With you', lent: 'With others' },
 	save: 'Save',
 	requests: 'Requests',
 	requestCount: (n) => (n === 1 ? '1 request' : `${n} requests`),
@@ -100,6 +107,7 @@ const en: typeof nl = {
 		description: 'The description can be at most 1000 characters.',
 		kind: 'Choose lending or giving away.',
 		message: 'The message can be at most 300 characters.',
+		returnBy: 'Choose a date between today and a year ahead.',
 		tooFast: 'That was a lot in a short time. Try again in a quarter of an hour.',
 		notAllowed: 'That is not possible (any more).'
 	}
@@ -128,6 +136,9 @@ const de: typeof nl = {
 	status: 'Status',
 	statuses: { available: 'Verfügbar', reserved: 'Reserviert', lent: 'Verliehen', gone: 'Weg' },
 	statusHint: 'Was weg ist, siehst nur noch du: dreißig Tage in der Liste, danach unter „Von mir“.',
+	returnBy: 'Zurück bis',
+	returnStates: { soon: 'Bald zurück', late: 'Überfällig' },
+	loans: { borrowed: 'Bei dir', lent: 'Bei anderen' },
 	save: 'Speichern',
 	requests: 'Anfragen',
 	requestCount: (n) => (n === 1 ? '1 Anfrage' : `${n} Anfragen`),
@@ -148,9 +159,62 @@ const de: typeof nl = {
 		description: 'Die Beschreibung darf höchstens 1000 Zeichen lang sein.',
 		kind: 'Wähle Verleihen oder Verschenken.',
 		message: 'Die Nachricht darf höchstens 300 Zeichen lang sein.',
+		returnBy: 'Wähle ein Datum zwischen heute und einem Jahr im Voraus.',
 		tooFast: 'Das war viel in kurzer Zeit. Versuch es in einer Viertelstunde noch einmal.',
 		notAllowed: 'Das geht nicht (mehr).'
 	}
 };
 
-export const itemText: Record<Lang, typeof nl> = { nl, en, de };
+const fr: typeof nl = {
+	title: 'Prêt entre voisins',
+	write: 'Proposer un objet',
+	itemTitle: 'Qu’est-ce que c’est ?',
+	description: 'Description',
+	optional: 'peut rester vide',
+	kind: 'Que voulez-vous en faire ?',
+	kinds: { lend: 'Prêter', give: 'Donner' },
+	kindTags: { lend: 'À prêter', give: 'À donner' },
+	publish: 'Publier',
+	filter: 'Afficher',
+	search: 'Rechercher',
+	searchButton: 'Rechercher',
+	all: 'Tout',
+	mine: 'Les miens',
+	ownerLeft: 'La personne qui proposait cet objet ne fait plus partie du groupe.',
+	empty: 'Il n’y a rien dans le prêt entre voisins.',
+	noSearchResults: 'Aucun résultat.',
+	back: 'Retour au prêt entre voisins',
+	edit: 'Modifier',
+	status: 'Statut',
+	statuses: { available: 'Disponible', reserved: 'Réservé', lent: 'Prêté', gone: 'Parti' },
+	statusHint:
+		'Ce qui est parti n’est visible que par vous : trente jours dans la liste, ensuite sous « Les miens ».',
+	returnBy: 'À rendre avant',
+	returnStates: { soon: 'Bientôt à rendre', late: 'En retard' },
+	loans: { borrowed: 'Chez vous', lent: 'Chez les autres' },
+	save: 'Enregistrer',
+	requests: 'Demandes',
+	requestCount: (n) => (n === 1 ? '1 demande' : `${n} demandes`),
+	noRequests: 'Pas encore de demande.',
+	ask: { lend: 'Emprunter', give: 'Je le veux' },
+	message: 'Message',
+	askHint:
+		'Seul le propriétaire voit votre demande, avec votre nom. Convenez ensemble de la façon de le récupérer.',
+	send: 'Demander',
+	asked: 'Vous avez demandé cet objet.',
+	withdraw: 'Retirer la demande',
+	remove: 'Supprimer',
+	removeItem: 'Supprimer l’objet',
+	removeWarning: 'L’objet et les demandes disparaîtront. Cette action est irréversible.',
+	errors: {
+		title: 'Indiquez ce que c’est, en 100 caractères au maximum.',
+		description: 'La description peut comporter 1000 caractères au maximum.',
+		kind: 'Choisissez prêter ou donner.',
+		message: 'Le message peut comporter 300 caractères au maximum.',
+		returnBy: 'Choisissez une date entre aujourd’hui et un an à l’avance.',
+		tooFast: 'Cela a fait beaucoup en peu de temps. Réessayez dans un quart d’heure.',
+		notAllowed: 'Ce n’est pas possible (plus).'
+	}
+};
+
+export const itemText: Record<Lang, typeof nl> = { nl, en, de, fr };

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { createTransport, type Transporter } from 'nodemailer';
+import type { NoticeLang } from '@closeknit/db';
 import { dev } from '$app/env';
 import { MAIL_FROM, MAIL_LOG_LINKS, SMTP_URL } from '$app/env/private';
 import { urgentMail } from '#lib/i18n/board.js';
@@ -93,7 +94,7 @@ export function mailReceipt(to: string, lang: Lang, number: string): Promise<num
 /** Tells the sender of a notice what was decided. False if that failed. */
 export async function mailDecision(
 	to: string,
-	lang: Lang,
+	lang: NoticeLang,
 	about: Parameters<typeof decisionMail>[1]
 ): Promise<boolean> {
 	return (await sendToEach([to], 'notice decision', decisionMail(lang, about))) === 0;

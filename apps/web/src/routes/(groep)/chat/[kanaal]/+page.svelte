@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	import GroupScreen from '#lib/components/GroupScreen.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import NewMark from '#lib/components/NewMark.svelte';
+	import Reactions from '#lib/components/Reactions.svelte';
 	import RemoveForm from '#lib/components/RemoveForm.svelte';
 	import ReportForm from '#lib/components/ReportForm.svelte';
 	import Search from '#lib/components/Search.svelte';
@@ -26,6 +27,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 	// Back to the same page of the chat, so the answer is next to the message.
 	const samePage = $derived(`${data.actionQuery}${data.before ? `before=${data.before}&` : ''}`);
 	const reportAction = $derived(`${samePage}/report`);
+	const reactAction = $derived(`${samePage}/react`);
+	const reactError = (id: string) =>
+		form && 'reactError' in form && form.target === id ? form.reactError : null;
 	const reported = $derived(form && 'reported' in form ? form.reported : null);
 	const reportError = (id: string) =>
 		form && 'reportError' in form && form.target === id ? form.reportError : null;
@@ -136,6 +140,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 							/>
 						</p>
 						<p class="bubble">{message.body}</p>
+						<Reactions
+							lang={data.lang}
+							action={reactAction}
+							id={message.id}
+							reactions={message.reactions}
+							error={reactError(message.id)}
+						/>
 						{#if !message.mine}
 							<ReportForm
 								lang={data.lang}

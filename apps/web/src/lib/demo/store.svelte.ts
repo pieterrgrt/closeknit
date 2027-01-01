@@ -25,7 +25,8 @@ export type DemoState = ReturnType<typeof initial>;
 const states = {
 	nl: initial('nl'),
 	en: initial('en'),
-	de: initial('de')
+	de: initial('de'),
+	fr: initial('fr')
 } satisfies Record<Lang, DemoState>;
 
 export function demoFor(lang: Lang): DemoState {

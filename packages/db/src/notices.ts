@@ -17,8 +17,8 @@ export type NoticeReason = (typeof NOTICE_REASONS)[number];
 /** What a notice can be about, when its address is one of ours. */
 export type NoticeKind = 'post' | 'event' | 'item';
 
-/** The language the notifier used; the e-mail with the decision is in it too. */
-export type NoticeLang = 'nl' | 'en' | 'de';
+/** The language the notifier used, for the e-mail with the decision; as in the check on `notices`. */
+export type NoticeLang = 'nl' | 'en' | 'de' | 'fr' | 'es' | 'it';
 
 export interface NewNotice {
 	/** Where it is, as the notifier wrote it. */

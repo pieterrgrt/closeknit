@@ -15,6 +15,21 @@ describe('decisionMail', () => {
 		expect(mail.text).toContain('post@example.org');
 	});
 
+	it('is in French for a notice in French', () => {
+		const mail = decisionMail('fr', { ...about, decision: 'removed', deleted: true });
+		expect(mail.subject).toBe('Décision sur votre signalement à Pantoffel (1a2b3c4d)');
+		expect(mail.text).toContain('a été supprimé');
+		expect(mail.text).toContain('Les raisons :\nGrund');
+		expect(decisionMail('fr', { ...about, decision: 'kept', deleted: false }).text).toContain(
+			'reste en ligne'
+		);
+	});
+
+	it('is in English when there is no text in the language', () => {
+		const mail = decisionMail('it', { ...about, decision: 'kept', deleted: false });
+		expect(mail.subject).toBe('Decision on your report to Pantoffel (1a2b3c4d)');
+	});
+
 	it('says only that something was deleted if it was', () => {
 		const text = (decision: 'removed' | 'kept') =>
 			decisionMail('de', { ...about, decision, deleted: false }).text;

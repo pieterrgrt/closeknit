@@ -79,6 +79,22 @@ test('the pages anyone can open, in German', async ({ page }) => {
 	);
 });
 
+test('the pages anyone can open, in French', async ({ page }) => {
+	await check(
+		page,
+		[
+			'/',
+			...demoPages,
+			'/inloggen',
+			'/impressum',
+			'/contact',
+			'/melden',
+			'/privacy',
+			'/voorwaarden'
+		].map((path) => `${path}?lang=fr`)
+	);
+});
+
 test('the pages of someone signed in and of their group', async ({ browser }) => {
 	const page = await signIn(browser, 'toegankelijk');
 	const name = `Toegang ${run}`;
@@ -105,6 +121,7 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		`${group}/leden?lang=en`,
 		`${group}/uitnodigen?lang=en`,
 		`${group}/meldingen?lang=en`,
+		`${group}/gebouw?lang=en`,
 		// German words are longer; the frame of a group has to hold them.
 		`${site}/inloggen?lang=de`,
 		`${site}/groepen/nieuw?lang=de`,
@@ -113,7 +130,8 @@ test('the pages of someone signed in and of their group', async ({ browser }) =>
 		message.replace('lang=en', 'lang=de'),
 		`${group}/leden?lang=de`,
 		`${group}/uitnodigen?lang=de`,
-		`${group}/meldingen?lang=de`
+		`${group}/meldingen?lang=de`,
+		`${group}/gebouw?lang=de`
 	]);
 });
 

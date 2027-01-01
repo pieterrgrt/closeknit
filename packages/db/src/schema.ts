@@ -22,6 +22,7 @@ import {
 	bigint,
 	boolean,
 	check,
+	date,
 	foreignKey,
 	index,
 	integer,
@@ -326,6 +327,47 @@ export const lastSeen = pgTable(
 ).enableRLS();
 
 /**
+ * A member's reaction (a thumb or a heart) to a message on the board or in the chat:
+ * at most one of each kind per member and message. The app role reads its own rows and
+ * no more; setting a reaction and counting them go through `app.set_reaction()` and
+ * `app.reaction_counts()`, which look at the floor a message is for. Reactions go with
+ * the membership, the message and the group.
+ */
+export const reactions = pgTable(
+	'reactions',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		groupId: uuid('group_id').notNull(),
+		userId: uuid('user_id').notNull(),
+		/** Exactly one of `post_id` and `message_id` is set. */
+		postId: uuid('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+		messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['thumb', 'heart'] }).notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		foreignKey({
+			name: 'reactions_member_fk',
+			columns: [t.groupId, t.userId],
+			foreignColumns: [memberships.groupId, memberships.userId]
+		}).onDelete('cascade'),
+		unique('reactions_post_unique').on(t.userId, t.postId, t.kind),
+		unique('reactions_message_unique').on(t.userId, t.messageId, t.kind),
+		index('reactions_post_idx').on(t.postId),
+		index('reactions_message_idx').on(t.messageId),
+		check('reactions_kind', sql`${t.kind} in ('thumb', 'heart')`),
+		check(
+			'reactions_one_target',
+			sql`(${t.postId} is not null and ${t.messageId} is null) or (${t.postId} is null and ${t.messageId} is not null)`
+		),
+		pgPolicy('reactions_select_own', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
  * A member's subscription link for the group calendar: one per member per group.
  * Only the SHA-256 of the token is stored, so the link is shown once when it is
  * made. The app role sees only its own row; making, revoking and looking up a
@@ -353,6 +395,46 @@ export const calendarFeeds = pgTable(
 		pgPolicy('calendar_feeds_select_own', {
 			for: 'select',
 			using: sql`${t.groupId} = app.current_group_id() and ${t.userId} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
+ * What neighbours often ask about the building: house rules, the waste schedule,
+ * contacts and emergency numbers, in plain text and at most 4000 characters per
+ * field. One row per group. Every active member reads it; an owner or admin
+ * writes it, under their own id. It goes with the group.
+ */
+export const buildingInfo = pgTable(
+	'building_info',
+	{
+		groupId: uuid('group_id')
+			.primaryKey()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		houseRules: text('house_rules').notNull().default(''),
+		wasteSchedule: text('waste_schedule').notNull().default(''),
+		contacts: text('contacts').notNull().default(''),
+		emergency: text('emergency').notNull().default(''),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' })
+	},
+	(t) => [
+		check('building_info_house_rules_length', sql`char_length(${t.houseRules}) <= 4000`),
+		check('building_info_waste_schedule_length', sql`char_length(${t.wasteSchedule}) <= 4000`),
+		check('building_info_contacts_length', sql`char_length(${t.contacts}) <= 4000`),
+		check('building_info_emergency_length', sql`char_length(${t.emergency}) <= 4000`),
+		pgPolicy('building_info_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
+		}),
+		pgPolicy('building_info_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and ${t.updatedBy} = app.current_user_id() and app.member_role() in ('owner', 'admin')`
+		}),
+		pgPolicy('building_info_update', {
+			for: 'update',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`,
+			withCheck: sql`${t.groupId} = app.current_group_id() and ${t.updatedBy} = app.current_user_id() and app.member_role() in ('owner', 'admin')`
 		})
 	]
 ).enableRLS();
@@ -911,7 +993,9 @@ export const items = pgTable(
 		/** When the status last changed. */
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		/** When the owner last changed the title or description; null until then. */
-		editedAt: timestamp('edited_at', { withTimezone: true })
+		editedAt: timestamp('edited_at', { withTimezone: true }),
+		/** The agreed day it should come back, while lent. */
+		returnBy: date('return_by')
 	},
 	(t) => [
 		unique('items_group_id_id_unique').on(t.groupId, t.id),
@@ -1018,7 +1102,7 @@ export const notices = pgTable(
 		),
 		check('notices_notifier_name_length', sql`char_length(${t.notifierName}) between 1 and 100`),
 		check('notices_notifier_email_length', sql`char_length(${t.notifierEmail}) between 3 and 254`),
-		check('notices_locale', sql`${t.locale} in ('nl', 'en', 'de')`),
+		check('notices_locale', sql`${t.locale} in ('nl', 'en', 'de', 'fr', 'es', 'it')`),
 		check('notices_subject_kind', sql`${t.subjectKind} in ('post', 'event', 'item')`),
 		check('notices_status', sql`${t.status} in ('open', 'removed', 'kept')`),
 		check(
