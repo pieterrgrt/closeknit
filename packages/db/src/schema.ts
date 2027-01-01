@@ -368,6 +368,45 @@ export const reactions = pgTable(
 ).enableRLS();
 
 /**
+ * Practical information about the building: house rules, the waste schedule,
+ * contacts and emergency numbers, as plain text. One row per group. Members
+ * read it; owners and admins change it.
+ */
+export const buildingInfo = pgTable(
+	'building_info',
+	{
+		groupId: uuid('group_id')
+			.primaryKey()
+			.references(() => groups.id, { onDelete: 'cascade' }),
+		houseRules: text('house_rules').notNull().default(''),
+		wasteSchedule: text('waste_schedule').notNull().default(''),
+		contacts: text('contacts').notNull().default(''),
+		emergency: text('emergency').notNull().default(''),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' })
+	},
+	(t) => [
+		check('building_info_house_rules_length', sql`char_length(${t.houseRules}) <= 4000`),
+		check('building_info_waste_schedule_length', sql`char_length(${t.wasteSchedule}) <= 4000`),
+		check('building_info_contacts_length', sql`char_length(${t.contacts}) <= 4000`),
+		check('building_info_emergency_length', sql`char_length(${t.emergency}) <= 4000`),
+		pgPolicy('building_info_select', {
+			for: 'select',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() is not null`
+		}),
+		pgPolicy('building_info_insert', {
+			for: 'insert',
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin') and ${t.updatedBy} = app.current_user_id()`
+		}),
+		pgPolicy('building_info_update', {
+			for: 'update',
+			using: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin')`,
+			withCheck: sql`${t.groupId} = app.current_group_id() and app.member_role() in ('owner', 'admin') and ${t.updatedBy} = app.current_user_id()`
+		})
+	]
+).enableRLS();
+
+/**
  * A member's subscription link for the group calendar: one per member per group.
  * Only the SHA-256 of the token is stored, so the link is shown once when it is
  * made. The app role sees only its own row; making, revoking and looking up a
