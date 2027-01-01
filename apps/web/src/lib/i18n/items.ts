@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the lending corner, in Dutch, English, German and French; see login.ts. */
+/** Texts for the lending corner, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { ItemKind, ItemStatus } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -217,4 +217,116 @@ const fr: typeof nl = {
 	}
 };
 
-export const itemText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Rincón del préstamo',
+	write: 'Ofrecer algo',
+	itemTitle: '¿Qué es?',
+	description: 'Descripción',
+	optional: 'puede quedarse vacío',
+	kind: '¿Qué quieres hacer con ello?',
+	kinds: { lend: 'Prestar', give: 'Regalar' },
+	kindTags: { lend: 'Para prestar', give: 'Para regalar' },
+	publish: 'Publicar',
+	filter: 'Mostrar',
+	search: 'Buscar',
+	searchButton: 'Buscar',
+	all: 'Todo',
+	mine: 'Míos',
+	ownerLeft: 'Quien ofreció esto ya no está en el grupo.',
+	empty: 'No hay nada en el rincón del préstamo.',
+	noSearchResults: 'No se ha encontrado nada.',
+	back: 'Volver al rincón del préstamo',
+	edit: 'Editar',
+	status: 'Estado',
+	statuses: {
+		available: 'Disponible',
+		reserved: 'Reservado',
+		lent: 'Prestado',
+		gone: 'Ya no está'
+	},
+	statusHint: 'Lo que ya no está solo lo ves tú: treinta días en la lista y después en «Míos».',
+	returnBy: 'Devolver como máximo',
+	returnStates: { soon: 'Devolución próxima', late: 'Con retraso' },
+	loans: { borrowed: 'Contigo', lent: 'Con otros' },
+	save: 'Guardar',
+	requests: 'Peticiones',
+	requestCount: (n) => (n === 1 ? '1 petición' : `${n} peticiones`),
+	noRequests: 'Todavía no hay peticiones.',
+	ask: { lend: 'Pedir prestado', give: 'Lo quiero' },
+	message: 'Mensaje',
+	askHint: 'Solo quien lo ofrece ve tu petición, con tu nombre. Acordad juntos cómo lo recoges.',
+	send: 'Enviar petición',
+	asked: 'Has pedido esto.',
+	withdraw: 'Retirar petición',
+	remove: 'Eliminar',
+	removeItem: 'Eliminar objeto',
+	removeWarning: 'El objeto y las peticiones desaparecerán. No se puede recuperar.',
+	errors: {
+		title: 'Escribe qué es, en como máximo 100 caracteres.',
+		description: 'La descripción puede tener como máximo 1000 caracteres.',
+		kind: 'Elige prestar o regalar.',
+		message: 'El mensaje puede tener como máximo 300 caracteres.',
+		returnBy: 'Elige una fecha entre hoy y un año por delante.',
+		tooFast: 'Ha sido mucho en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Angolo del prestito',
+	write: 'Offri qualcosa',
+	itemTitle: 'Cos’è?',
+	description: 'Descrizione',
+	optional: 'può restare vuoto',
+	kind: 'Cosa vuoi farne?',
+	kinds: { lend: 'Prestare', give: 'Regalare' },
+	kindTags: { lend: 'Da prestare', give: 'Da regalare' },
+	publish: 'Pubblica',
+	filter: 'Mostra',
+	search: 'Cerca',
+	searchButton: 'Cerca',
+	all: 'Tutto',
+	mine: 'I miei',
+	ownerLeft: 'Chi l’ha offerto non fa più parte del gruppo.',
+	empty: 'Nell’angolo del prestito non c’è niente.',
+	noSearchResults: 'Nessun risultato.',
+	back: 'Torna all’angolo del prestito',
+	edit: 'Modifica',
+	status: 'Stato',
+	statuses: {
+		available: 'Disponibile',
+		reserved: 'Prenotato',
+		lent: 'Prestato',
+		gone: 'Non c’è più'
+	},
+	statusHint:
+		'Quello che non c’è più lo vedi solo tu: trenta giorni nella lista, poi sotto «I miei».',
+	returnBy: 'Restituire entro',
+	returnStates: { soon: 'Restituzione vicina', late: 'In ritardo' },
+	loans: { borrowed: 'Presso di te', lent: 'Presso altri' },
+	save: 'Salva',
+	requests: 'Richieste',
+	requestCount: (n) => (n === 1 ? '1 richiesta' : `${n} richieste`),
+	noRequests: 'Ancora nessuna richiesta.',
+	ask: { lend: 'Prenderlo in prestito', give: 'Lo voglio' },
+	message: 'Messaggio',
+	askHint:
+		'Solo chi lo offre vede la tua richiesta, con il tuo nome. Accordatevi su come ritirarlo.',
+	send: 'Invia richiesta',
+	asked: 'Hai richiesto questo oggetto.',
+	withdraw: 'Ritira richiesta',
+	remove: 'Elimina',
+	removeItem: 'Elimina oggetto',
+	removeWarning: 'L’oggetto e le richieste non ci saranno più. Non si può annullare.',
+	errors: {
+		title: 'Indica cos’è, in al massimo 100 caratteri.',
+		description: 'La descrizione può contenere al massimo 1000 caratteri.',
+		kind: 'Scegli prestare o regalare.',
+		message: 'Il messaggio può contenere al massimo 300 caratteri.',
+		returnBy: 'Scegli una data tra oggi e un anno in avanti.',
+		tooFast: 'È stato molto in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const itemText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };

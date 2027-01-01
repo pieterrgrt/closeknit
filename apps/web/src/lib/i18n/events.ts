@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the calendar, in Dutch, English, German and French; see login.ts. */
+/** Texts for the calendar, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import { locales, type Lang } from './login.js';
 
@@ -376,7 +376,195 @@ const fr: typeof nl = {
 	}
 };
 
-export const eventText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Calendario',
+	write: 'Añadir actividad',
+	eventTitle: 'Título',
+	starts: 'Inicio',
+	ends: 'Fin',
+	timeHint: 'Horas en los Países Bajos y Alemania.',
+	location: 'Lugar',
+	capacity: 'Número máximo de participantes',
+	capacityHint: 'Entre 1 y 500. Déjalo vacío si no hay máximo.',
+	description: 'Descripción',
+	optional: 'puede quedarse vacío',
+	repeat: 'Se repite',
+	repeatNone: 'No',
+	repeatWeekly: 'Cada semana',
+	repeatEveryTwoWeeks: 'Cada dos semanas',
+	until: 'Hasta el',
+	untilHint: 'La última fecha en que vuelve la actividad.',
+	audience: 'Para',
+	everyone: 'Todo el grupo',
+	audienceHint: 'Una actividad para tu planta solo la ven los miembros de esa planta.',
+	edit: 'Editar',
+	save: 'Guardar',
+	edited: (when) => `editado ${when}`,
+	publish: 'Publicar',
+	filter: 'Mostrar',
+	all: 'Todo',
+	upcoming: 'Próximas',
+	past: 'Pasadas',
+	empty: 'No hay nada en el calendario.',
+	older: 'Actividades anteriores',
+	newest: 'Volver a lo que viene',
+	back: 'Volver al calendario',
+	canceled: 'Cancelada',
+	seriesOf: (n) => `Parte de una serie de ${n}`,
+	cancelSeries: 'Cancelar toda la serie',
+	cancelSeriesWarning:
+		'Todas las próximas actividades de esta serie se cancelan. Lo que ya ha pasado se queda. No se puede deshacer.',
+	addToCalendar: 'Añadir a mi calendario',
+	by: 'Publicado por',
+	counts: (going, maybe) =>
+		[
+			going === 0
+				? 'Todavía no hay nadie apuntado'
+				: going === 1
+					? '1 persona viene'
+					: `${going} personas vienen`,
+			maybe ? `${maybe} quizás` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	capacityCount: (going, capacity) => `${going} de ${capacity} vienen`,
+	full: 'Completo',
+	fullHint: 'Ya no queda sitio. Aún puedes elegir «quizás».',
+	yourAnswer: { going: 'Vienes.', maybe: 'Quizás vienes.' },
+	attendance: '¿Vienes?',
+	going: 'Voy',
+	maybe: 'Quizás',
+	withdraw: 'Borrarme',
+	who: 'Quién viene',
+	maybeWho: 'Quizás',
+	you: 'tú',
+	cancel: 'Cancelar',
+	cancelWarning: 'La actividad sigue en el calendario como cancelada. No se puede deshacer.',
+	remove: 'Eliminar',
+	removeEvent: 'Eliminar actividad',
+	removeWarning: 'La actividad y las inscripciones desaparecerán. No se puede recuperar.',
+	subscribe: 'Suscribirse',
+	subscribeLead:
+		'Quien tenga este enlace puede ver el calendario del grupo, también sin iniciar sesión.',
+	makeFeed: 'Crear enlace',
+	newFeed: 'Crear enlace nuevo',
+	feedOnce:
+		'Este enlace solo lo ves ahora. Con un enlace nuevo el antiguo deja de funcionar. Si dejas el grupo, el enlace se detiene.',
+	feedLink: 'Enlace al calendario',
+	copy: 'Copiar enlace',
+	copied: 'Copiado.',
+	copyFailed: 'No se pudo copiar. Selecciona el enlace y cópialo tú.',
+	errors: {
+		title: 'Escribe un título de como máximo 120 caracteres.',
+		starts: 'Elige un inicio que todavía esté por venir y como máximo un año por delante.',
+		ends: 'El fin debe ser después del inicio.',
+		location: 'El lugar puede tener como máximo 120 caracteres.',
+		capacity: 'Escribe un máximo de 1 a 500, o déjalo vacío.',
+		capacityBelowAnswers: 'El máximo no puede ser menor que el número de personas que ya vienen.',
+		description: 'La descripción puede tener como máximo 2000 caracteres.',
+		repeat: 'Elige cada cuánto vuelve la actividad.',
+		until: 'Elige una fecha final desde el inicio, dentro de un año y como máximo 26 veces.',
+		tooFast: 'Ha sido mucho en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		full: 'La actividad está completa. Aún puedes responder «quizás».',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Calendario',
+	write: 'Aggiungi un’attività',
+	eventTitle: 'Titolo',
+	starts: 'Inizio',
+	ends: 'Fine',
+	timeHint: 'Orari in Germania e nei Paesi Bassi.',
+	location: 'Luogo',
+	capacity: 'Numero massimo di partecipanti',
+	capacityHint: 'Tra 1 e 500. Lascia vuoto se non c’è un massimo.',
+	description: 'Descrizione',
+	optional: 'può restare vuoto',
+	repeat: 'Si ripete',
+	repeatNone: 'No',
+	repeatWeekly: 'Ogni settimana',
+	repeatEveryTwoWeeks: 'Ogni due settimane',
+	until: 'Fino al',
+	untilHint: 'L’ultima data in cui torna l’attività.',
+	audience: 'Per',
+	everyone: 'Tutto il gruppo',
+	audienceHint: 'Un’attività per il tuo piano la vedono solo i membri di quel piano.',
+	edit: 'Modifica',
+	save: 'Salva',
+	edited: (when) => `modificato ${when}`,
+	publish: 'Pubblica',
+	filter: 'Mostra',
+	all: 'Tutto',
+	upcoming: 'Prossime',
+	past: 'Passate',
+	empty: 'Nel calendario non c’è niente.',
+	older: 'Attività precedenti',
+	newest: 'Torna a quello che viene',
+	back: 'Torna al calendario',
+	canceled: 'Annullata',
+	seriesOf: (n) => `Parte di una serie di ${n}`,
+	cancelSeries: 'Annulla tutta la serie',
+	cancelSeriesWarning:
+		'Tutte le prossime attività di questa serie vengono annullate. Quello che è già passato resta. Non si può annullare.',
+	addToCalendar: 'Aggiungi al mio calendario',
+	by: 'Pubblicato da',
+	counts: (going, maybe) =>
+		[
+			going === 0
+				? 'Ancora nessuno iscritto'
+				: going === 1
+					? '1 persona viene'
+					: `${going} persone vengono`,
+			maybe ? `${maybe} forse` : ''
+		]
+			.filter(Boolean)
+			.join(', '),
+	capacityCount: (going, capacity) => `${going} di ${capacity} vengono`,
+	full: 'Completo',
+	fullHint: 'Non c’è più posto. Puoi comunque scegliere «forse».',
+	yourAnswer: { going: 'Vieni.', maybe: 'Forse vieni.' },
+	attendance: 'Vieni?',
+	going: 'Vengo',
+	maybe: 'Forse',
+	withdraw: 'Disiscriviti',
+	who: 'Chi viene',
+	maybeWho: 'Forse',
+	you: 'tu',
+	cancel: 'Annulla',
+	cancelWarning: 'L’attività resta nel calendario come annullata. Non si può annullare.',
+	remove: 'Elimina',
+	removeEvent: 'Elimina attività',
+	removeWarning: 'L’attività e le iscrizioni non ci saranno più. Non si può annullare.',
+	subscribe: 'Abbonati',
+	subscribeLead: 'Chi ha questo link può vedere il calendario del gruppo, anche senza accedere.',
+	makeFeed: 'Crea link',
+	newFeed: 'Crea un nuovo link',
+	feedOnce:
+		'Questo link lo vedi solo ora. Con un nuovo link quello vecchio non funziona più. Se lasci il gruppo, il link smette di funzionare.',
+	feedLink: 'Link al calendario',
+	copy: 'Copia link',
+	copied: 'Copiato.',
+	copyFailed: 'La copia non è riuscita. Seleziona il link e copialo tu.',
+	errors: {
+		title: 'Inserisci un titolo di al massimo 120 caratteri.',
+		starts: 'Scegli un inizio ancora futuro e al massimo un anno più avanti.',
+		ends: 'La fine deve essere dopo l’inizio.',
+		location: 'Il luogo può contenere al massimo 120 caratteri.',
+		capacity: 'Inserisci un massimo da 1 a 500, oppure lascia vuoto.',
+		capacityBelowAnswers:
+			'Il massimo non può essere inferiore al numero di persone che vengono già.',
+		description: 'La descrizione può contenere al massimo 2000 caratteri.',
+		repeat: 'Scegli ogni quanto torna l’attività.',
+		until: 'Scegli una data finale dall’inizio, entro un anno e al massimo 26 volte.',
+		tooFast: 'È stato molto in poco tempo. Riprova tra un quarto d’ora.',
+		full: 'L’attività è completa. Puoi comunque rispondere «forse».',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const eventText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };
 
 const format = (lang: Lang, options: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat(locales[lang], {

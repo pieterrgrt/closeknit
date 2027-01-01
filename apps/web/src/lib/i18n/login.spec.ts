@@ -7,7 +7,10 @@ import { pickLang } from './login.ts';
 describe('pickLang', () => {
 	it('prefers the query, then Accept-Language, then English', () => {
 		expect(pickLang('nl', 'en-GB')).toBe('nl');
-		expect(pickLang(null, 'es-ES,nl;q=0.8,en;q=0.5')).toBe('nl');
+		expect(pickLang(null, 'pt-PT,nl;q=0.8,en;q=0.5')).toBe('nl');
+		expect(pickLang(null, 'es-ES,nl;q=0.8')).toBe('es');
+		expect(pickLang(null, 'it-IT,it;q=0.9')).toBe('it');
+		expect(pickLang('it', null)).toBe('it');
 		expect(pickLang('de', null)).toBe('de');
 		expect(pickLang(null, 'de-DE,de;q=0.9')).toBe('de');
 		expect(pickLang(null, 'de-DE,nl;q=0.8')).toBe('de');

@@ -11,10 +11,12 @@ import type { Lang } from './login.js';
 /** The languages these texts exist in; the German of the legal notice stands apart below. */
 export type LegalLang = 'nl' | 'en';
 
-/** German and French readers get the English text, with a line that says so. */
+/** German, French, Spanish and Italian readers get the English text, with a line that says so. */
 export const legalLang = (lang: Lang): LegalLang => (lang === 'nl' ? 'nl' : 'en');
 export const notInGerman = 'Diesen Text gibt es nur auf Englisch und Niederländisch.';
 export const notInFrench = 'Ce texte n’existe qu’en anglais et en néerlandais.';
+export const notInSpanish = 'Este texto solo existe en inglés y en neerlandés.';
+export const notInItalian = 'Questo testo esiste solo in inglese e in olandese.';
 
 export const CONTACT = 'pieter@regoort.me';
 
@@ -237,7 +239,7 @@ export const impressumGerman = {
 };
 
 export const impressumTranslation: Record<
-	LegalLang | 'fr',
+	LegalLang | 'fr' | 'es' | 'it',
 	typeof impressumGerman & { heading: string; note: string }
 > = {
 	nl: {
@@ -269,5 +271,25 @@ export const impressumTranslation: Record<
 		form: 'formulaire de contact',
 		dsa: 'Point de contact selon les art. 11 et 12 DSA',
 		languages: 'Langues : allemand, anglais, néerlandais.'
+	},
+	es: {
+		heading: 'Traducción al español',
+		note: 'Prevalece la versión alemana.',
+		intro: 'Datos conforme al § 5 DDG',
+		address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlín', 'Alemania'],
+		contact: 'Contacto',
+		form: 'formulario de contacto',
+		dsa: 'Punto de contacto conforme a los arts. 11 y 12 DSA',
+		languages: 'Idiomas: alemán, inglés, neerlandés.'
+	},
+	it: {
+		heading: 'Traduzione italiana',
+		note: 'Fa fede la versione tedesca.',
+		intro: 'Informazioni ai sensi del § 5 DDG',
+		address: ['Pieter Regoort (Pantoffel)', 'Marchlewskistraße 63', '10243 Berlino', 'Germania'],
+		contact: 'Contatto',
+		form: 'modulo di contatto',
+		dsa: 'Punto di contatto ai sensi degli artt. 11 e 12 DSA',
+		languages: 'Lingue: tedesco, inglese, olandese.'
 	}
 };

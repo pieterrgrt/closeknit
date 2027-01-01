@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for polls, in Dutch, English, German and French; see login.ts. */
+/** Texts for polls, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -190,4 +190,96 @@ const fr: typeof nl = {
 	}
 };
 
-export const pollText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Encuestas',
+	write: 'Crear encuesta',
+	question: 'Pregunta',
+	options: 'Respuestas',
+	optionsHint: 'Una por línea, de dos a ocho.',
+	multiple: 'Se puede elegir más de una respuesta',
+	closes: 'Se cierra el',
+	timeHint: 'Hora en los Países Bajos y Alemania.',
+	optional: 'puede quedarse vacío',
+	audience: 'Para',
+	everyone: 'Todo el grupo',
+	audienceHint: 'Una encuesta para tu planta solo la ven los miembros de esa planta.',
+	publish: 'Publicar',
+	secret: 'el resultado muestra cifras, no nombres',
+	filter: 'Mostrar',
+	all: 'Todo',
+	closed: 'Cerrada',
+	empty: 'No hay encuestas abiertas.',
+	older: 'Encuestas anteriores',
+	newest: 'Volver a las encuestas abiertas',
+	vote: 'Votar',
+	changeVote: 'Cambiar voto',
+	resultLater: 'Resultado después de votar',
+	severalHint: 'Puedes elegir más de una.',
+	yourVote: 'tu voto',
+	votes: (n) => (n === 1 ? '1 voto' : `${n} votos`),
+	voters: (n) => (n === 1 ? '1 persona ha votado' : `${n} personas han votado`),
+	closesAt: (when) => `se cierra ${when}`,
+	isClosed: 'cerrada',
+	manage: 'Gestionar',
+	manageLabel: (question) => `encuesta: ${question}`,
+	close: 'Cerrar ahora',
+	closeWarning: 'Una vez cerrada, nadie puede votar más. El resultado se queda.',
+	remove: 'Eliminar',
+	removeWarning: 'Al eliminar desaparecen la encuesta y los votos. No se puede recuperar.',
+	errors: {
+		question: 'Escribe una pregunta de como máximo 200 caracteres.',
+		options: 'Escribe de dos a ocho respuestas distintas, cada una de como máximo 80 caracteres.',
+		closes: 'Elige un momento que todavía esté por venir y como máximo un año por delante.',
+		choice: 'Elige primero una respuesta.',
+		tooFast: 'Ha sido mucho en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Sondaggi',
+	write: 'Crea un sondaggio',
+	question: 'Domanda',
+	options: 'Risposte',
+	optionsHint: 'Una per riga, da due a otto.',
+	multiple: 'Si può scegliere più di una risposta',
+	closes: 'Si chiude il',
+	timeHint: 'Orario in Germania e nei Paesi Bassi.',
+	optional: 'può restare vuoto',
+	audience: 'Per',
+	everyone: 'Tutto il gruppo',
+	audienceHint: 'Un sondaggio per il tuo piano lo vedono solo i membri di quel piano.',
+	publish: 'Pubblica',
+	secret: 'il risultato mostra numeri, non nomi',
+	filter: 'Mostra',
+	all: 'Tutto',
+	closed: 'Chiuso',
+	empty: 'Non ci sono sondaggi aperti.',
+	older: 'Sondaggi precedenti',
+	newest: 'Torna ai sondaggi aperti',
+	vote: 'Vota',
+	changeVote: 'Cambia voto',
+	resultLater: 'Risultato dopo il voto',
+	severalHint: 'Puoi sceglierne più di una.',
+	yourVote: 'il tuo voto',
+	votes: (n) => (n === 1 ? '1 voto' : `${n} voti`),
+	voters: (n) => (n === 1 ? '1 persona ha votato' : `${n} persone hanno votato`),
+	closesAt: (when) => `si chiude ${when}`,
+	isClosed: 'chiuso',
+	manage: 'Gestisci',
+	manageLabel: (question) => `sondaggio: ${question}`,
+	close: 'Chiudi ora',
+	closeWarning: 'Dopo la chiusura nessuno può più votare. Il risultato resta.',
+	remove: 'Elimina',
+	removeWarning: 'Eliminando spariscono il sondaggio e i voti. Non si può annullare.',
+	errors: {
+		question: 'Inserisci una domanda di al massimo 200 caratteri.',
+		options: 'Inserisci da due a otto risposte diverse, ciascuna di al massimo 80 caratteri.',
+		closes: 'Scegli un momento ancora futuro e al massimo un anno più avanti.',
+		choice: 'Scegli prima una risposta.',
+		tooFast: 'È stato molto in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const pollText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };

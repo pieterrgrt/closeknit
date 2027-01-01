@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the notice board, in Dutch, English, German and French; see login.ts. */
+/** Texts for the notice board, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -224,7 +224,116 @@ const fr: typeof nl = {
 	}
 };
 
-export const boardText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Tablón de anuncios',
+	write: 'Escribir un mensaje',
+	postTitle: 'Título',
+	postBody: 'Mensaje',
+	optional: 'puede quedarse vacío',
+	audience: 'Para',
+	everyone: 'Todo el grupo',
+	audienceHint: 'Todas las personas del grupo pueden leerlo, también si es para una sola planta.',
+	urgent: 'Urgente',
+	urgentLabel: 'Urgente: enviar un correo al momento',
+	urgentHint:
+		'Todas las personas a las que va el mensaje reciben al momento un correo con tu nombre y el título. Solo para lo que no puede esperar, como una fuga. Como máximo tres veces al día.',
+	publish: 'Publicar',
+	filter: 'Mostrar',
+	search: 'Buscar',
+	searchButton: 'Buscar',
+	all: 'Todo',
+	pinned: 'Fijado',
+	edit: 'Editar',
+	save: 'Guardar',
+	edited: (when) => `editado ${when}`,
+	forFloor: (name) => `Para ${name}`,
+	noName: 'Sin nombre',
+	unitShort: (unit) => `n.º ${unit}`,
+	replies: (n) => (n === 0 ? 'Responder' : n === 1 ? '1 respuesta' : `${n} respuestas`),
+	repliesLabel: (title) => `en ${title}`,
+	empty: 'Todavía no hay nada en el tablón de anuncios.',
+	emptyFloor: 'No hay nada para esta planta.',
+	noSearchResults: 'No se ha encontrado nada.',
+	older: 'Mensajes más antiguos',
+	newest: 'Mensajes más recientes',
+	back: 'Volver al tablón de anuncios',
+	comments: 'Respuestas',
+	reply: 'Respuesta',
+	editReply: 'Editar respuesta',
+	noComments: 'Todavía no hay respuestas.',
+	pin: 'Fijar',
+	unpin: 'Soltar',
+	remove: 'Eliminar',
+	removePost: 'Eliminar mensaje',
+	removePostWarning: 'El mensaje y las respuestas desaparecerán. No se puede recuperar.',
+	removeComment: (name) => `Eliminar la respuesta de ${name}`,
+	errors: {
+		title: 'Escribe un título de como máximo 120 caracteres.',
+		body: 'El mensaje puede tener como máximo 5000 caracteres.',
+		comment: 'Escribe una respuesta de como máximo 2000 caracteres.',
+		tooUrgent:
+			'Hoy ya se ha marcado demasiado como urgente. Desmarca la casilla de Urgente para publicar el mensaje sin correo.',
+		tooFast:
+			'Has publicado muchas cosas en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Bacheca',
+	write: 'Scrivi un messaggio',
+	postTitle: 'Titolo',
+	postBody: 'Messaggio',
+	optional: 'può restare vuoto',
+	audience: 'Per',
+	everyone: 'Tutto il gruppo',
+	audienceHint: 'Tutti nel gruppo possono leggerlo, anche se è per un solo piano.',
+	urgent: 'Urgente',
+	urgentLabel: 'Urgente: manda subito un’e-mail',
+	urgentHint:
+		'Tutte le persone a cui è destinato il messaggio ricevono subito un’e-mail con il tuo nome e il titolo. Solo per ciò che non può aspettare, come una perdita. Al massimo tre volte al giorno.',
+	publish: 'Pubblica',
+	filter: 'Mostra',
+	search: 'Cerca',
+	searchButton: 'Cerca',
+	all: 'Tutto',
+	pinned: 'In evidenza',
+	edit: 'Modifica',
+	save: 'Salva',
+	edited: (when) => `modificato ${when}`,
+	forFloor: (name) => `Per ${name}`,
+	noName: 'Senza nome',
+	unitShort: (unit) => `n. ${unit}`,
+	replies: (n) => (n === 0 ? 'Rispondi' : n === 1 ? '1 risposta' : `${n} risposte`),
+	repliesLabel: (title) => `a ${title}`,
+	empty: 'In bacheca non c’è ancora niente.',
+	emptyFloor: 'Non c’è niente per questo piano.',
+	noSearchResults: 'Nessun risultato.',
+	older: 'Messaggi più vecchi',
+	newest: 'Messaggi più recenti',
+	back: 'Torna alla bacheca',
+	comments: 'Risposte',
+	reply: 'Risposta',
+	editReply: 'Modifica risposta',
+	noComments: 'Ancora nessuna risposta.',
+	pin: 'Metti in evidenza',
+	unpin: 'Togli dall’evidenza',
+	remove: 'Elimina',
+	removePost: 'Elimina messaggio',
+	removePostWarning: 'Il messaggio e le risposte non ci saranno più. Non si può annullare.',
+	removeComment: (name) => `Elimina la risposta di ${name}`,
+	errors: {
+		title: 'Inserisci un titolo di al massimo 120 caratteri.',
+		body: 'Il messaggio può contenere al massimo 5000 caratteri.',
+		comment: 'Inserisci una risposta di al massimo 2000 caratteri.',
+		tooUrgent:
+			'Oggi è già stato pubblicato troppo come urgente. Togli la spunta a Urgente per pubblicare il messaggio senza e-mail.',
+		tooFast: 'Hai pubblicato molte cose in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const boardText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };
 
 /**
  * The e-mail about an urgent message, in both languages: nobody chose theirs yet.

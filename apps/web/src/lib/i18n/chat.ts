@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the chat, in Dutch, English, German and French; see login.ts. */
+/** Texts for the chat, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -133,4 +133,68 @@ const fr: typeof nl = {
 	}
 };
 
-export const chatText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Chat',
+	channels: 'Conversaciones',
+	wholeGroup: 'Todo el grupo',
+	wholeGroupNote: 'Para todas las personas del grupo',
+	floorNote: 'Solo para quienes viven en esta planta',
+	noFloor:
+		'Elige tu planta en la página Grupo; entonces el chat de esa planta también aparecerá aquí.',
+	back: 'Todas las conversaciones',
+	empty: 'Todavía no hay mensajes.',
+	search: 'Buscar',
+	searchButton: 'Buscar',
+	noSearchResults: (q) => `No se han encontrado mensajes de ‘${q}’.`,
+	clearSearch: 'Borrar búsqueda',
+	older: 'Mensajes más antiguos',
+	newest: 'Mensajes más recientes',
+	message: (channel) => `Mensaje para ${channel}`,
+	send: 'Enviar',
+	you: 'Tú',
+	edit: 'Editar',
+	save: 'Guardar',
+	editMessage: 'Editar mensaje',
+	edited: (when) => `editado ${when}`,
+	remove: (name) => `Eliminar el mensaje de ${name}`,
+	removeOwn: 'Eliminar mi mensaje',
+	errors: {
+		message: 'Escribe un mensaje de como máximo 2000 caracteres.',
+		tooFast:
+			'Has enviado muchos mensajes en poco tiempo. Inténtalo de nuevo dentro de un cuarto de hora.',
+		notAllowed: 'Eso no se puede (ya).'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Chat',
+	channels: 'Conversazioni',
+	wholeGroup: 'Tutto il gruppo',
+	wholeGroupNote: 'Per tutti nel gruppo',
+	floorNote: 'Solo per chi abita a questo piano',
+	noFloor: 'Scegli il tuo piano nella pagina Gruppo; così anche la chat di quel piano compare qui.',
+	back: 'Tutte le conversazioni',
+	empty: 'Ancora nessun messaggio.',
+	search: 'Cerca',
+	searchButton: 'Cerca',
+	noSearchResults: (q) => `Nessun messaggio trovato per «${q}».`,
+	clearSearch: 'Cancella ricerca',
+	older: 'Messaggi più vecchi',
+	newest: 'Messaggi più recenti',
+	message: (channel) => `Messaggio a ${channel}`,
+	send: 'Invia',
+	you: 'Tu',
+	edit: 'Modifica',
+	save: 'Salva',
+	editMessage: 'Modifica messaggio',
+	edited: (when) => `modificato ${when}`,
+	remove: (name) => `Elimina il messaggio di ${name}`,
+	removeOwn: 'Elimina il mio messaggio',
+	errors: {
+		message: 'Inserisci un messaggio di al massimo 2000 caratteri.',
+		tooFast: 'Hai inviato molti messaggi in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Questo non è (più) possibile.'
+	}
+};
+
+export const chatText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };
