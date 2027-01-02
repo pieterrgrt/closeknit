@@ -466,8 +466,8 @@ export function decisionMail(
 			text: [
 				removed
 					? deleted
-						? `Hemos dado la razón a tu denuncia ${number}: lo que denunciaste se ha eliminado.`
-						: `Hemos dado la razón a tu denuncia ${number}. Si todavía está ahí, lo quitaremos a mano.`
+						? `Hemos aceptado tu denuncia ${number}: lo que denunciaste se ha eliminado.`
+						: `Hemos aceptado tu denuncia ${number}. Si todavía está ahí, lo quitaremos a mano.`
 					: `Lo que denunciaste (número ${number}) sigue publicado.`,
 				`El motivo:\n${reason}`,
 				'Una persona ha tomado esta decisión.',
