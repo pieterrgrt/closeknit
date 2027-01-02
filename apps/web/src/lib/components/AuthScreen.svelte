@@ -60,11 +60,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		max-width: 680px;
 	}
 
+	/* The languages go to a second line when they leave no room for the name. */
 	.top {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
-		gap: 12px;
+		gap: 0 12px;
 	}
 
 	.brand {
