@@ -198,6 +198,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('notices', () => {
 		expect(await getPost(app.db, there.olga, id)).not.toBeNull();
 	});
 
+	it('keeps the language of the notice for the decision, and only the ones we have', async () => {
+		for (const lang of ['de', 'fr', 'es', 'it'] as const) {
+			const sent = await submitNotice(app.db, notice(null, { lang }));
+			expect(await decideNotice(app.db, operator, sent, 'kept', 'Reden')).toMatchObject({ lang });
+		}
+		const unknown = notice(null, { lang: 'ja' as NewNotice['lang'] });
+		await expect(submitNotice(app.db, unknown)).rejects.toMatchObject({ cause: { code: '23514' } });
+	});
+
 	it('needs a name and address, except for sexual abuse of children', async () => {
 		const nobody = { name: null, email: null };
 		await expect(submitNotice(app.db, notice(null, nobody))).rejects.toMatchObject({

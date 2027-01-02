@@ -3,8 +3,7 @@
 
 /** Texts for reporting without an account and for deciding on it, in Dutch, English, German, French, Spanish and Italian. */
 
-import type { Decision, NoticeReason } from '@closeknit/db';
-import type { LegalLang } from './legal.js';
+import type { Decision, NoticeLang, NoticeReason } from '@closeknit/db';
 import type { Lang } from './login.js';
 
 const nl = {
@@ -449,7 +448,7 @@ export function receiptMail(lang: Lang, number: string): { subject: string; text
 
 /** Tells the notifier what was decided, why, and what they can do about it. */
 export function decisionMail(
-	lang: LegalLang,
+	lang: NoticeLang,
 	about: {
 		number: string;
 		decision: Decision;
@@ -461,6 +460,66 @@ export function decisionMail(
 ): { subject: string; text: string } {
 	const { number, decision, deleted, reason, contact } = about;
 	const removed = decision === 'removed';
+	if (lang === 'es') {
+		return {
+			subject: `Decisión sobre tu denuncia en Pantoffel (${number})`,
+			text: [
+				removed
+					? deleted
+						? `Hemos aceptado tu denuncia ${number}: lo que denunciaste se ha eliminado.`
+						: `Hemos aceptado tu denuncia ${number}. Si todavía está ahí, lo quitaremos a mano.`
+					: `Lo que denunciaste (número ${number}) sigue publicado.`,
+				`El motivo:\n${reason}`,
+				'Una persona ha tomado esta decisión.',
+				`Si no estás de acuerdo, escribe a ${contact}. También puedes acudir a los tribunales.`
+			].join('\n\n')
+		};
+	}
+	if (lang === 'it') {
+		return {
+			subject: `Decisione sulla tua segnalazione a Pantoffel (${number})`,
+			text: [
+				removed
+					? deleted
+						? `Abbiamo accolto la tua segnalazione ${number}: ciò che hai segnalato è stato eliminato.`
+						: `Abbiamo accolto la tua segnalazione ${number}. Se è ancora lì, lo rimuoveremo a mano.`
+					: `Ciò che hai segnalato (numero ${number}) resta pubblicato.`,
+				`Il motivo:\n${reason}`,
+				'Questa decisione è stata presa da una persona.',
+				`Se non sei d’accordo, scrivi a ${contact}. Puoi anche rivolgerti al giudice.`
+			].join('\n\n')
+		};
+	}
+	if (lang === 'fr') {
+		return {
+			subject: `Décision sur votre signalement à Pantoffel (${number})`,
+			text: [
+				removed
+					? deleted
+						? `Nous avons donné suite à votre signalement ${number} : ce que vous avez signalé a été supprimé.`
+						: `Nous avons donné suite à votre signalement ${number}. Si le contenu est encore en ligne, nous le supprimerons à la main.`
+					: `Ce que vous avez signalé (numéro ${number}) reste en ligne.`,
+				`Les raisons :\n${reason}`,
+				'Une personne a pris cette décision.',
+				`Si vous n’êtes pas d’accord, écrivez à ${contact}. Vous pouvez aussi saisir la justice.`
+			].join('\n\n')
+		};
+	}
+	if (lang === 'de') {
+		return {
+			subject: `Entscheidung über deine Meldung bei Pantoffel (${number})`,
+			text: [
+				removed
+					? deleted
+						? `Wir haben deiner Meldung ${number} stattgegeben: Was du gemeldet hast, wurde gelöscht.`
+						: `Wir haben deiner Meldung ${number} stattgegeben. Falls es noch da steht, löschen wir es von Hand.`
+					: `Was du gemeldet hast (Nummer ${number}), bleibt stehen.`,
+				`Die Begründung:\n${reason}`,
+				'Ein Mensch hat diese Entscheidung getroffen.',
+				`Wenn du nicht einverstanden bist, schreib eine E-Mail an ${contact}. Du kannst auch vor Gericht gehen.`
+			].join('\n\n')
+		};
+	}
 	return lang === 'nl'
 		? {
 				subject: `Besluit over je melding bij Pantoffel (${number})`,

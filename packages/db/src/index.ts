@@ -142,6 +142,7 @@ export {
 	submitNotice,
 	type NewNotice,
 	type NoticeKind,
+	type NoticeLang,
 	type NoticeReason,
 	type OpenNotice,
 	type OverdueReport

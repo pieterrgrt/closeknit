@@ -1102,7 +1102,7 @@ export const notices = pgTable(
 		),
 		check('notices_notifier_name_length', sql`char_length(${t.notifierName}) between 1 and 100`),
 		check('notices_notifier_email_length', sql`char_length(${t.notifierEmail}) between 3 and 254`),
-		check('notices_locale', sql`${t.locale} in ('nl', 'en')`),
+		check('notices_locale', sql`${t.locale} in ('nl', 'en', 'de', 'fr', 'es', 'it')`),
 		check('notices_subject_kind', sql`${t.subjectKind} in ('post', 'event', 'item')`),
 		check('notices_status', sql`${t.status} in ('open', 'removed', 'kept')`),
 		check(
