@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- On a phone the six languages in the header broke the name into pieces on the sign-in and legal pages, and the sign-in link on the home page over two lines. What does not fit now goes to a second line as a whole.
 - The language switch did nothing on `/inloggen`, `/contact` and `/melden`: the page kept its old language until it was reloaded.
 
 ### Added

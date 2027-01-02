@@ -68,8 +68,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </main>
 
 <style>
+	/* The link goes to a second line when the languages leave no room for it. */
 	header {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
 		max-width: 1040px;
@@ -81,8 +83,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
+		margin-left: auto;
+		padding-left: 12px;
 		color: var(--ink);
 		font-weight: 600;
+		white-space: nowrap;
 	}
 
 	.ground {

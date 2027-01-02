@@ -10,6 +10,23 @@ test('the sign-in page links to the privacy statement', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
 });
 
+for (const lang of ['nl', 'en', 'de', 'fr', 'es', 'it']) {
+	test(`the name and the sign-in link stay on one line on a phone in ${lang}`, async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const lines = (selector: string) =>
+			page.locator(selector).evaluate((element) => {
+				const range = document.createRange();
+				range.selectNodeContents(element);
+				return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+			});
+		await page.goto(`/inloggen?lang=${lang}`);
+		expect(await lines('header .brand > span')).toBe(1);
+		await page.goto(`/?lang=${lang}`);
+		expect(await lines('header > a')).toBe(1);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+	});
+}
+
 for (const path of ['/privacy', '/impressum', '/contact']) {
 	for (const lang of ['nl', 'en', 'de', 'fr', 'es', 'it']) {
 		test(`${path} in ${lang} fits a phone and names a contact`, async ({ page }) => {
