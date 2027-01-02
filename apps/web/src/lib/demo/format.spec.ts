@@ -29,6 +29,10 @@ describe('joinNames', () => {
 		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'], 'de')).toBe('a, b und 4 weitere');
 		expect(joinNames(['Mira', 'Jonas'], 'fr')).toBe('Mira et Jonas');
 		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'], 'fr')).toBe('a, b et 4 autres');
+		expect(joinNames(['Mira', 'Jonas'], 'es')).toBe('Mira y Jonas');
+		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'], 'es')).toBe('a, b y 4 otros');
+		expect(joinNames(['Mira', 'Jonas'], 'it')).toBe('Mira e Jonas');
+		expect(joinNames(['a', 'b', 'c', 'd', 'e', 'f'], 'it')).toBe('a, b e 4 altri');
 	});
 });
 

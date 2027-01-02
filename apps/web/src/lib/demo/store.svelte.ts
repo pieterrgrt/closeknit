@@ -26,7 +26,9 @@ const states = {
 	nl: initial('nl'),
 	en: initial('en'),
 	de: initial('de'),
-	fr: initial('fr')
+	fr: initial('fr'),
+	es: initial('es'),
+	it: initial('it')
 } satisfies Record<Lang, DemoState>;
 
 export function demoFor(lang: Lang): DemoState {

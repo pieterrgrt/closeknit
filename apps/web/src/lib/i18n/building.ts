@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the page about the building, in Dutch, English, German and French; see login.ts. */
+/** Texts for the page about the building, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { BuildingField } from '@closeknit/db';
 import type { Lang } from './login.js';
@@ -90,4 +90,45 @@ const fr: typeof nl = {
 	}
 };
 
-export const buildingText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	title: 'Sobre el edificio',
+	fields: {
+		emergency: 'Números de emergencia',
+		contacts: 'Personas de contacto',
+		houseRules: 'Normas de la casa',
+		wasteSchedule: 'Recogida de residuos'
+	},
+	empty: 'Aquí todavía no hay nada.',
+	updated: (day) => `Última modificación el ${day}`,
+	edit: 'Editar',
+	hint: 'Todos los miembros del grupo pueden leer esto. Añade nombres y números de teléfono solo si esas personas están de acuerdo.',
+	save: 'Guardar',
+	errors: {
+		tooLong: (field, max) => `El texto de «${field}» es demasiado largo: caben ${max} caracteres.`,
+		tooFast:
+			'Has cambiado esto muchas veces en poco tiempo. Vuelve a intentarlo dentro de un cuarto de hora.',
+		notAllowed: 'Solo el propietario y los administradores del grupo pueden cambiar esto.'
+	}
+};
+
+const it: typeof nl = {
+	title: 'Sull’edificio',
+	fields: {
+		emergency: 'Numeri di emergenza',
+		contacts: 'Persone di contatto',
+		houseRules: 'Regole della casa',
+		wasteSchedule: 'Raccolta dei rifiuti'
+	},
+	empty: 'Qui non c’è ancora niente.',
+	updated: (day) => `Ultima modifica il ${day}`,
+	edit: 'Modifica',
+	hint: 'Tutti i membri del gruppo possono leggerlo. Inserisci nomi e numeri di telefono solo se queste persone sono d’accordo.',
+	save: 'Salva',
+	errors: {
+		tooLong: (field, max) => `Il testo di «${field}» è troppo lungo: ci stanno ${max} caratteri.`,
+		tooFast: 'Hai modificato questo spesso in poco tempo. Riprova tra un quarto d’ora.',
+		notAllowed: 'Solo il proprietario e gli amministratori del gruppo possono modificarlo.'
+	}
+};
+
+export const buildingText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };

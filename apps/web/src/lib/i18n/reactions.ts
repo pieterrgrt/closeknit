@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the reactions under a message, in Dutch, English, German and French; see login.ts. */
+/** Texts for the reactions under a message, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -54,4 +54,28 @@ const fr: typeof nl = {
 	}
 };
 
-export const reactionText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	group: 'Reacciones',
+	thumb: 'Pulgar arriba',
+	heart: 'Corazón',
+	label: (kind, n, mine) =>
+		`${kind}, ${n === 1 ? '1 vez' : `${n} veces`}${mine ? ', tu reacción' : ''}`,
+	errors: {
+		tooFast: 'Has reaccionado muchas veces en poco tiempo. Inténtalo de nuevo en un momento.',
+		notAllowed: 'Aquí no se puede (ya) reaccionar.'
+	}
+};
+
+const it: typeof nl = {
+	group: 'Reazioni',
+	thumb: 'Pollice su',
+	heart: 'Cuore',
+	label: (kind, n, mine) =>
+		`${kind}, ${n === 1 ? '1 volta' : `${n} volte`}${mine ? ', la tua reazione' : ''}`,
+	errors: {
+		tooFast: 'Hai reagito molte volte in poco tempo. Riprova tra un attimo.',
+		notAllowed: 'Qui non si può (più) reagire.'
+	}
+};
+
+export const reactionText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };

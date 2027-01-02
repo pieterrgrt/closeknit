@@ -95,6 +95,38 @@ test('the pages anyone can open, in French', async ({ page }) => {
 	);
 });
 
+test('the pages anyone can open, in Spanish', async ({ page }) => {
+	await check(
+		page,
+		[
+			'/',
+			...demoPages,
+			'/inloggen',
+			'/impressum',
+			'/contact',
+			'/melden',
+			'/privacy',
+			'/voorwaarden'
+		].map((path) => `${path}?lang=es`)
+	);
+});
+
+test('the pages anyone can open, in Italian', async ({ page }) => {
+	await check(
+		page,
+		[
+			'/',
+			...demoPages,
+			'/inloggen',
+			'/impressum',
+			'/contact',
+			'/melden',
+			'/privacy',
+			'/voorwaarden'
+		].map((path) => `${path}?lang=it`)
+	);
+});
+
 test('the pages of someone signed in and of their group', async ({ browser }) => {
 	const page = await signIn(browser, 'toegankelijk');
 	const name = `Toegang ${run}`;

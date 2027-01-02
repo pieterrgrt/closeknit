@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Aldus Lab and Pantoffel contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** Texts for the foot of every page, in Dutch, English, German and French; see login.ts. */
+/** Texts for the foot of every page, in Dutch, English, German, French, Spanish and Italian; see login.ts. */
 
 import type { Lang } from './login.js';
 
@@ -45,4 +45,24 @@ const fr: typeof nl = {
 	report: 'Signaler'
 };
 
-export const footerText: Record<Lang, typeof nl> = { nl, en, de, fr };
+const es: typeof nl = {
+	about: 'Código abierto, alojado en Europa.',
+	source: 'Código fuente',
+	legal: 'Información legal',
+	privacy: 'Privacidad',
+	terms: 'Condiciones',
+	contact: 'Contacto',
+	report: 'Denunciar'
+};
+
+const it: typeof nl = {
+	about: 'Open source, ospitato in Europa.',
+	source: 'Codice sorgente',
+	legal: 'Note legali',
+	privacy: 'Privacy',
+	terms: 'Condizioni',
+	contact: 'Contatti',
+	report: 'Segnala'
+};
+
+export const footerText: Record<Lang, typeof nl> = { nl, en, de, fr, es, it };

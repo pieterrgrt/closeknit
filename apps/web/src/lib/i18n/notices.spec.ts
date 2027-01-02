@@ -25,9 +25,18 @@ describe('decisionMail', () => {
 		);
 	});
 
-	it('is in English when there is no text in the language', () => {
+	it('is in Spanish for a notice in Spanish', () => {
+		const mail = decisionMail('es', { ...about, decision: 'removed', deleted: true });
+		expect(mail.subject).toBe('Decisión sobre tu denuncia en Pantoffel (1a2b3c4d)');
+		expect(mail.text).toContain('se ha eliminado');
+		expect(mail.text).toContain('El motivo:\nGrund');
+	});
+
+	it('is in Italian for a notice in Italian', () => {
 		const mail = decisionMail('it', { ...about, decision: 'kept', deleted: false });
-		expect(mail.subject).toBe('Decision on your report to Pantoffel (1a2b3c4d)');
+		expect(mail.subject).toBe('Decisione sulla tua segnalazione a Pantoffel (1a2b3c4d)');
+		expect(mail.text).toContain('resta pubblicato');
+		expect(mail.text).toContain('Il motivo:\nGrund');
 	});
 
 	it('says only that something was deleted if it was', () => {

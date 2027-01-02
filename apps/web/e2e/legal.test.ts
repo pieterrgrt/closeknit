@@ -11,7 +11,7 @@ test('the sign-in page links to the privacy statement', async ({ page }) => {
 });
 
 for (const path of ['/privacy', '/impressum', '/contact']) {
-	for (const lang of ['nl', 'en', 'de', 'fr']) {
+	for (const lang of ['nl', 'en', 'de', 'fr', 'es', 'it']) {
 		test(`${path} in ${lang} fits a phone and names a contact`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			const response = await page.goto(`${path}?lang=${lang}`);
@@ -120,4 +120,59 @@ test('a report can be sent in French', async ({ page }) => {
 	await page.getByRole('checkbox').check();
 	await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
 	await expect(page.getByText('Votre signalement est arrivé')).toBeVisible();
+});
+
+for (const [lang, line, impressum, fixed] of [
+	[
+		'es',
+		'Este texto solo existe en inglés y en neerlandés.',
+		'Datos conforme al § 5 DDG',
+		'Prevalece la versión alemana.'
+	],
+	[
+		'it',
+		'Questo testo esiste solo in inglese e in olandese.',
+		'Informazioni ai sensi del § 5 DDG',
+		'Fa fede la versione tedesca.'
+	]
+] as const) {
+	test(`in ${lang} the statement and the terms are in English and say so`, async ({ page }) => {
+		for (const [path, title] of [
+			['/privacy', 'Privacy'],
+			['/voorwaarden', 'Terms']
+		] as const) {
+			await page.goto(`${path}?lang=${lang}`);
+			await expect(page.locator('html')).toHaveAttribute('lang', lang);
+			await expect(page.getByText(line)).toBeVisible();
+			await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+			await expect(page.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'en');
+		}
+		await page.goto(`/impressum?lang=${lang}`);
+		await expect(page.getByText(impressum)).toHaveCount(1);
+		await expect(page.getByText(fixed)).toBeVisible();
+	});
+}
+
+test('a report can be sent in Spanish', async ({ page }) => {
+	await page.goto('/melden?lang=es');
+	await page.getByLabel('¿Dónde está?').fill('Tablón');
+	await page.getByRole('radio', { name: 'Otra cosa' }).check();
+	await page.getByLabel('Explicación').fill('Solo una prueba.');
+	await page.getByLabel('Nombre', { exact: true }).fill('Ada');
+	await page.getByLabel('Correo electrónico').fill('ada@example.org');
+	await page.getByRole('checkbox').check();
+	await page.getByRole('button', { name: 'Enviar denuncia' }).click();
+	await expect(page.getByText('Tu denuncia ha llegado')).toBeVisible();
+});
+
+test('a report can be sent in Italian', async ({ page }) => {
+	await page.goto('/melden?lang=it');
+	await page.getByLabel('Dov’è?').fill('Bacheca');
+	await page.getByRole('radio', { name: 'Qualcos’altro' }).check();
+	await page.getByLabel('Spiegazione').fill('Solo una prova.');
+	await page.getByLabel('Nome', { exact: true }).fill('Ada');
+	await page.getByLabel('Indirizzo e-mail').fill('ada@example.org');
+	await page.getByRole('checkbox').check();
+	await page.getByRole('button', { name: 'Invia segnalazione' }).click();
+	await expect(page.getByText('La tua segnalazione è arrivata')).toBeVisible();
 });
